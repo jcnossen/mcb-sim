@@ -8,3 +8,6 @@ build/
 venv/
 .pytest_cache/
 outputs/
+*.so
+*.dll
+*.dylib
