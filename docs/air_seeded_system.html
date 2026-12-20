@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2-Stroke Air-Seeded Flash de Laval — Overall Shipboard System Design</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f6f8fb;
+      --border: #d5dde7;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --orange: #c2410c;
+      --orange-soft: #ffedd5;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      margin-bottom: 12px;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+      max-width: 820px;
+    }
+
+    .scale-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .scale-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sc-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sc-btn:hover { border-color: var(--accent); }
+    .sc-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+    .kpi-v { font-size: 19px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi-s { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .card-sub {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .pid-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .pid-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 920px;
+      height: auto;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-variant-numeric: tabular-nums;
+    }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; white-space: nowrap; font-weight: 600; }
+
+    .risk-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+      margin-bottom: 12px;
+    }
+    .risk-box:last-child { margin-bottom: 0; }
+    .risk-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .risk-head strong { font-size: 14px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .t-green { background: var(--green-soft); color: var(--green); }
+    .t-amber { background: var(--amber-soft); color: var(--amber); }
+    .t-blue { background: var(--accent-soft); color: var(--accent); }
+
+    .risk-box p { margin: 0 0 8px; font-size: 13px; color: var(--text); }
+    .risk-box ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
+    .risk-box li { margin-bottom: 4px; }
+    .risk-box li strong { color: var(--text); }
+
+    @media (max-width: 860px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back-link" href="index.html">&larr; Back to Nozzle Ranking</a>
+    <h1>2-Stroke Diesel — Air-Seeded Flash de Laval System Design</h1>
+    <p class="lead">
+      Complete mass, thermal, and electrical system architecture for a 15 MW slow-speed 2-stroke container ship (HFO/VLSFO, exhaust &le;255 &deg;C).
+      By seeding 240.3 &deg;C nanofiltration-softened seawater with 3.9 MPa air micro-bubbles (GLR 0.19) inside 472 &mu;m Ti-Grade 7 de Laval nozzles,
+      the system stays strictly below the 2-stroke exhaust ceiling with <strong>zero electric trim heating</strong> — delivering <strong>0.0422 GW/kW<sub>el</sub></strong> (almost 2&times; the efficiency of pure 2-stroke flash).
+    </p>
+
+    <div class="scale-bar">
+      <div>
+        <strong style="font-size:13px;">Scale System By Nozzle Count:</strong>
+        <span style="font-size:12px;color:var(--muted);margin-left:6px;">All flows, engine heat, electrical loads, and cooling scale linearly</span>
+      </div>
+      <div class="scale-btns">
+        <button type="button" class="sc-btn" data-n="1">1 Bench Nozzle</button>
+        <button type="button" class="sc-btn" data-n="48">48-Nozzle Cassette</button>
+        <button type="button" class="sc-btn active" data-n="451">451 Nozzles (10&sup1;&sup5; CCN/s)</button>
+        <button type="button" class="sc-btn" data-n="1000">1,000 Nozzles (~11.5 GW)</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-k">Cooling Efficiency</div>
+        <div class="kpi-v" style="color:var(--green);">0.0422 GW/kW<sub>el</sub></div>
+        <div class="kpi-s">23.7 kW<sub>el</sub>/GW (MC P50: 0.0385)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-k">Atmospheric Cooling</div>
+        <div id="kCool" class="kpi-v">5.18 GW</div>
+        <div id="kCoolSub" class="kpi-s">11.5 MW / nozzle · 76.9% act.</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-k">Engine Electrical Draw</div>
+        <div id="kElec" class="kpi-v">122.8 kW<sub>e</sub></div>
+        <div id="kElecSub" class="kpi-s">272.3 W / nozzle (0.8% of 15 MW)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-k">Engine Waste Heat Draw</div>
+        <div id="kHeat" class="kpi-v">658.9 kW<sub>th</sub></div>
+        <div id="kHeatSub" class="kpi-s">0 kW electric trim · &le;240.3 &deg;C</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-k">Brine &amp; Seed Air Flow</div>
+        <div id="kFlow" class="kpi-v">41.4 L/m · 8.1 kg/m</div>
+        <div id="kFlowSub" class="kpi-s">Raw intake 84.5 L/m (49% NF2)</div>
+      </div>
+    </div>
+
+    <!-- Full SVG Shipboard Process Flow Diagram -->
+    <div class="card">
+      <h2>Shipboard Mass, Heat &amp; Electrical Flow Diagram (P&amp;ID)</h2>
+      <p class="card-sub">Color key: <strong style="color:#0284c7;">Blue</strong> = Seawater / NF Brine &middot; <strong style="color:#0f766e;">Teal</strong> = 4.12 MPa Seed Air &middot; <strong style="color:#c2410c;">Orange</strong> = 2-Stroke Engine Waste Heat Cascade &middot; <strong style="color:#6d28d9;">Purple</strong> = Electrical Shaft Power.</p>
+      <div class="pid-wrap">
+        <svg viewBox="0 0 1060 440" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+          <defs>
+            <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#0284c7"/></marker>
+            <marker id="arrTeal" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#0f766e"/></marker>
+            <marker id="arrOrange" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#c2410c"/></marker>
+            <marker id="arrPurple" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#6d28d9"/></marker>
+            <marker id="arrGreen" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#15803d"/></marker>
+          </defs>
+
+          <!-- Top Row: 2-Stroke Engine & Waste Heat Cascade -->
+          <rect x="16" y="16" width="215" height="92" rx="9" fill="#ffedd5" stroke="#c2410c" stroke-width="1.6"/>
+          <text x="123" y="38" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7c2d12">15 MW 2-Stroke HFO Engine</text>
+          <text x="123" y="56" text-anchor="middle" font-size="11" fill="#9a3412">MAN B&amp;W / WinGD Slow-Speed</text>
+          <text id="svgEngHeat" x="123" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#c2410c">Waste Heat Used: 658.9 kW_th</text>
+          <text id="svgEngElec" x="123" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#6d28d9">Elec Power Drawn: 122.8 kW_e</text>
+
+          <!-- Heat Exchanger 1: Lube + Jacket -->
+          <rect x="285" y="18" width="150" height="72" rx="8" fill="#ffffff" stroke="#c2410c" stroke-width="1.4"/>
+          <text x="360" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">HX-1: Jacket &amp; Lube</text>
+          <text x="360" y="54" text-anchor="middle" font-size="10.5" fill="#4b5563">20 &rarr; 90 &deg;C (Clean Plate)</text>
+          <text id="svgHx1" x="360" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#c2410c">198.0 kW_th</text>
+
+          <!-- Heat Exchanger 2: Charge Air -->
+          <rect x="465" y="18" width="150" height="72" rx="8" fill="#ffffff" stroke="#c2410c" stroke-width="1.4"/>
+          <text x="540" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">HX-2: Charge-Air</text>
+          <text x="540" y="54" text-anchor="middle" font-size="10.5" fill="#4b5563">90 &rarr; 160 &deg;C (Zero Soot)</text>
+          <text id="svgHx2" x="540" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#c2410c">198.0 kW_th</text>
+
+          <!-- Heat Exchanger 3: HFO Exhaust Economizer -->
+          <rect x="645" y="18" width="175" height="72" rx="8" fill="#ffffff" stroke="#c2410c" stroke-width="1.4"/>
+          <text x="732" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">HX-3: HFO Economizer</text>
+          <text x="732" y="54" text-anchor="middle" font-size="10.5" fill="#4b5563">160 &rarr; 240.3 &deg;C (&gt;145&deg;C dewpt)</text>
+          <text id="svgHx3" x="732" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#c2410c">262.9 kW_th (incl. air)</text>
+
+          <!-- Funnel Lofting Exhaust -->
+          <rect x="855" y="18" width="188" height="72" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+          <text x="949" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#14532d">Funnel Stack Lofting</text>
+          <text id="svgStack" x="949" y="56" text-anchor="middle" font-size="10.5" fill="#166534">3,952 kW_th remaining</text>
+          <text x="949" y="72" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">97.0% Plume Buoyancy</text>
+
+          <!-- Waste Heat arrows -->
+          <line x1="231" y1="44" x2="283" y2="44" stroke="#c2410c" stroke-width="2" marker-end="url(#arrOrange)"/>
+          <line x1="435" y1="54" x2="463" y2="54" stroke="#c2410c" stroke-width="2" marker-end="url(#arrOrange)"/>
+          <line x1="615" y1="54" x2="643" y2="54" stroke="#c2410c" stroke-width="2" marker-end="url(#arrOrange)"/>
+          <line x1="820" y1="54" x2="853" y2="54" stroke="#15803d" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrGreen)"/>
+
+          <!-- Middle Row: Seawater -> UF -> 2-Stage NF -> Acid/Degas -> Pump -> Hot Brine -> Nozzles -->
+          <rect x="16" y="175" width="122" height="76" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="77" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0c4a6e">Seawater Intake</text>
+          <text id="svgSwIn" x="77" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="#0284c7">84.5 L/min</text>
+          <text x="77" y="232" text-anchor="middle" font-size="10.5" fill="#4b5563">20 &deg;C · 3.5% salt</text>
+
+          <rect x="164" y="175" width="152" height="76" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="240" y="195" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">UF + 2-Stage NF</text>
+          <text x="240" y="211" text-anchor="middle" font-size="10.2" fill="#4b5563">0.02 &mu;m + FilmTec SR90</text>
+          <text x="240" y="226" text-anchor="middle" font-size="10.2" fill="#0284c7">&gt;99.5% SO₄²⁻ removed</text>
+          <text id="svgNfKw" x="240" y="242" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6d28d9">9.3 kW_e (49% rec)</text>
+
+          <!-- Brine Reject Down -->
+          <line x1="240" y1="251" x2="240" y2="288" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrBlue)"/>
+          <text id="svgReject" x="240" y="303" text-anchor="middle" font-size="10" fill="#4b5563">Overboard: 43.1 L/m sulfate brine</text>
+
+          <rect x="342" y="175" width="150" height="76" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="417" y="195" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">HCl + Vac Degasser</text>
+          <text x="417" y="211" text-anchor="middle" font-size="10.2" fill="#4b5563">pH 4.5 · strips CO₂ &amp; O₂</text>
+          <text x="417" y="226" text-anchor="middle" font-size="10.2" fill="#15803d">&lt;20 ppb O₂ in heaters</text>
+          <text id="svgBrineFlow" x="417" y="242" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0284c7">41.4 L/m (2.65% NaCl)</text>
+
+          <rect x="518" y="175" width="128" height="76" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="582" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">HP Brine Pump</text>
+          <text x="582" y="213" text-anchor="middle" font-size="10.5" fill="#4b5563">3.87 MPa (1.15 P_sat)</text>
+          <text id="svgPumpKw" x="582" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#6d28d9">3.6 kW_e</text>
+
+          <!-- Flow from Pump up through HX cascade and into Nozzle -->
+          <path d="M 582 175 L 582 128 L 360 128 L 360 92" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
+          <text x="470" y="122" text-anchor="middle" font-size="10" fill="#0284c7">Cold 3.87 MPa NF Brine &rarr; Waste-Heat Cascade</text>
+          <path d="M 732 90 L 732 173" fill="none" stroke="#c2410c" stroke-width="2.4" marker-end="url(#arrOrange)"/>
+          <text x="780" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c2410c">240.3 &deg;C · 3.87 MPa</text>
+          <text x="780" y="156" text-anchor="middle" font-size="10" fill="#4b5563">&Delta;T_sub = 8.1 K</text>
+
+          <!-- Ti-Gr7 Air-Seeded Flash Nozzle Array -->
+          <rect x="676" y="175" width="174" height="92" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+          <text x="763" y="196" text-anchor="middle" font-size="12" font-weight="800" fill="#78350f">Ti-Gr7 Flash Nozzles</text>
+          <text id="svgNozCount" x="763" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">451 Nozzles (472 &mu;m)</text>
+          <text x="763" y="231" text-anchor="middle" font-size="10.2" fill="#4b5563">5&ndash;10 &mu;m Porous Sparger +</text>
+          <text x="763" y="246" text-anchor="middle" font-size="10.2" fill="#4b5563">de Laval Bell (AR 10.6)</text>
+          <text x="763" y="261" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">Immune to Cl-SCC &le;260 &deg;C</text>
+
+          <!-- Output Plume -->
+          <rect x="880" y="175" width="164" height="92" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+          <text x="962" y="196" text-anchor="middle" font-size="12" font-weight="800" fill="#14532d">Brightened Cloud</text>
+          <text id="svgCoolOut" x="962" y="216" text-anchor="middle" font-size="13" font-weight="800" fill="#15803d">5.18 GW Cooling</text>
+          <text x="962" y="234" text-anchor="middle" font-size="10.5" fill="#166534">86.2 nm dry · GSD 1.83</text>
+          <text x="962" y="250" text-anchor="middle" font-size="10.5" fill="#166534">296 m/s · 76.9% activated</text>
+
+          <!-- Seawater horizontal arrows -->
+          <line x1="138" y1="213" x2="162" y2="213" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
+          <line x1="316" y1="213" x2="340" y2="213" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
+          <line x1="492" y1="213" x2="516" y2="213" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
+          <line x1="850" y1="221" x2="878" y2="221" stroke="#15803d" stroke-width="2.4" marker-end="url(#arrGreen)"/>
+          <path d="M 949 90 L 949 173" fill="none" stroke="#15803d" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrGreen)"/>
+
+          <!-- Bottom Row: Air Seeding Compressor Loop -->
+          <rect x="16" y="340" width="146" height="74" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+          <text x="89" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#134e4a">Filtered Marine Air</text>
+          <text id="svgAirIn" x="89" y="380" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">8.08 kg/min (GLR 0.19)</text>
+          <text x="89" y="398" text-anchor="middle" font-size="10" fill="#4b5563">Option: N₂ membrane</text>
+
+          <rect x="210" y="340" width="210" height="74" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+          <text x="315" y="360" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">3-Stage Intercooled Comp.</text>
+          <text x="315" y="377" text-anchor="middle" font-size="10.5" fill="#4b5563">4.12 MPa · 60 &deg;C discharge</text>
+          <text id="svgCompKw" x="315" y="396" text-anchor="middle" font-size="11.5" font-weight="800" fill="#6d28d9">68.7 kW_e (56% of elec)</text>
+
+          <rect x="468" y="340" width="178" height="74" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+          <text x="557" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">Coalescer &amp; Check Valve</text>
+          <text x="557" y="380" text-anchor="middle" font-size="10.5" fill="#4b5563">&Delta;P = 0.25 MPa anti-backflow</text>
+          <text x="557" y="397" text-anchor="middle" font-size="10.2" fill="#0f766e">Feeds porous Ti-Gr7 collar</text>
+
+          <line x1="162" y1="377" x2="208" y2="377" stroke="#0f766e" stroke-width="2" marker-end="url(#arrTeal)"/>
+          <line x1="420" y1="377" x2="466" y2="377" stroke="#0f766e" stroke-width="2" marker-end="url(#arrTeal)"/>
+          <path d="M 646 377 L 763 377 L 763 269" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrTeal)"/>
+          <text x="706" y="369" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">3.87 MPa Seed Gas</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Stream & Power Breakdown Tables -->
+    <div class="two-col">
+      <div class="card" style="margin-bottom:0;">
+        <h2>Electrical Power Breakdown</h2>
+        <p class="card-sub">Total shaft/generator electricity drawn from the ship.</p>
+        <table>
+          <thead><tr><th>Load</th><th>Spec / Duty</th><th class="num">Power</th><th class="num">Share</th></tr></thead>
+          <tbody id="elecBody"></tbody>
+        </table>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <h2>2-Stroke Engine Waste-Heat Cascade</h2>
+        <p class="card-sub">Zero electric trim — all heat comes below the 255 &deg;C exhaust cap.</p>
+        <table>
+          <thead><tr><th>Heat Stream</th><th>Temp Range</th><th class="num">Thermal Duty</th><th class="num">Share</th></tr></thead>
+          <tbody id="heatBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Deep Dive: Are the Two Deal-Breakers Solvable? -->
+    <div class="card">
+      <h2>Deep Dive: Are the Two Risks Deal-Breakers?</h2>
+      <p class="card-sub">Air-Seeded Flash is graded <strong>MARG (40.5% MC feasible)</strong> solely because of two specific engineering risks — here is the exact physics and how each one is solved or tested.</p>
+
+      <div class="risk-box">
+        <div class="risk-head">
+          <strong>1. Hot Oxygenated Chloride-Brine Corrosion (240 &deg;C, 3.9 MPa Air + 2.65% NaCl)</strong>
+          <span class="tag t-green">SOLVABLE VIA METALLURGY OR N₂</span>
+        </div>
+        <p>Standard 316L stainless, Super Duplex 2507, and Grade 2/5 Titanium suffer rapid crevice corrosion or chloride stress-corrosion cracking (Cl-SCC) when hot NaCl brine mixes with high-pressure air (~8 bar O<sub>2</sub> partial pressure). Even Hastelloy C-276 begins losing crevice margin above ~200 &deg;C in tight oxygenated salt deposits.</p>
+        <ul>
+          <li><strong>Solution A — Titanium Grade 7 (Ti-0.15Pd) for the hot sparger &amp; nozzle inserts (Recommended):</strong> Adding 0.15% palladium makes Ti-Gr7 <strong>immune to crevice corrosion in oxygenated NaCl brine past 260 &deg;C+</strong> and completely immune to Cl-SCC at all temperatures (in fact, O<sub>2</sub> actively repairs its TiO<sub>2</sub> passive layer). Because upstream vacuum degassing keeps the big heat exchangers below 20 ppb O<sub>2</sub>, <strong>only the small nozzle cassettes (~5&ndash;10 kg of metal) need Ti-Gr7!</strong></li>
+          <li><strong>Solution B — Inert N<sub>2</sub> Seeding (Zero O<sub>2</sub> Option):</strong> Replacing air with 98% N<sub>2</sub> from a standard marine membrane nitrogen generator (already common on tankers/container ships) eliminates O<sub>2</sub> completely, allowing cheaper Inconel 625 / Ti-Gr5 nozzles at a modest +18&ndash;25% compressor power penalty (~136&ndash;140 kW<sub>e</sub> total, still beating pure 2-stroke flash at 164.6 kW<sub>e</sub>).</li>
+        </ul>
+      </div>
+
+      <div class="risk-box">
+        <div class="risk-head">
+          <strong>2. Unvalidated &plusmn;22% Droplet Uncertainty (Why MC Feasibility Is Currently 40.5%)</strong>
+          <span class="tag t-amber">REQUIRES 2-WEEK SINGLE-NOZZLE BENCH TEST</span>
+        </div>
+        <p>Unlike pure effervescent (Harrison 2025) and pure flash de Laval (Medcraft 2025/2026), no published paper has yet measured <em>air-seeded subcritical saltwater flashing</em> at 240 &deg;C / 3.9 MPa / GLR 0.19. Because our model assigns an honest <strong>&plusmn;22% epistemic droplet-size uncertainty</strong> (vs. &plusmn;15% for anchored designs) AND complexity sits right at <strong>5.97 / 6.00</strong>, adverse draws push footprint over 50 m&sup2;.</p>
+        <ul>
+          <li><strong>Why a 1-Nozzle Bench Test Decides Everything:</strong> Testing ONE 472 &mu;m Ti-Gr7 nozzle takes just <strong>91.8 mL/min brine, 0.30 g/s bottled air, and a 1.5 kW electric lab coil</strong>.</li>
+          <li><strong>Go / No-Go Target:</strong> If SMPS + OPS + PDA measurements confirm <strong>d<sub>dry</sub> = 65&ndash;105 nm</strong>, <strong>GSD &le; 1.98</strong>, and coarse-tail volume &le; 5&times; usable mode (narrowing uncertainty to &le;&plusmn;15%), Air-Seeded Flash jumps straight to <strong>ROBUST #1 for all 2-stroke cargo fleets</strong>. If not, the exact same 2-stage NF + waste-heat skid seamlessly falls back to <strong>Pure 2-Stage NF Flash de Laval</strong> (220 &mu;m, 87.2% MC feasible).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Exact Iteration 5 verified numbers for 2-Stroke Air-Seeded Flash (N_ref = 451)
+    const REF = {
+      n: 451,
+      coolGw: 5.1783,
+      pComp: 68.66,
+      pHxPar: 32.94,
+      pPret: 9.27,
+      pAux: 8.36,
+      pPump: 3.56,
+      pTot: 122.79,
+      hHx1: 198.0,
+      hHx2: 198.0,
+      hHx3: 262.9,
+      hTot: 658.9,
+      qBrine: 41.39,
+      qRaw: 84.46,
+      qReject: 43.07,
+      mAirKgMin: 8.084
+    };
+
+    function fmtPow(kw) {
+      return kw < 1 ? `${(kw * 1000).toFixed(0)} W` : `${kw.toFixed(1)} kW`;
+    }
+    function fmtFlow(lpm) {
+      return lpm < 1 ? `${(lpm * 1000).toFixed(1)} mL/m` : `${lpm.toFixed(1)} L/m`;
+    }
+    function fmtCool(gw) {
+      return gw < 0.1 ? `${(gw * 1000).toFixed(1)} MW` : `${gw.toFixed(2)} GW`;
+    }
+    function fmtAir(kgm) {
+      return kgm < 0.1 ? `${(kgm * 1000 / 60).toFixed(2)} g/s` : `${kgm.toFixed(2)} kg/m`;
+    }
+
+    function renderScale(n) {
+      const s = n / REF.n;
+      const pTot = REF.pTot * s;
+      const hTot = REF.hTot * s;
+      const cool = REF.coolGw * s;
+
+      document.getElementById('kCool').textContent = fmtCool(cool);
+      document.getElementById('kCoolSub').textContent = `11.5 MW / nozzle · ${n.toLocaleString()} nozzle${n > 1 ? 's' : ''}`;
+      document.getElementById('kElec').innerHTML = `${fmtPow(pTot)}<sub>e</sub>`;
+      document.getElementById('kElecSub').textContent = `272.3 W / nozzle (${((pTot / 15000) * 100).toFixed(2)}% of 15 MW)`;
+      document.getElementById('kHeat').innerHTML = `${fmtPow(hTot)}<sub>th</sub>`;
+      document.getElementById('kHeatSub').textContent = `0 electric trim · ${((hTot / 15000) * 100).toFixed(2)}% of 15 MW shaft`;
+      document.getElementById('kFlow').textContent = `${fmtFlow(REF.qBrine * s)} · ${fmtAir(REF.mAirKgMin * s)}`;
+      document.getElementById('kFlowSub').textContent = `Raw seawater intake ${fmtFlow(REF.qRaw * s)}`;
+
+      // Update SVG labels live
+      document.getElementById('svgEngHeat').textContent = `Waste Heat Used: ${fmtPow(hTot)}_th`;
+      document.getElementById('svgEngElec').textContent = `Elec Power Drawn: ${fmtPow(pTot)}_e`;
+      document.getElementById('svgHx1').textContent = `${fmtPow(REF.hHx1 * s)}_th`;
+      document.getElementById('svgHx2').textContent = `${fmtPow(REF.hHx2 * s)}_th`;
+      document.getElementById('svgHx3').textContent = `${fmtPow(REF.hHx3 * s)}_th`;
+      document.getElementById('svgSwIn').textContent = fmtFlow(REF.qRaw * s);
+      document.getElementById('svgNfKw').textContent = `${fmtPow(REF.pPret * s)}_e (49% rec)`;
+      document.getElementById('svgReject').textContent = `Overboard: ${fmtFlow(REF.qReject * s)} sulfate brine`;
+      document.getElementById('svgBrineFlow').textContent = `${fmtFlow(REF.qBrine * s)} (2.65% NaCl)`;
+      document.getElementById('svgPumpKw').textContent = `${fmtPow(REF.pPump * s)}_e`;
+      document.getElementById('svgNozCount').textContent = `${n.toLocaleString()} Nozzle${n > 1 ? 's' : ''} (472 µm)`;
+      document.getElementById('svgCoolOut').textContent = `${fmtCool(cool)} Cooling`;
+      document.getElementById('svgAirIn').textContent = `${fmtAir(REF.mAirKgMin * s)} (GLR 0.19)`;
+      document.getElementById('svgCompKw').textContent = `${fmtPow(REF.pComp * s)}_e (56% of elec)`;
+
+      // Electrical table
+      const elecRows = [
+        ['3-Stage Air Compressor', `4.12 MPa, ${fmtAir(REF.mAirKgMin * s)}, 72% η_isen`, REF.pComp * s],
+        ['HX & Control Parasitics', '5% overhead on recovered waste heat + backpressure', REF.pHxPar * s],
+        ['UF + 2-Stage NF + Degas', `0.02 µm UF + SR90 NF (${fmtFlow(REF.qRaw * s)} intake) + vac`, REF.pPret * s],
+        ['Auxiliaries & Controls', 'Dispersion blowers, PLC, DO/pH/P sensors', REF.pAux * s],
+        ['High-P Brine Pump', `3.87 MPa (${fmtFlow(REF.qBrine * s)}), 75% η`, REF.pPump * s]
+      ];
+      document.getElementById('elecBody').innerHTML = elecRows.map(([k, sp, v]) => `
+        <tr><td><strong>${k}</strong></td><td style="color:var(--muted);">${sp}</td><td class="num">${fmtPow(v)}</td><td class="num">${((v / pTot) * 100).toFixed(1)}%</td></tr>
+      `).join('') + `<tr style="background:var(--surface-alt);"><td><strong>TOTAL ELECTRICAL</strong></td><td><strong>Zero electric heating trim</strong></td><td class="num"><strong>${fmtPow(pTot)}</strong></td><td class="num"><strong>100%</strong></td></tr>`;
+
+      // Heat table
+      const heatRows = [
+        ['HX-1: Jacket Water & Lube Oil', '20 → 90 °C (clean plate HX)', REF.hHx1 * s],
+        ['HX-2: Charge-Air Cooler', '90 → 160 °C (clean scavenge air)', REF.hHx2 * s],
+        ['HX-3: HFO Exhaust Economizer', '160 → 240.3 °C (+ air sensible heat; >145 °C dewpt)', REF.hHx3 * s]
+      ];
+      document.getElementById('heatBody').innerHTML = heatRows.map(([k, sp, v]) => `
+        <tr><td><strong>${k}</strong></td><td style="color:var(--muted);">${sp}</td><td class="num">${fmtPow(v)}</td><td class="num">${((v / hTot) * 100).toFixed(1)}%</td></tr>
+      `).join('') + `<tr style="background:var(--surface-alt);"><td><strong>TOTAL ENGINE WASTE HEAT</strong></td><td><strong>Strictly &le;255 °C 2-stroke pinch cap</strong></td><td class="num"><strong>${fmtPow(hTot)}</strong></td><td class="num"><strong>100%</strong></td></tr>`;
+    }
+
+    document.querySelectorAll('.sc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sc-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderScale(Number(btn.dataset.n));
+      });
+    });
+
+    renderScale(451);
+  </script>
+</body>
+</html>
