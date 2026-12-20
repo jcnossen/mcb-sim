@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MCB-Sim — 3D Interactive Nozzle Gallery (7 Atomizer Architectures)</title>
-  <meta name="description" content="Interactive 3D cutaway simulations of 7 Marine Cloud Brightening seawater atomizer architectures: Effervescent, Flash-Boiling de Laval, Aerodynamic Flow-Focusing, Rayleigh MEMS, Electrospray Taylor Cone, Shrouded Rotating Nozzle, and Hot-RO Mixing Flash." />
+  <title>MCB-Sim — 3D Nozzle Gallery (Critic Iteration 5 Verified Architectures)</title>
+  <meta name="description" content="Interactive 3D cutaway simulations of the 7 Critic-verified Marine Cloud Brightening seawater atomizer architectures (4 Tier 1 Shop-Buildable Metal + 3 Tier 2 Exotic/Clean-Room Benchmarks)." />
   <style>
     :root, [data-theme="dark"] {
       --bg: #09101a;
@@ -30,7 +30,15 @@
       --hot-hi: #fed7aa;
       --gas-line: #2dd4bf;
       --canvas-glow: rgba(56, 189, 248, 0.11);
-      --pill-bg: rgba(15, 23, 42, 0.88);
+      --pill-bg: rgba(15, 23, 42, 0.90);
+      --tier1-bg: rgba(34, 197, 94, 0.13);
+      --tier1-bd: rgba(34, 197, 94, 0.38);
+      --tier2-bg: rgba(167, 139, 250, 0.13);
+      --tier2-bd: rgba(167, 139, 250, 0.38);
+      --marg-bg: rgba(245, 158, 11, 0.14);
+      --marg-bd: rgba(245, 158, 11, 0.42);
+      --bench-bg: rgba(148, 163, 184, 0.14);
+      --bench-bd: rgba(148, 163, 184, 0.36);
     }
     [data-theme="light"] {
       --bg: #f4f7fb;
@@ -56,7 +64,15 @@
       --hot-hi: #fdba74;
       --gas-line: #0d9488;
       --canvas-glow: rgba(2, 132, 199, 0.08);
-      --pill-bg: rgba(255, 255, 255, 0.92);
+      --pill-bg: rgba(255, 255, 255, 0.94);
+      --tier1-bg: rgba(22, 163, 74, 0.10);
+      --tier1-bd: rgba(22, 163, 74, 0.35);
+      --tier2-bg: rgba(124, 58, 237, 0.10);
+      --tier2-bd: rgba(124, 58, 237, 0.32);
+      --marg-bg: rgba(217, 119, 6, 0.11);
+      --marg-bd: rgba(217, 119, 6, 0.38);
+      --bench-bg: rgba(100, 116, 139, 0.12);
+      --bench-bd: rgba(100, 116, 139, 0.34);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -85,7 +101,7 @@
     .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
     .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
     .brand span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
 
     .btn {
       appearance: none;
@@ -105,9 +121,10 @@
     }
     .btn:hover { border-color: var(--accent); }
     .btn-primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    .btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
 
     .wrap {
-      max-width: 1420px;
+      max-width: 1440px;
       margin: 0 auto;
       padding: 14px 18px 28px;
       display: flex;
@@ -115,26 +132,53 @@
       gap: 14px;
     }
 
-    /* Nozzle Selector Strip */
-    .nozzle-strip {
+    /* Tier-Separated Nozzle Selector */
+    .tier-groups {
       display: grid;
-      grid-template-columns: repeat(7, minmax(140px, 1fr));
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 2px;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+      gap: 10px;
+      align-items: stretch;
     }
+    .tier-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tier-group.t1 { border-top: 2px solid var(--green); }
+    .tier-group.t2 { border-top: 2px solid var(--violet); }
+    .tier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+    .tier-head .th-sub { font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 11px; }
+
+    .nozzle-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .nozzle-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+
     .nozzle-tab {
       appearance: none;
       text-align: left;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--bg);
       color: var(--text);
-      border-radius: 10px;
-      padding: 9px 11px;
+      border-radius: 9px;
+      padding: 8px 9px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       transition: border-color 0.15s, transform 0.12s, background 0.15s;
     }
     .nozzle-tab:hover { border-color: var(--accent); transform: translateY(-1px); }
@@ -143,15 +187,35 @@
       background: var(--surface-alt);
       box-shadow: 0 0 0 1px var(--accent) inset;
     }
-    .nt-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .nt-name { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+    .nt-badges { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .nt-pills { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .nt-name { font-size: 12.2px; font-weight: 700; line-height: 1.22; }
     .nt-dot { width: 8px; height: 8px; border-radius: 99px; flex-shrink: 0; }
-    .nt-meta { font-size: 11.5px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .nt-metric { font-size: 11.2px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); }
+    .nt-meta { font-size: 10.8px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.28; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 6px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill-t1 { background: var(--tier1-bg); border-color: var(--tier1-bd); color: var(--green); }
+    .pill-t2 { background: var(--tier2-bg); border-color: var(--tier2-bd); color: var(--violet); }
+    .pill-robust { background: var(--tier1-bg); border-color: var(--tier1-bd); color: var(--green); }
+    .pill-marg { background: var(--marg-bg); border-color: var(--marg-bd); color: var(--amber); }
+    .pill-benchmark { background: var(--bench-bg); border-color: var(--bench-bd); color: var(--muted); }
 
     /* Main 2-Column Stage */
     .stage {
       display: grid;
-      grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+      grid-template-columns: minmax(0, 1.68fr) minmax(330px, 1fr);
       gap: 14px;
       align-items: start;
     }
@@ -199,7 +263,7 @@
     .viewport-wrap {
       position: relative;
       width: 100%;
-      height: 510px;
+      height: 520px;
       background: var(--bg);
     }
     canvas#scene3d {
@@ -215,7 +279,7 @@
       position: absolute;
       left: 12px;
       bottom: 12px;
-      max-width: 440px;
+      max-width: 470px;
       background: var(--pill-bg);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border);
@@ -241,10 +305,10 @@
     }
 
     /* Right Inspector Panel */
-    .inspector { display: flex; flex-direction: column; gap: 12px; }
-    .pad { padding: 14px; }
-    .sec-title { margin: 0 0 8px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
-    .sec-sub { font-size: 12px; color: var(--muted); margin: 0 0 10px; line-height: 1.45; }
+    .inspector { display: flex; flex-direction: column; gap: 11px; }
+    .pad { padding: 13px 14px; }
+    .sec-title { margin: 0 0 8px; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sec-sub { font-size: 12px; color: var(--muted); margin: 0 0 9px; line-height: 1.44; }
 
     .pro-con {
       display: grid;
@@ -257,17 +321,33 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 10px;
-      font-size: 12px;
+      font-size: 11.8px;
     }
-    .pc-box span { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+    .pc-box span { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
     .pc-box p { margin: 0; color: var(--muted); line-height: 1.35; }
 
+    /* Verified Scenario Strip */
+    .bench-list { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+    .bench-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+    .bench-row strong { font-size: 11.5px; color: var(--text); }
+    .bench-row span { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); text-align: right; }
+
     /* Sliders */
-    .slider-list { display: flex; flex-direction: column; gap: 11px; }
-    .sl-row label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+    .slider-list { display: flex; flex-direction: column; gap: 10px; }
+    .sl-row label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 3px; }
     .sl-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); }
     .sl-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; margin: 0; }
-    .sl-hints { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .sl-hints { display: flex; justify-content: space-between; font-size: 10.8px; color: var(--muted); margin-top: 2px; }
 
     /* KPI 2x2 Grid */
     .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -275,34 +355,40 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 9px 11px;
+      padding: 8px 10px;
     }
-    .kpi-lbl { font-size: 11.5px; color: var(--muted); }
-    .kpi-val { font-size: 16px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; }
-    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .kpi-lbl { font-size: 11px; color: var(--muted); }
+    .kpi-val { font-size: 15px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
 
     /* Bottom Comparison Table */
     .comp-wrap { overflow-x: auto; }
     table.comp {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12.5px;
+      font-size: 12.2px;
     }
     table.comp th, table.comp td {
       text-align: left;
-      padding: 9px 12px;
+      padding: 9px 11px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
-    table.comp th { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    table.comp th { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
     table.comp tbody tr { cursor: pointer; transition: background 0.12s; }
     table.comp tbody tr:hover { background: var(--surface-alt); }
     table.comp tbody tr.active { background: var(--surface-alt); }
     table.comp td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
+    @media (max-width: 1220px) {
+      .tier-groups { grid-template-columns: 1fr; }
+    }
     @media (max-width: 1040px) {
       .stage { grid-template-columns: 1fr; }
-      .viewport-wrap { height: 420px; }
+      .viewport-wrap { height: 430px; }
+    }
+    @media (max-width: 720px) {
+      .nozzle-grid-4, .nozzle-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
       .brand span { display: none; }
@@ -317,27 +403,30 @@
   <header class="topbar">
     <div class="brand">
       <h1>MCB-Sim · 3D Nozzle Gallery</h1>
-      <span>Interactive 3D Cutaways of All 7 Seawater Atomizer Architectures</span>
+      <span>Critic Iteration 5 (SIMULATION_OPTIMUM_REACHED) · 4 Shop-Buildable + 3 Exotic Benchmarks</span>
     </div>
     <div class="top-actions">
-      <a class="btn" href="index.html">Full Trade-Off Workbench</a>
+      <a class="btn" href="index.html">Workbench</a>
+      <a class="btn" href="https://github.com/jcnossen/mcb-sim/blob/main/docs/BENCH_BLUEPRINT.md" target="_blank" rel="noopener">Bench Blueprint</a>
       <button id="themeBtn" class="btn" type="button">Light Mode</button>
       <a class="btn" href="https://github.com/jcnossen/mcb-sim" target="_blank" rel="noopener">GitHub</a>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- 7-Nozzle Selector Strip -->
-    <nav id="nozzleStrip" class="nozzle-strip" aria-label="Select atomizer architecture"></nav>
+    <!-- Tier 1 vs Tier 2 Nozzle Selector Strip -->
+    <nav id="nozzleStrip" class="tier-groups" aria-label="Select Critic-verified atomizer architecture"></nav>
 
-    <!-- Main 3D Stage + Clean Inspector -->
+    <!-- Main 3D Stage + Inspector -->
     <section class="stage">
       <!-- Left: Hero 3D Viewport -->
       <div class="card">
         <div class="card-head">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <span id="nozzleBadge" class="badge">Effervescent 15 MPa</span>
-            <span id="nozzleSubtitle" style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Internal aerated bubbly mixing chamber</span>
+          <div style="display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap;">
+            <span id="nozzleBadge" class="badge">2-Stage NF Flash de Laval</span>
+            <span id="stageTierPill" class="pill pill-t1">Tier 1 · Shop-Buildable</span>
+            <span id="stageStatusPill" class="pill pill-robust">ROBUST</span>
+            <span id="nozzleSubtitle" style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">#1 ROBUST Marine Diesel Winner</span>
           </div>
           <div class="cam-group">
             <button data-cam="iso" class="cam-btn active">3D Cutaway</button>
@@ -364,18 +453,24 @@
         <div class="card pad">
           <h2 class="sec-title">
             <span id="ctrlTitle">Interactive Knobs</span>
-            <span id="regimeTag" style="font-size:11.5px;color:var(--muted);font-family:ui-monospace,monospace;">—</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span id="regimeTag" style="font-size:11px;color:var(--muted);font-family:ui-monospace,monospace;">—</span>
+              <button id="resetBtn" class="btn btn-xs" type="button" title="Reset sliders to Critic Iteration 5 optimum">Reset Optimum</button>
+            </div>
           </h2>
           <div id="sliderList" class="slider-list"></div>
         </div>
 
         <div class="card pad">
-          <h2 class="sec-title">Live Performance (10¹⁵ CCN/s)</h2>
+          <h2 class="sec-title">
+            <span>Live Performance (10¹⁵ CCN/s)</span>
+            <span id="kpiScenarioTag" style="font-size:11px;color:var(--muted);font-weight:600;">—</span>
+          </h2>
           <div class="kpi-grid">
             <div class="kpi">
-              <div class="kpi-lbl">Net Ship Power</div>
-              <div id="kpiPower" class="kpi-val">—</div>
-              <div id="kpiPowerSub" class="kpi-sub">—</div>
+              <div class="kpi-lbl">Cooling Power Cost</div>
+              <div id="kpiKwGw" class="kpi-val">—</div>
+              <div id="kpiKwGwSub" class="kpi-sub">—</div>
             </div>
             <div class="kpi">
               <div class="kpi-lbl">Dry Salt CMD / GSD</div>
@@ -388,7 +483,7 @@
               <div id="kpiOrifSub" class="kpi-sub">—</div>
             </div>
             <div class="kpi">
-              <div class="kpi-lbl">Water Flow / Scale</div>
+              <div class="kpi-lbl">Array Scale &amp; Flow</div>
               <div id="kpiFlow" class="kpi-val">—</div>
               <div id="kpiFlowSub" class="kpi-sub">—</div>
             </div>
@@ -396,8 +491,12 @@
         </div>
 
         <div class="card pad">
-          <h2 class="sec-title">Engineering Intuition</h2>
-          <p id="intuitionText" class="sec-sub"></p>
+          <h2 class="sec-title">
+            <span>Critic Iteration 5 Audit</span>
+            <span style="font-size:10.5px;color:var(--muted);font-family:ui-monospace,monospace;">10k MC · benchmark_results.json</span>
+          </h2>
+          <div id="benchList" class="bench-list"></div>
+          <p id="intuitionText" class="sec-sub" style="margin-top:9px;"></p>
           <div class="pro-con">
             <div class="pc-box">
               <span style="color:var(--green);">Why It Wins</span>
@@ -415,20 +514,21 @@
     <!-- Bottom Quick-Compare Table -->
     <section class="card">
       <div class="card-head">
-        <strong style="font-size:13.5px;">Side-by-Side Architecture Comparison (Click any row to inspect in 3D)</strong>
-        <span style="font-size:12px;color:var(--muted);">Calibrated to the Critic-verified 7-lever MCB model (10¹⁵ usable CCN/s, 30–1000 nm dry)</span>
+        <strong style="font-size:13.5px;">Critic Iteration 5 Architecture Matrix (Click any row to inspect in 3D)</strong>
+        <span style="font-size:12px;color:var(--muted);">VERDICT: SIMULATION_OPTIMUM_REACHED · 10¹⁵ usable CCN/s · 10,000-draw Monte Carlo verification</span>
       </div>
       <div class="comp-wrap">
         <table class="comp">
           <thead>
             <tr>
               <th>Nozzle Architecture</th>
-              <th>Breakup Physics</th>
+              <th>Tier &amp; Status</th>
+              <th>Lead Scenario</th>
               <th>Net Power</th>
-              <th>GSD Spread</th>
-              <th>Solid Orifice</th>
-              <th>Clog / Scale Risk</th>
-              <th>Best Role</th>
+              <th>Cooling Cost (Nom / MC P50)</th>
+              <th>10k MC Feas</th>
+              <th>Orifice &amp; Count</th>
+              <th>Engineering Role</th>
             </tr>
           </thead>
           <tbody id="compBody"></tbody>
@@ -439,308 +539,442 @@
 
   <script>
     // =========================================================================
-    // 1. NOZZLE DEFINITIONS & CALIBRATED PHYSICS
+    // 1. CRITIC ITERATION 5 VERIFIED NOZZLE DEFINITIONS (benchmark_results.json)
     // =========================================================================
     const NOZZLES = [
+      // ---------------- TIER 1: SHOP-BUILDABLE METAL (CNC / DMLS + COTS) ----------------
       {
-        id: 'effervescent',
-        name: 'Effervescent',
-        short: '15 MPa Air · 200 µm',
+        id: 'flash_delaval',
+        tier: 1,
+        tierLabel: 'Tier 1 · Shop-Buildable',
+        status: 'ROBUST',
+        mfgTier: 'cnc_dmls_cots',
+        name: '2-Stage NF Flash de Laval',
+        cardMetric: '12.5 kW/GW · 57.8 kW',
+        cardMeta: '286.6 °C · 220 µm · N=364 · 79.6% feas',
+        color: '#22c55e',
+        subtitle: '#1 ROBUST Marine Diesel Winner — Zero compressor, zero ultrasonics',
+        leadScenario: '4-Stroke Diesel',
+        bestRole: '#1 ROBUST Marine Diesel Winner (1.44× of MEMS ceiling)',
+        verifiedRows: [
+          { label: '4-Stroke Diesel (T≤365 °C)', val: '57.8 kW · 12.5 nom / 17.8 rob / 13.7 MC P50 kW/GW · 79.6% feas' },
+          { label: '2-Stroke Diesel (T≤255 °C)', val: '164.6 kW · 36.1 nom / 39.2 MC P50 kW/GW · 87.2% feas · N=259' },
+          { label: 'Hardware Spec (4-Stroke)', val: '286.6 °C / 8.14 MPa · 220 µm throat · AR 14.9 · N=364 · 0 comp/US' }
+        ],
+        intuition: '2-stage nanofiltration strips divalent Ca²⁺/Mg²⁺/SO₄²⁻ before free engine exhaust superheats seawater to 286.6 °C at 8.14 MPa. Crossing the 220 µm de Laval throat drops pressure below saturation, flashing liquid water into supersonic vapor-driven mist with zero air compressor and zero ultrasonics.',
+        pro: 'Lowest robust diesel power (57.8 kW / 12.5 kW/GW nom, 13.7 MC P50), 79.6–87.2% 10k MC feasibility, only 259–364 rugged CNC/DMLS nozzles—already within 1.44× of clean-room MEMS!',
+        con: 'Requires ship engine waste heat (electric/wind jumps to 685.5 kW paid heat) and 2-stage NF softening + degassing to keep scaling risk ≤1.9/10.',
+        sliders: [
+          { key: 'tempC', label: 'NF Seawater Temperature', min: 220, max: 320, step: 0.2, val: 286.6, unit: '°C', lo: '220 °C mild', hi: '320 °C high flash' },
+          { key: 'throatUm', label: 'de Laval Throat Diameter', min: 180, max: 400, step: 5, val: 220, unit: 'µm', lo: '180 µm tight', hi: '400 µm ultra-open' },
+          { key: 'areaRatio', label: 'Diverging Area Ratio (AR)', min: 6.0, max: 20.0, step: 0.1, val: 14.9, unit: '×', lo: '6× short bell', hi: '20× long expansion' }
+        ],
+        eval(p) {
+          const pFeed = 8.14 * Math.pow(p.tempC / 286.6, 4.05);
+          const supRatio = Math.max(0.55, (286.6 - 100) / Math.max(80, p.tempC - 100));
+          const arFactor = 1 + 0.08 * Math.abs(p.areaRatio - 14.9) / 14.9;
+          const thFactor = Math.pow(p.throatUm / 220, 0.22);
+          const dWet = 279.6 * Math.pow(supRatio, 0.78) * thFactor * arFactor;
+          const dDry = 73.5 * (dWet / 279.6);
+          const gsd = Math.max(1.82, Math.min(2.05, 1.90 + 0.06 * (supRatio - 1)));
+          const flowLmin = 36.4 * Math.pow(dWet / 279.6, 1.55);
+          const nNoz = Math.max(90, Math.round(364 * (flowLmin / 36.4) * Math.pow(220 / p.throatUm, 2)));
+          const pTotal = 57.8 * Math.pow(flowLmin / 36.4, 0.92) * (0.85 + 0.15 * (pFeed / 8.14));
+          const kwPerGw = 12.53 * (pTotal / 57.8) * Math.pow(dDry / 73.5, 0.18);
+          const mcP50 = 13.68 * (kwPerGw / 12.53);
+          const robObj = 17.84 * (kwPerGw / 12.53);
+          const feas = Math.max(35, Math.min(92, 79.6 - Math.max(0, p.tempC - 295) * 1.8));
+          return {
+            scenarioTag: '4-Stroke Diesel (Opt)',
+            powerKW: pTotal,
+            kwPerGw,
+            mcP50,
+            robObj,
+            feasPct: feas,
+            kwGwSub: `${pTotal.toFixed(1)} kW · Rob ${robObj.toFixed(1)} · MC P50 ${mcP50.toFixed(1)}`,
+            dDry, dWet, gsd,
+            dropSub: `Wet ${dWet.toFixed(0)} nm · 10k MC feas ${feas.toFixed(1)}%`,
+            orifText: `${p.throatUm.toFixed(0)} µm`,
+            orifSub: `Clog 4.25 · Scale 1.89 · Comp 5.43`,
+            flowText: `${flowLmin.toFixed(1)} L/min`,
+            flowSub: `N=${nNoz} nozzles · ${pFeed.toFixed(2)} MPa · AR ${p.areaRatio.toFixed(1)}`,
+            nNoz,
+            pFeed,
+            regime: `2-Stage NF Flash (${pFeed.toFixed(1)} MPa)`,
+            capTitle: 'Zero-Compressor Supersonic Flash: 286.6 °C / 8.14 MPa → 220 µm Throat',
+            capBody: `2-stage NF-softened seawater enters at ${p.tempC.toFixed(1)} °C / ${pFeed.toFixed(2)} MPa. Across the ${p.throatUm.toFixed(0)} µm throat and AR ${p.areaRatio.toFixed(1)} bell (6° half-angle), explosive flashing shatters the jet with zero compressor and zero ultrasonics.`
+          };
+        }
+      },
+      {
+        id: 'warm_effervescent',
+        tier: 1,
+        tierLabel: 'Tier 1 · Shop-Buildable',
+        status: 'ROBUST',
+        mfgTier: 'cnc_dmls_cots',
+        name: 'Lorenz-HP Warm Effervescent',
+        cardMetric: '76.5 kW/GW · 265.3 kW',
+        cardMeta: '98.8 °C HP · 22 MPa · 150 µm · 89.4% feas',
         color: '#f97316',
-        subtitle: 'Internal bubbly air-water mixing chamber (Harrison 2025 field baseline)',
-        mechanism: 'Internal gas expansion',
-        bestRole: 'Proven outdoor baseline (zero heat needed)',
-        intuition: 'Pressurized air bleeds through a porous side tube into seawater inside a chamber. As the bubbly two-phase froth squeezes out the 200 µm exit orifice, compressed air bubbles expand violently and shatter the surrounding seawater film.',
-        pro: 'Large 200 µm clog-resistant orifice; already proven outdoors on the Great Barrier Reef (640–814 nozzles).',
-        con: 'Broad GSD (~2.0) wastes ~93% of seawater in giant droplets; 98% of the 300–417 kW goes to air compression.',
+        subtitle: '#1 ROBUST Zero-Waste-Heat Winner — 1.57× better than Harrison 2025 (417 kW)',
+        leadScenario: 'Electric / Wind',
+        bestRole: '#1 ROBUST Electric/Wind Winner (zero waste heat)',
+        verifiedRows: [
+          { label: 'Electric / Wind (Zero Heat)', val: '265.3 kW · 76.5 nom / 127.9 rob / 80.0 MC P50 kW/GW · 89.4% feas' },
+          { label: 'Diesel Waste Heat (150 °C)', val: '230.1 kW · 64.3 nom / 67.7 MC P50 kW/GW · 88.2% feas · N=1,028' },
+          { label: 'Baseline Gain vs Harrison 2025', val: '1.57× lower power than 417 kW ambient · 98.8 °C CO₂ HP + 22 MPa air' }
+        ],
+        intuition: 'A transcritical CO₂ Lorenz heat pump warms softened seawater to 98.8 °C (or 150 °C on diesel exhaust), slashing surface tension and viscosity without boiling. Inside each 150 µm CNC nozzle, 22 MPa air (GLR 0.84) bleeds through a porous sleeve and violently expands at exit.',
+        pro: 'Highest 10k MC feasibility (89.4% electric / 88.2% diesel), zero scaling risk at 98.8 °C, COTS 22 MPa air + Lorenz CO₂ heat pump beats Harrison 2025 ambient baseline (417 kW) by 1.57×.',
+        con: 'Air compression still consumes 213.6 kW of the 265.3 kW total (~80%) and broad GSD (1.98) limits efficiency vs. waste-heat flash on diesel ships.',
         sliders: [
-          { key: 'airP', label: 'Air & Water Pressure', min: 2, max: 20, step: 0.5, val: 15, unit: 'MPa', lo: '2 MPa (coarse)', hi: '20 MPa (fine)' },
-          { key: 'glr', label: 'Gas-to-Liquid Ratio (GLR)', min: 0.15, max: 1.5, step: 0.05, val: 1.0, unit: 'kg/kg', lo: '0.15 (bubbly)', hi: '1.5 (annular)' },
-          { key: 'tempC', label: 'Seawater Preheat', min: 20, max: 250, step: 5, val: 20, unit: '°C', lo: '20 °C cold', hi: '250 °C warm hybrid' }
+          { key: 'tempC', label: 'Lorenz-HP Seawater Temp', min: 20, max: 155, step: 0.4, val: 98.8, unit: '°C', lo: '20 °C Harrison', hi: '150 °C diesel' },
+          { key: 'airP', label: 'Air & Water Pressure', min: 10, max: 24, step: 0.5, val: 22.0, unit: 'MPa', lo: '10 MPa coarse', hi: '24 MPa fine' },
+          { key: 'glr', label: 'Gas-to-Liquid Ratio (GLR)', min: 0.35, max: 1.25, step: 0.02, val: 0.84, unit: 'kg/kg', lo: '0.35 bubbly', hi: '1.25 annular' }
         ],
         eval(p) {
-          const sigR = Math.pow(Math.max(0.05, (374 - p.tempC) / 354), 1.22);
-          const glrF = Math.pow((1 + 0.35 / p.glr) / 1.35, 0.42);
-          const dWet = Math.max(115, 202 * Math.pow(15 / p.airP, 0.36) * glrF * Math.pow(sigR, 0.45));
-          const gsd = Math.max(1.65, Math.min(2.22, 2.01 + 0.14 * Math.max(0, 0.35 - p.glr) - 0.14 * (1 - sigR)));
-          const dDry = dWet * 0.25;
-          // Power scales strongly with pressure & GLR, drops sharply when warm reduces sigma & tail
-          const flowLmin = 24.3 * Math.pow(dWet / 202, 2.2) * Math.pow(sigR, 0.35) * (p.tempC > 120 ? 0.65 : 1.0);
-          const pr = (0.1013 + p.airP) / 0.1013;
-          const nStg = pr > 20 ? 3 : 2;
-          const wAir = (nStg * 3.5 * 0.287 * 293 * (Math.pow(pr, 0.2857 / nStg) - 1)) / 0.72;
-          const pAir = (flowLmin / 60 * 1.025) * p.glr * wAir;
-          const pLiq = (flowLmin / 60000) * (p.airP * 1e6) / 0.75 / 1000;
-          const pTotal = pAir + pLiq + 8 + (p.tempC > 95 ? 2.5 : 0);
+          const sigAt = t => Math.pow(Math.max(0.12, (374 - t) / 354), 1.22);
+          const sigR = sigAt(p.tempC) / sigAt(98.8);
+          const pRatio = Math.pow(22.0 / p.airP, 0.34);
+          const glrRatio = Math.pow((1 + 0.35 / p.glr) / (1 + 0.35 / 0.84), 0.38);
+          const dWet = 165.0 * Math.pow(sigR, 0.45) * pRatio * glrRatio;
+          const dDry = 42.0 * (dWet / 165.0);
+          const gsd = Math.max(1.90, Math.min(2.08, 1.98 + 0.05 * (sigR - 1)));
+          const flowLmin = 19.3 * Math.pow(dWet / 165.0, 1.55);
+          const pComp = 213.6 * (flowLmin / 19.3) * (p.glr / 0.84) * Math.pow(p.airP / 22.0, 0.42);
+          const pHp = p.tempC <= 22 ? 0 : 33.1 * (flowLmin / 19.3) * Math.max(0, (p.tempC - 20) / 78.8);
+          const pOther = 18.6 * (flowLmin / 19.3);
+          const pTotal = pComp + pHp + pOther;
+          const kwPerGw = 76.52 * (pTotal / 265.3);
+          const mcP50 = 79.95 * (kwPerGw / 76.52);
+          const robObj = 127.88 * (kwPerGw / 76.52);
+          const nNoz = Math.max(300, Math.round(956 * (flowLmin / 19.3)));
+          const feas = Math.max(60, Math.min(93, 89.4 - Math.max(0, 15 - p.airP) * 2.2));
           return {
+            scenarioTag: 'Electric / Wind (Opt)',
             powerKW: pTotal,
-            powerSub: `${pAir.toFixed(0)} kW air + ${pLiq.toFixed(1)} kW pump`,
+            kwPerGw,
+            mcP50,
+            robObj,
+            feasPct: feas,
+            kwGwSub: `${pTotal.toFixed(1)} kW · Rob ${robObj.toFixed(1)} · MC P50 ${mcP50.toFixed(1)}`,
             dDry, dWet, gsd,
-            orifText: '200 µm',
-            orifSub: p.tempC > 115 ? 'Needs NF softening >115 °C' : 'Clog risk 2.5 / 10 (low)',
+            dropSub: `Wet ${dWet.toFixed(0)} nm · 10k MC feas ${feas.toFixed(1)}%`,
+            orifText: '150 µm',
+            orifSub: `Clog 2.82 · Scale 0.00 · Comp 5.56`,
             flowText: `${flowLmin.toFixed(1)} L/min`,
-            flowSub: `${Math.round(flowLmin / 0.025)} nozzles for 10¹⁵/s`,
-            regime: p.glr < 0.35 ? 'Bubbly Flow' : (p.glr < 0.85 ? 'Slug-Churn Flow' : 'Annular Froth'),
-            capTitle: 'Internal Bubbly Chamber → Rapid Expansion Shatter',
-            capBody: `Air at ${p.airP.toFixed(1)} MPa enters through porous side ports (GLR ${p.glr.toFixed(2)}), forming dense micro-bubbles inside the chamber. Exiting the 200 µm orifice, the gas expands ~${Math.round(p.airP * 10)}× and blasts the water into a broad spray (GSD ${gsd.toFixed(2)}).`
+            flowSub: `N=${nNoz} nozzles · ${pComp.toFixed(0)} kW air + ${pHp.toFixed(0)} kW HP`,
+            nNoz,
+            regime: p.tempC < 35 ? 'Ambient Effervescent' : (p.tempC > 130 ? '150 °C Diesel Preheat' : 'Lorenz-HP Warm Effervescent'),
+            capTitle: 'Lorenz CO₂ Heat Pump (98.8 °C) + 22 MPa Porous-Sleeve Effervescent',
+            capBody: `Warm softened seawater (${p.tempC.toFixed(1)} °C) meets ${p.airP.toFixed(1)} MPa air (GLR ${p.glr.toFixed(2)}) through a porous sleeve before blasting out a 150 µm orifice—1.57× less power than Harrison 2025 ambient (417 kW).`
           };
         }
       },
       {
-        id: 'flash',
-        name: 'Flash-Boil de Laval',
-        short: '250–330 °C · 180–500 µm',
+        id: 'hybrid_flash_effervescent',
+        tier: 1,
+        tierLabel: 'Tier 1 · Shop-Buildable',
+        status: 'MARG',
+        mfgTier: 'cnc_dmls_cots',
+        name: 'Air-Seeded Flash de Laval',
+        cardMetric: '23.7 kW/GW · 122.8 kW',
+        cardMeta: '240.3 °C · 472 µm · GLR 0.19 · 40.5% feas',
         color: '#f59e0b',
-        subtitle: 'Superheated NF-softened seawater flashing inside a supersonic bell (Medcraft 2025/2026)',
-        mechanism: 'Explosive phase-change flash',
-        bestRole: 'Lowest ship power (37–58 kW) using engine waste heat',
-        intuition: 'NF-softened seawater is heated to 250–330 °C using free ship exhaust heat while kept liquid under ~5–15 MPa. Inside the convergent-divergent (de Laval) throat, pressure plummets below boiling point—turning the water itself into explosive steam bubbles that shatter the jet with zero air compressor.',
-        pro: 'Zero air compressor! Drops net ship electrical power to ~37–58 kW with rugged 180–500 µm clog-proof throats.',
-        con: 'Requires free ship engine exhaust heat (>240 °C) and NF softening + degassing to stop CaSO₄ / Mg(OH)₂ scale.',
+        subtitle: 'High-Upside 2-Stroke R&D Candidate — Porous air-sparged flash nucleation',
+        leadScenario: '2-Stroke Diesel',
+        bestRole: 'High-Upside 2-Stroke R&D (472 µm throat, needs bench validation)',
+        verifiedRows: [
+          { label: '2-Stroke Diesel (T≤255 °C)', val: '122.8 kW · 23.7 nom / 32.7 rob / 26.0 MC P50 kW/GW · 40.5% feas' },
+          { label: 'Hardware Spec (2-Stroke)', val: '240.3 °C / 3.9 MPa · GLR 0.19 · 472 µm throat · AR 10.6 · N=451' },
+          { label: 'R&D Gate (Why MARG)', val: 'Tighten ±22% droplet model σ & verify Ti-Gr7 / C-276 durability' }
+        ],
+        intuition: 'A small 0.19 kg/kg air bleed (3.9 MPa, 68.7 kW compressor) seeds micro-bubbles into 240.3 °C NF-softened seawater upstream of a wide 472 µm de Laval throat. Those gas nuclei trigger rapid, lower-temperature flashing right inside 2-stroke exhaust limits (≤255 °C) with near-clog-proof 472 µm throats.',
+        pro: 'Beats pure Flash de Laval on 2-stroke ships (122.8 vs 164.6 kW; 23.7 vs 36.1 kW/GW) at lower pressure (3.9 MPa) and huge 472 µm throats (clog risk 2.00/10, scale 0.55/10).',
+        con: 'Only 40.5% 10k MC feasibility (MARG) due to ±22% air-seeded droplet correlation uncertainty; needs bench test and Ti-Gr7/Hastelloy C-276 hot aerated brine durability proof.',
         sliders: [
-          { key: 'tempC', label: 'Seawater Temperature', min: 140, max: 350, step: 5, val: 260, unit: '°C', lo: '140 °C mild boil', hi: '350 °C violent flash' },
-          { key: 'throatUm', label: 'Throat Diameter', min: 150, max: 600, step: 25, val: 250, unit: 'µm', lo: '150 µm compact', hi: '600 µm clog-proof' },
-          { key: 'divAngle', label: 'Diverging Bell Half-Angle', min: 5, max: 22, step: 1, val: 12, unit: '°', lo: '5° long expansion', hi: '22° wide flash' }
+          { key: 'tempC', label: 'NF Seawater Temperature', min: 190, max: 265, step: 0.5, val: 240.3, unit: '°C', lo: '190 °C mild', hi: '265 °C high flash' },
+          { key: 'glr', label: 'Air-Seed GLR (Porous Sparger)', min: 0.05, max: 0.45, step: 0.01, val: 0.19, unit: 'kg/kg', lo: '0.05 trace seed', hi: '0.45 gas-heavy' },
+          { key: 'throatUm', label: 'de Laval Throat Diameter', min: 250, max: 650, step: 10, val: 472, unit: 'µm', lo: '250 µm compact', hi: '650 µm clog-proof' }
         ],
         eval(p) {
-          const sup = Math.max(20, p.tempC - 100);
-          const pSat = 0.1013 * Math.pow(p.tempC / 100, 4.05);
-          const pLiq = Math.max(4.5, pSat * 1.15);
-          const dWet = Math.max(145, 215 * Math.pow(274 / sup, 0.85));
-          const dDry = dWet * 0.25;
-          const gsd = 1.96 - 0.10 * Math.min(1, sup / 274);
-          const flowLmin = 52 * Math.pow(260 / p.tempC, 1.4);
-          const pPump = (flowLmin / 60000) * (pLiq * 1e6) / 0.75 / 1000;
-          const pNf = (flowLmin / 60000) * 2.2e6 / 0.72 / 1000;
-          const heatKW = (flowLmin / 60 * 1.025) * (4.18 * (p.tempC - 20) + 0.004 * Math.pow(Math.max(0, p.tempC - 200), 2));
-          const pTotal = pPump + pNf + 8 + 0.05 * heatKW; // 5% HX parasitic when waste-heat supplied
+          const pFeed = 3.9 * Math.pow(p.tempC / 240.3, 4.05);
+          const supR = Math.max(0.65, (240.3 - 100) / Math.max(60, p.tempC - 100));
+          const glrR = Math.pow(0.19 / Math.max(0.04, p.glr), 0.24);
+          const thR = Math.pow(p.throatUm / 472, 0.18);
+          const dWet = 337.3 * Math.pow(supR, 0.55) * glrR * thR;
+          const dDry = 86.2 * (dWet / 337.3);
+          const gsd = Math.max(1.76, Math.min(1.96, 1.83 + 0.05 * (supR - 1)));
+          const flowLmin = 41.4 * Math.pow(dWet / 337.3, 1.35);
+          const pComp = 68.7 * (flowLmin / 41.4) * (p.glr / 0.19) * Math.pow(pFeed / 3.9, 0.35);
+          const pOther = 54.1 * (flowLmin / 41.4);
+          const pTotal = pComp + pOther;
+          const kwPerGw = 23.71 * (pTotal / 122.8);
+          const mcP50 = 25.99 * (kwPerGw / 23.71);
+          const robObj = 32.66 * (kwPerGw / 23.71);
+          const nNoz = Math.max(180, Math.round(451 * (flowLmin / 41.4) * Math.pow(472 / p.throatUm, 1.6)));
           return {
+            scenarioTag: '2-Stroke Diesel (Opt)',
             powerKW: pTotal,
-            powerSub: `Free exhaust: ${(heatKW / 1000).toFixed(2)} MWth`,
+            kwPerGw,
+            mcP50,
+            robObj,
+            feasPct: 40.5,
+            kwGwSub: `${pTotal.toFixed(1)} kW · Rob ${robObj.toFixed(1)} · MC P50 ${mcP50.toFixed(1)}`,
             dDry, dWet, gsd,
-            orifText: `${p.throatUm} µm`,
-            orifSub: p.tempC > 340 ? 'Near supercritical NaCl wall!' : 'Clog risk 3.0–3.5 / 10 (NF)',
+            dropSub: `Wet ${dWet.toFixed(0)} nm · 10k MC feas 40.5% (MARG)`,
+            orifText: `${p.throatUm.toFixed(0)} µm`,
+            orifSub: `Clog 2.00 · Scale 0.55 · Comp 5.97`,
             flowText: `${flowLmin.toFixed(1)} L/min`,
-            flowSub: `Feed ≥ ${pLiq.toFixed(1)} MPa (P_sat ${pSat.toFixed(1)})`,
-            regime: p.tempC > 320 ? 'High-Superheat Flash' : (p.tempC > 220 ? 'Supersonic 2-Phase' : 'Mild Flashing'),
-            capTitle: 'Convergent-Divergent Throat → Explosive Boiling',
-            capBody: `Liquid seawater at ${p.tempC} °C / ${pLiq.toFixed(1)} MPa stays single-phase until the ${p.throatUm} µm throat. There pressure drops below P_sat (${pSat.toFixed(1)} MPa), triggering instant vapor nucleation inside the ${p.divAngle}° bell.`
+            flowSub: `N=${nNoz} nozzles · ${pFeed.toFixed(1)} MPa · ${pComp.toFixed(0)} kW air`,
+            nNoz,
+            pFeed,
+            regime: `Air-Seeded Flash (${pFeed.toFixed(1)} MPa, GLR ${p.glr.toFixed(2)})`,
+            capTitle: 'Porous Air-Sparging Bubbles Seed 240.3 °C Flash Inside a 472 µm Bell',
+            capBody: `Compressed air (${pFeed.toFixed(1)} MPa, GLR ${p.glr.toFixed(2)}) bleeds through a porous collar into ${p.tempC.toFixed(1)} °C NF seawater, providing nucleation bubbles that flash rapidly through the wide ${p.throatUm.toFixed(0)} µm de Laval throat (AR 10.6).`
           };
         }
       },
       {
-        id: 'flowfocus',
-        name: 'Flow-Focusing / Blur',
-        short: 'Contactless Jet · GSD 1.18',
+        id: 'hot_ro_flash',
+        tier: 1,
+        tierLabel: 'Tier 1 · Shop-Buildable',
+        status: 'MARG',
+        mfgTier: 'cnc_dmls_cots',
+        name: 'Hot-RO Blend Flash',
+        cardMetric: '22.7 kW/GW · 83.8 kW',
+        cardMeta: '315 °C RO · 6.9:1 · 257 µm · Comp 4.59',
         color: '#2dd4bf',
-        subtitle: 'Gañán-Calvo coaxial air funnel squeezing a curved liquid meniscus',
-        mechanism: 'Pressure-focused meniscus',
-        bestRole: 'Monodisperse drops from 100 µm clog-proof holes',
-        intuition: 'Instead of violently blasting a stream, smooth pressurized air funnels through a 100 µm plate around a hanging liquid drop (the meniscus). The gentle pressure drop stretches the meniscus into a sharp cone emitting a contactless 1–4 µm thread that breaks cleanly into uniform spheres—or slide H/D < 0.25 for turbulent Flow-Blurring!',
-        pro: 'Virtual jet is 25–80× thinner than the solid metal hole (never touches the wall!) and cuts GSD down to ~1.18.',
-        con: 'Very low liquid flow per nozzle in pure laminar CFF mode (needs dense micro-arrays, electro-assist, or Flow-Blurring).',
+        subtitle: 'Zero-NF-Membrane Diesel Candidate — Lowest system complexity (4.59)',
+        leadScenario: '4-Stroke Diesel',
+        bestRole: 'Zero-NF-Membrane Diesel Candidate (lowest complexity 4.59)',
+        verifiedRows: [
+          { label: '4-Stroke Diesel (T≤365 °C)', val: '83.8 kW · 22.7 nom / 39.1 rob / 23.7 MC P50 kW/GW · 69.5% feas' },
+          { label: 'Hardware Spec (4-Stroke)', val: '315 °C pure RO · 6.9:1 cold SW blend · 257 µm throat · AR 15.1 · N=250' },
+          { label: 'Simplicity Advantage', val: 'Lowest complexity 4.59/10 · 0% salt in exhaust heater · no NF skid' }
+        ],
+        intuition: 'Pure RO permeate (0% salt → zero scale!) is superheated to 315 °C in the 4-stroke exhaust economizer, then blended 6.9:1 with cold raw seawater milliseconds before the 257 µm de Laval throat. Dilution drops salinity to ~0.64%, keeping the heater completely salt-free while eliminating the 2-stage NF skid.',
+        pro: 'Lowest system complexity (4.59/10), zero salt inside the exhaust heat exchanger, only 250 CNC/DMLS nozzles (257 µm throat), and 69.5% 10k MC feasibility on 4-stroke ships.',
+        con: 'Higher thermal draw (1.04 MWth) and 47.1 L/min RO permeate flow push 4-stroke power to 83.8 kW (22.7 vs 12.5 kW/GW for NF Flash); unsuitable for low-T 2-stroke exhaust (371.6 kW).',
         sliders: [
-          { key: 'hd', label: 'Standoff Ratio (H / D)', min: 0.15, max: 1.40, step: 0.05, val: 0.85, unit: 'H/D', lo: '0.15 Flow-Blur', hi: '1.40 Flow-Focus' },
-          { key: 'dP', label: 'Focusing Gas Pressure ΔP', min: 0.10, max: 1.50, step: 0.05, val: 0.45, unit: 'MPa', lo: '0.1 MPa gentle', hi: '1.5 MPa fast' },
-          { key: 'Ql', label: 'Liquid Flow / Nozzle', min: 0.2, max: 20, step: 0.2, val: 2.0, unit: 'µL/min', lo: '0.2 µL/m thin jet', hi: '20 µL/m thick' }
+          { key: 'roTemp', label: 'Pure RO Core Temp (0% Salt)', min: 250, max: 335, step: 1, val: 315, unit: '°C', lo: '250 °C mild', hi: '335 °C peak' },
+          { key: 'ratio', label: 'RO : Raw Seawater Blend', min: 3.0, max: 9.0, step: 0.1, val: 6.9, unit: ': 1', lo: '3:1 saltier', hi: '9:1 ultra-dilute' },
+          { key: 'throatUm', label: 'de Laval Throat Diameter', min: 180, max: 380, step: 5, val: 257, unit: 'µm', lo: '180 µm tight', hi: '380 µm open' }
+        ],
+        eval(p) {
+          const mixTemp = (p.ratio * p.roTemp + 20) / (1 + p.ratio);
+          const mixRef = (6.9 * 315 + 20) / 7.9;
+          const salPct = 0.64 * (7.9 / (1 + p.ratio));
+          const supR = Math.max(0.65, (mixRef - 100) / Math.max(80, mixTemp - 100));
+          const dWet = 290.0 * Math.pow(supR, 0.72) * Math.pow(p.throatUm / 257, 0.18);
+          const dDry = 41.9 * (dWet / 290.0) * Math.pow(salPct / 0.64, 1 / 3);
+          const gsd = 1.90;
+          const flowLmin = 54.0 * Math.pow((1 + p.ratio) / 7.9, 0.45) * Math.pow(dWet / 290.0, 1.2);
+          const pTotal = 83.8 * (flowLmin / 54.0) * (0.7 + 0.3 * (p.roTemp / 315));
+          const kwPerGw = 22.73 * (pTotal / 83.8);
+          const mcP50 = 23.66 * (kwPerGw / 22.73);
+          const robObj = 39.10 * (kwPerGw / 22.73);
+          const nNoz = Math.max(100, Math.round(250 * (flowLmin / 54.0) * Math.pow(257 / p.throatUm, 2)));
+          return {
+            scenarioTag: '4-Stroke Diesel (Opt)',
+            powerKW: pTotal,
+            kwPerGw,
+            mcP50,
+            robObj,
+            feasPct: 69.5,
+            kwGwSub: `${pTotal.toFixed(1)} kW · Rob ${robObj.toFixed(1)} · MC P50 ${mcP50.toFixed(1)}`,
+            dDry, dWet, gsd,
+            dropSub: `Wet ${dWet.toFixed(0)} nm · 10k MC feas 69.5% (MARG)`,
+            orifText: `${p.throatUm.toFixed(0)} µm`,
+            orifSub: `Clog 4.05 · Scale 1.87 · Comp 4.59 (best)`,
+            flowText: `${flowLmin.toFixed(1)} L/min`,
+            flowSub: `N=${nNoz} · Blend ${p.ratio.toFixed(1)}:1 (${salPct.toFixed(2)}% salt)`,
+            nNoz,
+            mixTemp,
+            salPct,
+            regime: `Hot-RO (${p.ratio.toFixed(1)}:1, ${salPct.toFixed(2)}%) Flash`,
+            capTitle: 'Zero-Scale 315 °C RO Core + Millisecond Cold Seawater Blend',
+            capBody: `Salt-free ${p.roTemp.toFixed(0)} °C RO water flows down the core while cold raw seawater side-injects at ${p.ratio.toFixed(1)}:1 (mix ${mixTemp.toFixed(0)} °C, ${salPct.toFixed(2)}% salt) milliseconds ahead of the ${p.throatUm.toFixed(0)} µm throat.`
+          };
+        }
+      },
+
+      // ---------------- TIER 2: EXOTIC / CLEAN-ROOM BENCHMARKS (INFEAS CEILING) ----------------
+      {
+        id: 'crossflow_rayleigh',
+        tier: 2,
+        tierLabel: 'Tier 2 · Clean-Room MEMS',
+        status: 'BENCHMARK',
+        mfgTier: 'cleanroom_mems',
+        name: 'Crossflow Rayleigh Silicon MEMS',
+        cardMetric: '8.5–10.6 kW/GW · 56.3 kW',
+        cardMeta: '0.87 µm · 85.4M pores · INFEAS ceiling',
+        color: '#38bdf8',
+        subtitle: 'Clean-Room Silicon MEMS Theoretical Ceiling — Tier 1 Flash is within 1.44×!',
+        leadScenario: 'Diesel / Electric',
+        bestRole: 'Theoretical efficiency ceiling (INFEAS cleanroom_mems)',
+        verifiedRows: [
+          { label: 'Diesel (4-Stroke / 2-Stroke)', val: '56.3 kW · 8.5–8.6 nom / 9.4–9.5 MC P50 kW/GW · INFEAS' },
+          { label: 'Electric / Wind (Zero Heat)', val: '61.0 kW · 10.6 nom / 11.8 MC P50 kW/GW · 13.5 MPa · INFEAS' },
+          { label: 'Fabrication Reality Check', val: '0.87 µm pores · 85.4M pores · clog 4.88 · comp 6.13 · 50 m² deck' }
+        ],
+        intuition: 'Diluted RO seawater (10.1:1, 0.31% salt) sweeps tangentially across micro-fabricated silicon MEMS chips at ~1.06 m/s crossflow while 8–13.5 MPa drives laminar Rayleigh micro-jets through 85.4 million 0.87 µm pores. Serves as our theoretical benchmark ceiling—proving Tier 1 Flash de Laval already reaches within 1.44× on 4-stroke diesel!',
+        pro: 'Quantifies the true physical efficiency ceiling: narrow GSD (1.24), 56.3 kW diesel / 61.0 kW electric (8.5–10.6 kW/GW nom, 9.4–11.8 MC P50), zero air compressor.',
+        con: 'INFEAS for shop fabrication (cleanroom_mems): requires 85.4 million 0.87 µm etched silicon pores across 50 m² of wafer modules with high bio-colloid clog risk (4.88/10).',
+        sliders: [
+          { key: 'liqP', label: 'Trans-Wafer Pressure', min: 6.0, max: 16.0, step: 0.5, val: 8.0, unit: 'MPa', lo: '8 MPa diesel', hi: '13.5 MPa electric' },
+          { key: 'poreUm', label: 'MEMS Pore Diameter', min: 0.50, max: 1.40, step: 0.01, val: 0.87, unit: 'µm', lo: '0.50 µm fragile', hi: '1.40 µm coarse' },
+          { key: 'foul', label: 'Bio-Colloid Fouling Stress', min: 0, max: 70, step: 5, val: 10, unit: '% blocked', lo: '0% ultrapure', hi: '70% sea silt' }
+        ],
+        eval(p) {
+          const dWet = 1353.9 * (p.poreUm / 0.87);
+          const dDry = 154.5 * (p.poreUm / 0.87);
+          const gsd = 1.24;
+          const clogMult = 1 / Math.max(0.28, 1 - Math.max(0, p.foul - 10) / 100);
+          const flowLmin = 100.8 * Math.pow(p.poreUm / 0.87, 1.4);
+          const pPump = 21.7 * (p.liqP / 8.0) * (flowLmin / 100.8) * clogMult;
+          const pTotal = pPump + 34.6 * (flowLmin / 100.8);
+          const kwPerGw = 8.51 * (pTotal / 56.3);
+          const mcP50 = 9.44 * (kwPerGw / 8.51);
+          const poresM = 85.4 * (flowLmin / 100.8) * Math.pow(0.87 / p.poreUm, 2) * Math.sqrt(8.0 / p.liqP);
+          return {
+            scenarioTag: 'Benchmark Ceiling (INFEAS)',
+            powerKW: pTotal,
+            kwPerGw,
+            mcP50,
+            robObj: kwPerGw,
+            feasPct: 0.0,
+            kwGwSub: `${pTotal.toFixed(1)} kW diesel · MC P50 ${mcP50.toFixed(1)} · Elec 61.0 kW`,
+            dDry, dWet, gsd,
+            dropSub: `Wet ${dWet.toFixed(0)} nm (0.31% salt) · INFEAS cleanroom`,
+            orifText: `${p.poreUm.toFixed(2)} µm`,
+            orifSub: p.foul > 25 ? `FOULING: ${p.foul}% blocked · Clog 4.88` : `Clog 4.88 · Comp 6.13 · 50 m²`,
+            flowText: `${flowLmin.toFixed(1)} L/min`,
+            flowSub: `${poresM.toFixed(1)}M etched silicon pores`,
+            poresM,
+            regime: p.foul > 35 ? 'MEMS Fouling Spike' : `Cleanroom MEMS (${p.poreUm.toFixed(2)} µm)`,
+            capTitle: 'Crossflow-Swept Silicon MEMS Wafer → 85.4M Sub-Micron Jets (INFEAS)',
+            capBody: `Tangential crossflow (1.06 m/s) sweeps diluted 0.31% RO brine across ${poresM.toFixed(1)}M ${p.poreUm.toFixed(2)} µm silicon pores at ${p.liqP.toFixed(1)} MPa. Tier 1 Flash de Laval already reaches within 1.44× of this clean-room ceiling on 4-stroke diesel.`
+          };
+        }
+      },
+      {
+        id: 'cots_membrane_rayleigh',
+        tier: 2,
+        tierLabel: 'Tier 2 · Exotic Membrane',
+        status: 'BENCHMARK',
+        mfgTier: 'exotic_membrane_micro',
+        name: 'COTS Track-Etched Membrane',
+        cardMetric: '15.2 / 111.9 kW/GW',
+        cardMeta: '0.82 µm · 162.6M pores · 67.8 m² · INFEAS',
+        color: '#a78bfa',
+        subtitle: 'Track-Etched Sheet Rayleigh Benchmark — 95.6 kW diesel / 630.4 kW electric',
+        leadScenario: 'Diesel / Electric',
+        bestRole: 'Membrane-sheet ceiling benchmark (INFEAS exotic_membrane_micro)',
+        verifiedRows: [
+          { label: 'Diesel (2-Stroke / 4-Stroke)', val: '95.6 kW · 15.2 kW/GW nom · 78 °C · 8.0 MPa · INFEAS' },
+          { label: 'Electric / Wind (Zero Heat)', val: '630.4 kW · 111.9 kW/GW nom · 563 kW paid heat · INFEAS' },
+          { label: 'Hardware Footprint', val: '0.82 µm pores · 162.6M pores · 67.8 m² deck · clog 4.93 · comp 5.31' }
+        ],
+        intuition: 'Replaces silicon wafers with off-the-shelf track-etched polymer/ceramic membrane sheets clamped onto stainless support meshes. Diluted 0.42% RO brine (7.4:1) warmed to 78 °C at 8 MPa jets through 162.6 million 0.82 µm track-etched pores across 67.8 m² of deck modules.',
+        pro: 'Avoids custom clean-room silicon lithography while maintaining tight GSD (1.38) and 95.6 kW (15.2 kW/GW) on diesel waste heat.',
+        con: 'INFEAS (exotic_membrane_micro): 162.6M 0.82 µm pores require 67.8 m² deck footprint, 142 L/min water flow, high clogging risk (4.93), and jump to 630.4 kW (111.9 kW/GW) without waste heat.',
+        sliders: [
+          { key: 'liqP', label: 'Membrane Feed Pressure', min: 4.0, max: 12.0, step: 0.5, val: 8.0, unit: 'MPa', lo: '4 MPa gentle', hi: '12 MPa fast' },
+          { key: 'poreUm', label: 'Track-Etched Pore Size', min: 0.50, max: 1.40, step: 0.02, val: 0.82, unit: 'µm', lo: '0.50 µm tight', hi: '1.40 µm open' },
+          { key: 'tempC', label: 'Brine Preheat Temp', min: 20, max: 90, step: 2, val: 78, unit: '°C', lo: '20 °C cold', hi: '90 °C warm' }
+        ],
+        eval(p) {
+          const dWet = 1313.9 * (p.poreUm / 0.82);
+          const dDry = 164.9 * (p.poreUm / 0.82);
+          const gsd = 1.38;
+          const flowLmin = 142.0 * Math.pow(p.poreUm / 0.82, 1.35);
+          const pPump = 29.8 * (p.liqP / 8.0) * (flowLmin / 142.0);
+          const pHeatParasitic = 28.1 * Math.max(0.05, (p.tempC - 20) / 58) * (flowLmin / 142.0);
+          const pTotal = pPump + pHeatParasitic + 37.7 * (flowLmin / 142.0);
+          const kwPerGw = 15.15 * (pTotal / 95.6);
+          const deckM2 = 67.8 * (flowLmin / 142.0) * Math.pow(0.82 / p.poreUm, 1.5);
+          const poresM = 162.6 * (flowLmin / 142.0) * Math.pow(0.82 / p.poreUm, 2);
+          return {
+            scenarioTag: 'Diesel Benchmark (INFEAS)',
+            powerKW: pTotal,
+            kwPerGw,
+            mcP50: kwPerGw,
+            robObj: kwPerGw,
+            feasPct: 0.0,
+            kwGwSub: `${pTotal.toFixed(1)} kW diesel · Elec 630.4 kW (111.9 kW/GW)`,
+            dDry, dWet, gsd,
+            dropSub: `Wet ${dWet.toFixed(0)} nm (0.42% salt) · INFEAS membrane`,
+            orifText: `${p.poreUm.toFixed(2)} µm`,
+            orifSub: `Clog 4.93 · Comp 5.31 · ${deckM2.toFixed(1)} m²`,
+            flowText: `${flowLmin.toFixed(1)} L/min`,
+            flowSub: `${poresM.toFixed(1)}M track-etched sheet pores`,
+            poresM,
+            deckM2,
+            regime: `Track-Etched Sheet (${p.poreUm.toFixed(2)} µm, ${p.tempC.toFixed(0)} °C)`,
+            capTitle: 'Clamped Track-Etched Membrane Sheet → 162.6M Random-Track Pores',
+            capBody: `Warmed ${p.tempC.toFixed(0)} °C diluted brine (0.42% salt) sweeps over a clamped track-etched membrane sheet supported by a porous stainless mesh, jetting through ${poresM.toFixed(1)}M ${p.poreUm.toFixed(2)} µm pores (${deckM2.toFixed(1)} m² deck).`
+          };
+        }
+      },
+      {
+        id: 'flow_focusing',
+        tier: 2,
+        tierLabel: 'Tier 2 · Clean-Room MEMS',
+        status: 'BENCHMARK',
+        mfgTier: 'cleanroom_mems',
+        name: 'Aerodynamic Flow-Focusing',
+        cardMetric: '47.9 kW/GW · 308.6 kW',
+        cardMeta: '55 µm tips · 2.90M nozzles · Comp 10.0',
+        color: '#ec4899',
+        subtitle: 'Electro-Flow-Focusing (EFF) MEMS Benchmark — Contactless meniscus, 2.90M tips',
+        leadScenario: 'Diesel / Electric',
+        bestRole: 'Monodisperse contactless benchmark (INFEAS cleanroom_mems)',
+        verifiedRows: [
+          { label: 'Diesel / Electric (Ambient)', val: '308.6–310.4 kW · 47.9 kW/GW nom · 0 heat needed · INFEAS' },
+          { label: 'Micro-Array Scale', val: '55 µm orifice tips · 2.90M nozzles · 0.79 L/min total · GSD 1.22' },
+          { label: 'Why INFEAS', val: 'Complexity 10.0/10 (2.90M HV EFF emitters + 7.2 kV sea-mist HV)' }
+        ],
+        intuition: 'Gentle 0.08 MPa coaxial air funnels through a 55 µm MEMS orifice plate around a 7.2 kV electro-assisted seawater meniscus (H/D = 0.51), stretching a contactless micro-jet that pinches off cleanly at GSD 1.22 using just 0.79 L/min of raw seawater.',
+        pro: 'Ultra-narrow GSD (1.22), tiny seawater flow (0.79 L/min total!), zero thermal heat needed, and contactless 55 µm orifices avoid sub-micron wall contact.',
+        con: 'INFEAS (cleanroom_mems, complexity 10.0/10): ultra-low 0.27 µL/min per tip requires 2.90 million aligned HV + pneumatic micro-nozzles (151 kW air + 157 kW HV/aux = 308.6 kW).',
+        sliders: [
+          { key: 'hd', label: 'Standoff Ratio (H / D)', min: 0.20, max: 1.10, step: 0.01, val: 0.51, unit: 'H/D', lo: '0.20 Blur', hi: '1.10 Focus' },
+          { key: 'dP', label: 'Focusing Gas ΔP', min: 0.04, max: 0.30, step: 0.01, val: 0.08, unit: 'MPa', lo: '0.04 MPa soft', hi: '0.30 MPa fast' },
+          { key: 'volt', label: 'Electro-Assist Voltage', min: 0.0, max: 10.0, step: 0.2, val: 7.2, unit: 'kV', lo: '0 kV pure air', hi: '10 kV strong EFF' }
         ],
         eval(p) {
           const isFB = p.hd <= 0.25;
-          const qM3s = p.Ql * 1e-9 / 60;
-          const dJetUm = Math.max(0.3, Math.pow((8 * 1025) / (Math.PI * Math.PI * p.dP * 1e6), 0.25) * Math.sqrt(qM3s) * 1e6);
-          const dWetUm = isFB ? Math.max(0.22, 1.89 * dJetUm * 0.36) : 1.89 * dJetUm;
-          const gsd = isFB ? 1.72 : Math.min(1.30, 1.14 + 0.08 * p.dP);
-          const dDry = dWetUm * 1000 * 0.25;
-          const flowLmin = isFB ? 14.0 : 1.2 * Math.pow(dWetUm / 0.25, 1.4);
-          const powerKW = isFB ? 135 * Math.pow(p.dP / 0.5, 0.7) : 75 * Math.pow(p.dP / 0.45, 0.65) * Math.pow(2 / Math.max(0.4, p.Ql), 0.35);
+          const vFac = Math.max(0.65, 1.0 + 0.048 * (7.2 - p.volt));
+          const dWet = 268.9 * Math.pow(0.08 / p.dP, 0.22) * vFac * (isFB ? 1.15 : 1.0);
+          const dDry = 68.5 * (dWet / 268.9);
+          const gsd = isFB ? 1.68 : 1.22;
+          const flowLmin = 0.79 * Math.pow(dWet / 268.9, 1.8);
+          const nNozM = 2.90 * Math.pow(268.9 / dWet, 0.85);
+          const pAir = 151.3 * Math.pow(p.dP / 0.08, 0.65) * (nNozM / 2.90);
+          const pAux = 157.3 * (0.45 + 0.55 * (p.volt / 7.2)) * (nNozM / 2.90);
+          const pTotal = pAir + pAux;
+          const kwPerGw = 47.93 * (pTotal / 308.6);
           return {
-            powerKW,
-            powerSub: isFB ? 'High-throughput radial backflow' : 'Ultra-low water waste (GSD ~1.18)',
-            dDry, dWet: dWetUm * 1000, gsd,
-            orifText: '100 µm',
-            orifSub: `Virtual jet: ${dJetUm.toFixed(2)} µm (${Math.round(100 / dJetUm)}× clearance)`,
-            flowText: `${flowLmin.toFixed(1)} L/min`,
-            flowSub: isFB ? '~800–2,000 nozzles' : '~10⁵–10⁶ micro-nozzles',
-            regime: isFB ? 'Flow-Blurring (FB)' : 'Capillary Flow-Focus (CFF)',
-            capTitle: isFB ? 'H/D ≤ 0.25: Radial Air Implosion (Flow-Blurring)' : 'Curved Liquid Meniscus → Contactless Virtual Micro-Jet',
+            scenarioTag: 'MEMS Benchmark (INFEAS)',
+            powerKW: pTotal,
+            kwPerGw,
+            mcP50: kwPerGw,
+            robObj: kwPerGw,
+            feasPct: 0.0,
+            kwGwSub: `${pTotal.toFixed(1)} kW (${pAir.toFixed(0)} air + ${pAux.toFixed(0)} HV/aux)`,
+            dDry, dWet, gsd,
+            dropSub: `Wet ${dWet.toFixed(0)} nm · 0.27 µL/min/tip · INFEAS`,
+            orifText: '55 µm',
+            orifSub: `Clog 4.01 · Comp 10.0/10 (ceiling)`,
+            flowText: `${flowLmin.toFixed(2)} L/min`,
+            flowSub: `${nNozM.toFixed(2)}M EFF micro-nozzles · 15.9 m²`,
+            nNozM,
+            regime: isFB ? 'Flow-Blurring (H/D≤0.25)' : `Electro-Flow-Focusing (${p.volt.toFixed(1)} kV)`,
+            capTitle: isFB ? 'H/D ≤ 0.25: Radial Backflow Churning' : '55 µm Contactless Electro-Flow-Focusing Meniscus (2.90M Tips)',
             capBody: isFB
-              ? 'With the capillary parked close to the orifice (H/D ≤ 0.25), air implodes radially backward into the liquid tube tip, churning fine bubbles for high throughput at moderate GSD (~1.7).'
-              : `Surface tension forms a curved drop (meniscus) on the 85 µm capillary tip. Coaxial air (${p.dP.toFixed(2)} MPa) funnels through the 100 µm hole and pulls out a smooth ${dJetUm.toFixed(2)} µm jet with zero wall contact.`
-          };
-        }
-      },
-      {
-        id: 'rayleigh',
-        name: 'Rayleigh MEMS',
-        short: '8.2 kW · 0.5 µm Pores',
-        color: '#38bdf8',
-        subtitle: 'Silicon micro-wafer with piezo-driven Rayleigh-Plateau micro-jets (Salter / Cooper)',
-        mechanism: 'Piezo Rayleigh instability',
-        bestRole: 'Theoretical minimum power (~8–15 kW) if clogging solved',
-        intuition: 'High-pressure filtered seawater (24–50 MPa) is pushed straight through millions of laser/MEMS-etched 0.5 µm holes in a silicon wafer. A piezo ring vibrates the wafer at MHz frequency so every hair-thin jet pinches off into identical textbook droplets (GSD ~1.15).',
-        pro: 'Near-monodisperse (GSD 1.15) uses only ~0.5 L/min of seawater and ~8–15 kW for 10¹⁵ CCN/s—35× less power than effervescent!',
-        con: 'Sub-micron 0.5 µm pores clog in minutes from marine bio-colloids and salt crystals (toggle the Fouling slider to see it happen!).',
-        sliders: [
-          { key: 'liqP', label: 'Seawater Pressure', min: 10, max: 50, step: 2, val: 24, unit: 'MPa', lo: '10 MPa larger', hi: '50 MPa ultra-fine' },
-          { key: 'piezo', label: 'Piezo Ultrasonic Lock-In', min: 0, max: 100, step: 5, val: 85, unit: '%', lo: '0% natural breakup', hi: '100% locked mono' },
-          { key: 'foul', label: 'Bio-Fouling / Clog Stress', min: 0, max: 80, step: 5, val: 10, unit: '% blocked', lo: '0% lab ultrapure', hi: '80% real sea' }
-        ],
-        eval(p) {
-          const dWet = Math.max(120, 265 * Math.pow(20 / p.liqP, 0.70));
-          const dDry = dWet * 0.25;
-          const orif = Math.max(0.45, (dWet / 1.89) / 1000 * 3.0);
-          const gsd = 1.24 - 0.10 * (p.piezo / 100);
-          const flowLmin = 0.48 * Math.pow(dWet / 230, 2.2);
-          const clogPenalty = 1 / Math.max(0.20, 1 - p.foul / 100);
-          const pPump = ((flowLmin / 60000) * (p.liqP * 1e6) / 0.75 / 1000) * clogPenalty;
-          const pUF = (flowLmin / 60000) * 12000;
-          const pTotal = pPump + pUF + 7.5;
-          return {
-            powerKW: pTotal,
-            powerSub: `Pump ${(pPump).toFixed(1)} kW + UF + fan`,
-            dDry, dWet, gsd,
-            orifText: `${orif.toFixed(2)} µm`,
-            orifSub: p.foul > 25 ? `CRITICAL: ${p.foul}% pores plugged!` : 'Clog risk 9.5 / 10 (extreme)',
-            flowText: `${flowLmin.toFixed(2)} L/min`,
-            flowSub: '~10⁷ MEMS pores on silicon',
-            regime: p.foul > 45 ? 'Clogging / Pressure Spike' : 'Piezo-Locked Rayleigh',
-            capTitle: 'Micro-Etched Silicon Wafer → Beads-on-a-String Jets',
-            capBody: `Water at ${p.liqP} MPa exits ${orif.toFixed(2)} µm etched pores. Piezo waves lock breakup at λ = 4.51·d_jet, giving GSD ${gsd.toFixed(2)}—but even 1 µm algae/silt particles immediately bridge the pores.`
-          };
-        }
-      },
-      {
-        id: 'electrospray',
-        name: 'Electrospray Cone',
-        short: '6 kV Taylor Cone · 35 µm',
-        color: '#a78bfa',
-        subtitle: 'High-voltage electrostatic Taylor cone + bipolar neutralizer (Neukermans / UW)',
-        mechanism: 'Electrostatic Maxwell pull',
-        bestRole: 'Low water flow (~0.6 L/min), medium orifices (35 µm)',
-        intuition: 'Applying 4–10 kV between a 35 µm seawater capillary and a grounded extractor ring pulls electric charge onto the meniscus surface. When electrostatic repulsion overcomes surface tension, the drop snaps into a sharp 49.3° Taylor cone emitting a charged nano-jet that splits via Coulomb fission.',
-        pro: 'Narrow size spread (GSD ~1.30) using <1 L/min seawater and ~70× larger capillaries than Rayleigh MEMS.',
-        con: 'Needs ~10⁶ emitter tips for 10¹⁵/s, bipolar charge neutralization (or plume self-repels to hull), and high-voltage sea-mist arcing control.',
-        sliders: [
-          { key: 'volt', label: 'Emitter Voltage', min: 3.0, max: 12.0, step: 0.5, val: 6.0, unit: 'kV', lo: '3 kV onset', hi: '12 kV corona risk' },
-          { key: 'neutral', label: 'Bipolar Ion Neutralizer', min: 0, max: 100, step: 10, val: 90, unit: '%', lo: '0% space-charge', hi: '100% neutral plume' }
-        ],
-        eval(p) {
-          const dWet = Math.max(115, 225 * Math.pow(6 / p.volt, 1.05));
-          const dDry = dWet * 0.25;
-          const gsd = p.volt > 9.5 ? 1.48 : 1.30;
-          const flowLmin = 0.62 * Math.pow(dWet / 225, 2.0);
-          const corona = 4.0 * Math.pow(Math.max(0, p.volt - 7), 1.3);
-          const pElec = 68 * Math.pow(p.volt / 6, 1.45) * (1 + 0.15 * (p.neutral / 100)) + corona;
-          const pTotal = pElec + 9.0;
-          return {
-            powerKW: pTotal,
-            powerSub: `HV supply + neutralizer (${corona.toFixed(0)} kW corona)`,
-            dDry, dWet, gsd,
-            orifText: '35 µm',
-            orifSub: 'Clog risk 4.6 / 10 · HV sea-mist',
-            flowText: `${flowLmin.toFixed(2)} L/min`,
-            flowSub: '~1.0M tips @ ~6.5 µA/tip',
-            regime: p.volt > 9.0 ? 'Multi-Jet + Corona' : 'Stable 49.3° Taylor Cone',
-            capTitle: '49.3° Taylor Cone → Charged Nano-Jet & Neutralization',
-            capBody: `At ${p.volt.toFixed(1)} kV, electric stress pulls the seawater meniscus into a sharp 49.3° cone. Downstream neutralizer ions (${p.neutral}%) cancel charge so droplets don't repel back onto the ship.`
-          };
-        }
-      },
-      {
-        id: 'rotor',
-        name: 'Shrouded Rotor',
-        short: 'Centrifugal + Rothalpy Air',
-        color: '#fb923c',
-        subtitle: 'Hub-fed spinning shaped nozzle: centrifugal water head + rotating air frame',
-        mechanism: 'Centrifugal pump + tip shear',
-        bestRole: 'Subsonic centrifugal water pressurization (not supersonic air)',
-        intuition: 'Your rotating shaped-nozzle concept! Seawater fed at the spinning hub gains centrifugal pressure ΔP = ½ρU² (~15 MPa at 173 m/s!) automatically. Air entering the spinning scoop also compresses, but rothalpy conservation caps relative exit speed below U (W_exit < U at 1 atm), and tip windage grows as U³.',
-        pro: 'Eliminates external high-pressure piston pumps via centrifugal head (15 MPa at ~173 m/s) with huge 250 µm clog-free ports.',
-        con: 'Exact rothalpy caps relative air jet speed (W_exit < U) while disk windage scales as U³ and shroud wall catches ~25% of spray—reaching MW scale at 380 m/s.',
-        sliders: [
-          { key: 'tipU', label: 'Rotor Tip Speed (U)', min: 80, max: 450, step: 10, val: 240, unit: 'm/s', lo: '80 m/s pump-only', hi: '450 m/s Mach 1.3' },
-          { key: 'shroud', label: 'Stationary Shroud Enclosure', min: 0, max: 1, step: 1, val: 1, unit: 'mode', lo: '0 Open Blades', hi: '1 Shrouded Disc' }
-        ],
-        eval(p) {
-          const U = p.tipU;
-          const t0Rel = 293 + (U * U) / (2 * 1005);
-          const tipBar = Math.pow(1 + 0.78 * (U * U) / (2 * 1005 * 293), 3.5);
-          const wExit = Math.sqrt(Math.max(0, 2 * 0.90 * 1005 * t0Rel * (1 - Math.pow(1 / Math.max(1.0001, tipBar), 0.2857))));
-          const centrifugMPa = 0.5 * 1025 * U * U / 1e6;
-          const vShear = p.shroud ? wExit : U;
-          const dWeb = (12 * 0.0728 / (1.225 * vShear * vShear)) * 1e9;
-          const sheetF = Math.max(0.48, 1 - 0.01 * Math.min(52, centrifugMPa));
-          const dWet = Math.max(260, dWeb * 0.30 * sheetF);
-          const dDry = dWet * 0.25;
-          const gsd = p.shroud ? 2.06 : 2.14;
-          // Required water scales sharply with wet drop size (d^3 / usable fraction)
-          const flowLmin = 180 * Math.pow(dWet / 400, 2.2) / (p.shroud ? 0.75 : 1.0);
-          const qM3s = flowLmin / 60000;
-          const mDotW = qM3s * 1025;
-          const nRot = Math.max(1, Math.min(20, qM3s / 0.0005));
-          const dragKW = p.shroud
-            ? nRot * (0.0045 * 1.225 * 0.2025 * Math.pow(U, 3) / 0.85 / 1000)
-            : (Math.max(2, Math.min(16, 2 * nRot)) * 0.125 * 1.225 * (U > 270 ? 0.12 : 0.02) * 0.05 * Math.pow(U, 3) / 850);
-          const mDotAir = mDotW * (p.shroud ? 0.35 : 0.15);
-          const eulerKW = ((mDotAir + mDotW) * U * U) / 780;
-          const powerKW = 10 + dragKW + eulerKW;
-          return {
-            powerKW,
-            powerSub: `Tip air ${tipBar.toFixed(2)} bar · W_exit ${wExit.toFixed(0)} m/s`,
-            dDry, dWet, gsd,
-            orifText: '250 µm',
-            orifSub: `Centrifugal water: ${centrifugMPa.toFixed(1)} MPa`,
-            flowText: `${flowLmin.toFixed(0)} L/min`,
-            flowSub: p.shroud ? '25% shroud wall impaction loss' : 'Open transonic blade drag',
-            regime: U < 180 ? 'Subsonic Centrifugal Pump' : (U < 340 ? 'High-Subsonic Rotor' : 'Supersonic Tip Shock'),
-            capTitle: `Rothalpy Frame: Centrifugal ${centrifugMPa.toFixed(1)} MPa Water vs. W_exit < U Air`,
-            capBody: `Spinning at U = ${U} m/s self-pressurizes seawater to ${centrifugMPa.toFixed(1)} MPa, while hub-fed air reaches ${tipBar.toFixed(2)} bar and expands to W_exit = ${wExit.toFixed(0)} m/s (< U). Notice power grows as U³.`
-          };
-        }
-      },
-      {
-        id: 'hotro',
-        name: 'Hot-RO Blend Flash',
-        short: 'Zero-Scale Heater · 0.5% Salt',
-        color: '#22c55e',
-        subtitle: 'Superheated pure RO fresh water mixed in milliseconds with cold raw seawater',
-        mechanism: 'Diluted zero-scale flash',
-        bestRole: 'Zero heat-exchanger scaling + bigger wet droplets!',
-        intuition: 'Your new concept! Heat pure RO fresh water (0% salt → ZERO scaling!) to 260–320 °C in the ship exhaust economizer. Inject a small side-stream of cold raw seawater into a millisecond mixing chamber right before the de Laval throat. You get zero heater fouling AND diluted ~0.5% brine so 400 nm wet drops still dry to 50 nm salt CCN!',
-        pro: 'Zero salt inside the exhaust heat exchanger (no NF skid needed); 6× dilution doubles allowable wet droplet size for the same 50 nm dry CCN!',
-        con: 'Heats ~4–6× more water mass per kg of dry salt (needs surplus ship exhaust waste heat) plus ~3–6 kW RO permeate pump.',
-        sliders: [
-          { key: 'roTemp', label: 'Pure RO Water Temp', min: 180, max: 330, step: 5, val: 285, unit: '°C', lo: '180 °C gentle', hi: '330 °C high flash' },
-          { key: 'ratio', label: 'RO : Raw Seawater Blend', min: 1, max: 9, step: 0.5, val: 5.0, unit: ': 1', lo: '1:1 (1.75% salt)', hi: '9:1 (0.35% salt)' }
-        ],
-        eval(p) {
-          const salPct = 3.5 / (1 + p.ratio);
-          const mixTemp = (p.ratio * p.roTemp + 20) / (1 + p.ratio);
-          const sup = Math.max(25, mixTemp - 100);
-          const dWet = Math.max(155, 215 * Math.pow(274 / sup, 0.85));
-          const dryRatio = Math.pow((salPct / 100) * (1025 / 2165), 1 / 3);
-          const dDry = dWet * dryRatio;
-          const gsd = 1.88;
-          const pSat = 0.1013 * Math.pow(p.roTemp / 100, 4.05);
-          const pFeed = Math.max(5.0, pSat * 1.15);
-          // Total water increases with dilution ratio, but needed wet drop size for 50 nm dry relaxes as 1/salinity!
-          const flowLmin = 38 * Math.pow((1 + p.ratio) / 6, 0.55) * Math.pow(250 / Math.max(130, mixTemp), 1.1);
-          const roFlowM3h = (flowLmin * (p.ratio / (1 + p.ratio))) * 0.06;
-          const pRO = roFlowM3h * 3.0; // ~3 kWh/m3 SWRO
-          const pPump = (flowLmin / 60000) * (pFeed * 1e6) / 0.75 / 1000;
-          const heatKW = (flowLmin * (p.ratio / (1 + p.ratio)) / 60) * 4.25 * (p.roTemp - 20);
-          const pTotal = pRO + pPump + 8 + 0.05 * heatKW;
-          return {
-            powerKW: pTotal,
-            powerSub: `RO ${pRO.toFixed(1)} kW + pump ${pPump.toFixed(1)} kW (${(heatKW / 1000).toFixed(2)} MWth exhaust)`,
-            dDry, dWet, gsd,
-            orifText: '220 µm',
-            orifSub: `Heater: 0% salt · Blend: ${salPct.toFixed(2)}%`,
-            flowText: `${flowLmin.toFixed(1)} L/min`,
-            flowSub: `Mix temp: ${mixTemp.toFixed(0)} °C (ms contact)`,
-            regime: `Millisecond ${p.ratio.toFixed(1)}:1 Flash Blend`,
-            capTitle: 'Pure Hot RO Core + Millisecond Cold Seawater Side-Injection',
-            capBody: `Scale-free ${p.roTemp} °C RO water enters the central channel while cold raw seawater enters at the mixing throat (${p.ratio.toFixed(1)}:1 → ${mixTemp.toFixed(0)} °C, ${salPct.toFixed(2)}% salt) and flashes immediately before CaSO₄ can nucleate.`
+              ? 'With capillary standoff H/D ≤ 0.25, coaxial gas implodes into the liquid tube tip, trading monodispersity (GSD ~1.68) for turbulent churning.'
+              : `Coaxial air (${p.dP.toFixed(2)} MPa) + ${p.volt.toFixed(1)} kV electric pull focus the liquid meniscus through a 55 µm orifice without wall contact (GSD 1.22), but scaling to 10¹⁵/s demands ${nNozM.toFixed(2)}M MEMS nozzles.`
           };
         }
       }
@@ -750,7 +984,7 @@
     // 2. STATE & THEME
     // =========================================================================
     const state = {
-      activeId: 'effervescent',
+      activeId: 'flash_delaval',
       paramsById: {},
       showLabels: true,
       slowMo: false,
@@ -758,10 +992,14 @@
       drag: { active: false, lx: 0, ly: 0 },
       t: 0
     };
-    NOZZLES.forEach(n => {
-      state.paramsById[n.id] = {};
-      n.sliders.forEach(s => { state.paramsById[n.id][s.key] = s.val; });
-    });
+
+    function resetAllParams() {
+      NOZZLES.forEach(n => {
+        state.paramsById[n.id] = {};
+        n.sliders.forEach(s => { state.paramsById[n.id][s.key] = s.val; });
+      });
+    }
+    resetAllParams();
 
     function theme() {
       const cs = getComputedStyle(document.documentElement);
@@ -778,6 +1016,12 @@
         hotWater: v('--hot-water'), hotHi: v('--hot-hi'),
         gasLine: v('--gas-line'), glow: v('--canvas-glow'), pillBg: v('--pill-bg')
       };
+    }
+
+    function statusClass(status) {
+      if (status === 'ROBUST') return 'pill-robust';
+      if (status === 'MARG') return 'pill-marg';
+      return 'pill-benchmark';
     }
 
     // =========================================================================
@@ -865,40 +1109,20 @@
       ctx.globalAlpha = 1;
     }
 
-    function drawBox3D(w, h, cam, x0, x1, y0, y1, z0, z1, col, stroke) {
-      const c = [
-        proj(x0, y0, z0, w, h, cam), proj(x1, y0, z0, w, h, cam), proj(x1, y1, z0, w, h, cam), proj(x0, y1, z0, w, h, cam),
-        proj(x0, y0, z1, w, h, cam), proj(x1, y0, z1, w, h, cam), proj(x1, y1, z1, w, h, cam), proj(x0, y1, z1, w, h, cam)
-      ];
-      const faces = [
-        { idx: [0, 1, 2, 3], sh: 0.65 }, { idx: [4, 5, 6, 7], sh: 0.95 },
-        { idx: [0, 1, 5, 4], sh: 1.08 }, { idx: [2, 3, 7, 6], sh: 0.55 },
-        { idx: [1, 2, 6, 5], sh: 0.85 }, { idx: [0, 3, 7, 4], sh: 0.72 }
-      ].map(f => ({ ...f, z: f.idx.reduce((a, i) => a + c[i].z, 0) / 4 })).sort((a, b) => a.z - b.z);
-      faces.forEach(f => {
-        ctx.beginPath();
-        f.idx.forEach((id, k) => k === 0 ? ctx.moveTo(c[id].sx, c[id].sy) : ctx.lineTo(c[id].sx, c[id].sy));
-        ctx.closePath();
-        ctx.fillStyle = shadeHex(col, f.sh);
-        ctx.fill();
-        ctx.strokeStyle = stroke; ctx.lineWidth = 0.8; ctx.stroke();
-      });
-    }
-
     function drawPins(w, h, cam, pins, th) {
       if (!state.showLabels) return;
-      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.font = '600 11.8px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       pins.forEach(pin => {
         const p = proj(pin.x, pin.y, pin.z || 0, w, h, cam);
         const tw = ctx.measureText(pin.text).width + 14;
         const lx = pin.side === 'left'
-          ? Math.max(10, Math.min(w - tw - 10, p.sx - tw - 48))
-          : Math.max(10, Math.min(w - tw - 10, p.sx + 48));
-        const ly = Math.max(22, Math.min(h - 92, p.sy + (pin.dy || 0)));
+          ? Math.max(10, Math.min(w - tw - 10, p.sx - tw - 44))
+          : Math.max(10, Math.min(w - tw - 10, p.sx + 44));
+        const ly = Math.max(22, Math.min(h - 94, p.sy + (pin.dy || 0)));
         const anchorX = pin.side === 'left' ? lx + tw : lx;
 
         ctx.beginPath(); ctx.moveTo(p.sx, p.sy); ctx.lineTo(anchorX, ly);
-        ctx.strokeStyle = pin.col; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.25; ctx.stroke();
+        ctx.strokeStyle = pin.col; ctx.globalAlpha = 0.72; ctx.lineWidth = 1.25; ctx.stroke();
         ctx.globalAlpha = 1;
 
         ctx.beginPath(); ctx.arc(p.sx, p.sy, 3.3, 0, Math.PI * 2);
@@ -921,42 +1145,99 @@
     }
 
     // =========================================================================
-    // 4. INDIVIDUAL 3D NOZZLE RENDERERS (7 Distinct Physical Architectures)
+    // 4. INDIVIDUAL 3D CUTAWAY RENDERERS (All 7 Critic-Verified Architectures)
     // =========================================================================
     const TH0 = Math.PI * 0.20, TH1 = Math.PI * 1.48;
 
-    function renderEffervescent(w, h, cam, p, th, t) {
-      // Outer pressure body & 200 um exit plate
+    // 1. 2-Stage NF Flash de Laval
+    function renderFlashDeLaval(w, h, cam, p, th, t) {
+      const rThroat = 7 + ((p.throatUm - 180) / 220) * 6;
+      const rExit = Math.min(44, rThroat * Math.sqrt(Math.max(4, p.areaRatio)) * 0.78);
+      const pFeed = 8.14 * Math.pow(p.tempC / 286.6, 4.05);
+
+      // Convergent-Divergent (de Laval) Ti-Gr5 / Super Duplex nozzle cutaway
       drawShell(w, h, cam,
-        [[64, -125], [64, 10], [26, 26], [26, 36], [11, 36]],
-        [[50, -125], [50, 6], [11, 24], [11, 36]],
+        [[56, -125], [56, -34], [rThroat + 18, -2], [rExit + 14, 76]],
+        [[36, -125], [36, -34], [rThroat, -2], [rExit, 76]],
+        TH0, TH1, 20, th.metalOuter, th.metalCut, th.border);
+
+      // Pressurized superheated 2-stage NF liquid above throat
+      drawShell(w, h, cam,
+        [[34, -125], [34, -34], [rThroat * 0.94, -2]], null,
+        0, Math.PI * 2, 16, th.hotWater, th.hotHi, th.hotHi, 0.86);
+
+      // Explosive vapor nucleation inside throat & AR 14.9 diverging supersonic bell
+      const superheatFrac = Math.max(0.15, (p.tempC - 200) / 120);
+      const nBub = Math.round(28 + superheatFrac * 38);
+      for (let i = 0; i < nBub; i++) {
+        const f = ((i / nBub) + t * (0.68 + superheatFrac * 0.65)) % 1;
+        const y = -8 + f * 86;
+        const rMax = y < -2 ? rThroat * 0.85 : (rThroat + (rExit - rThroat) * ((y + 2) / 78)) * 0.88;
+        const r = rMax * (((i * 17) % 10) / 10);
+        const ang = i * 2.399 + t * 2.1;
+        const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam);
+        ctx.beginPath();
+        ctx.arc(pt.sx, pt.sy, Math.max(1.7, (1.7 + f * 4.0) * pt.scale), 0, Math.PI * 2);
+        ctx.fillStyle = f < 0.35 ? th.amber : th.waterHi;
+        ctx.globalAlpha = Math.max(0.25, 0.88 - f * 0.45);
+        ctx.fill();
+      }
+
+      // Flashed supersonic aerosol plume exiting diverging bell
+      for (let d = 0; d < 66; d++) {
+        const f = ((d / 66) + t * 0.92) % 1;
+        const y = 76 + f * 92;
+        const rMax = rExit + f * 36;
+        const r = rMax * (((d * 23) % 11) / 11);
+        const ang = d * 2.399;
+        const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam);
+        ctx.beginPath();
+        ctx.arc(pt.sx, pt.sy, Math.max(1.2, (1.5 + (d % 4) * 0.42) * pt.scale), 0, Math.PI * 2);
+        ctx.fillStyle = d % 11 === 0 ? th.coral : th.green;
+        ctx.globalAlpha = Math.max(0.2, 0.92 - f * 0.6);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      drawPins(w, h, cam, [
+        { x: -34, y: -82, side: 'left', text: `2-Stage NF Brine (${p.tempC.toFixed(1)} °C · ${pFeed.toFixed(2)} MPa)`, col: th.hotWater },
+        { x: rThroat + 12, y: -2, side: 'right', text: `de Laval Throat (${p.throatUm.toFixed(0)} µm · 0 comp/US)`, col: th.amber },
+        { x: -rExit * 0.72, y: 44, side: 'left', text: `Supersonic Flash Bell (AR ${p.areaRatio.toFixed(1)} · 6°)`, col: th.waterHi },
+        { x: rExit * 0.78, y: 122, side: 'right', text: '#1 Diesel Winner (57.8 kW · 12.5 kW/GW)', col: th.green }
+      ], th);
+    }
+
+    // 2. Lorenz-HP Warm Effervescent
+    function renderWarmEffervescent(w, h, cam, p, th, t) {
+      // Outer pressure body & 150 um exit orifice plate
+      drawShell(w, h, cam,
+        [[64, -125], [64, 10], [26, 26], [26, 36], [10, 36]],
+        [[50, -125], [50, 6], [10, 24], [10, 36]],
         TH0, TH1, 18, th.metalOuter, th.metalCut, th.border);
 
-      // Porous inner aerator sleeve (injects air bubbles into central seawater core)
+      // Porous inner aerator sleeve
       drawShell(w, h, cam,
         [[30, -125], [30, -10]],
         [[24, -125], [24, -10]],
         TH0, TH1, 14, th.metalInner, th.text, th.border, 0.92);
 
-      // Central seawater core (blends toward warm orange if heated)
-      const liqCol = p.tempC > 110 ? th.hotWater : th.waterCore;
+      // Warm seawater core (orange tint above 70 C from Lorenz CO2 heat pump)
+      const liqCol = p.tempC >= 70 ? th.hotWater : th.waterCore;
       drawShell(w, h, cam,
-        [[23, -125], [23, -5], [10, 22], [9, 36]], null,
-        0, Math.PI * 2, 16, liqCol, th.waterHi, th.waterHi, 0.78);
+        [[23, -125], [23, -5], [9.5, 22], [8.5, 36]], null,
+        0, Math.PI * 2, 16, liqCol, th.hotHi, th.hotHi, 0.80);
 
-      // Animated pressurized air bubbles entering through porous sleeve into seawater!
-      const nBub = Math.round(18 + p.glr * 36);
+      // Pressurized 22 MPa air bubbles entering through porous sleeve
+      const nBub = Math.round(22 + p.glr * 36);
       for (let i = 0; i < nBub; i++) {
-        const phase = ((i / nBub) + t * (0.45 + p.airP * 0.03)) % 1;
-        const ang = i * 2.399 + t * 0.8;
+        const phase = ((i / nBub) + t * (0.45 + p.airP * 0.025)) % 1;
+        const ang = i * 2.399 + t * 0.85;
         let r, y;
         if (phase < 0.22) {
-          // Bleeding inward from outer air jacket through porous tube
           const u = phase / 0.22;
           r = 46 - u * 28;
           y = -95 + (i % 7) * 12;
         } else {
-          // Rising/flowing down mixing chamber to orifice
           const u = (phase - 0.22) / 0.78;
           y = -95 + (i % 7) * 12 + u * (132 - (i % 7) * 12);
           const rMax = y < -5 ? 20 : Math.max(5, 20 - (y + 5) * 0.45);
@@ -964,212 +1245,214 @@
         }
         const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam);
         ctx.beginPath();
-        ctx.arc(pt.sx, pt.sy, Math.max(1.8, (2.4 + p.glr * 1.6) * pt.scale), 0, Math.PI * 2);
+        ctx.arc(pt.sx, pt.sy, Math.max(1.8, (2.3 + p.glr * 1.5) * pt.scale), 0, Math.PI * 2);
         ctx.fillStyle = th.gasLine;
-        ctx.globalAlpha = 0.85;
+        ctx.globalAlpha = 0.86;
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
-      // Broad explosive spray plume below 200 um orifice (shows GSD ~2.0 mix of fine cyan + coarse orange drops!)
+      // Explosive effervescent spray plume below 150 um orifice
       const nDrops = 68;
       for (let d = 0; d < nDrops; d++) {
-        const f = ((d / nDrops) + t * 0.75) % 1;
+        const f = ((d / nDrops) + t * 0.8) % 1;
         const yD = 38 + f * 128;
-        const spread = (6 + f * (48 + p.airP * 1.2)) * (((d * 19) % 11) / 11);
+        const spread = (6 + f * (44 + p.airP * 1.1)) * (((d * 19) % 11) / 11);
         const ang = d * 2.399;
         const pt = proj(spread * Math.cos(ang), yD, spread * Math.sin(ang), w, h, cam);
         const coarse = (d % 9 === 0);
-        const rad = coarse ? (4.8 * pt.scale) : ((1.4 + (d % 3) * 0.55) * pt.scale);
+        const rad = coarse ? (4.5 * pt.scale) : ((1.4 + (d % 3) * 0.5) * pt.scale);
         ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.3, rad), 0, Math.PI * 2);
-        ctx.fillStyle = coarse ? th.coral : liqCol;
+        ctx.fillStyle = coarse ? th.coral : th.waterCore;
         ctx.globalAlpha = Math.max(0.2, 1 - f * 0.65);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
       drawPins(w, h, cam, [
-        { x: -24, y: -90, side: 'left', text: `Seawater Core (${p.tempC} °C)`, col: liqCol },
+        { x: -24, y: -90, side: 'left', text: `Lorenz CO₂ HP Brine (${p.tempC.toFixed(1)} °C)`, col: liqCol },
         { x: 52, y: -70, side: 'right', text: `Air Jacket (${p.airP.toFixed(1)} MPa · GLR ${p.glr.toFixed(2)})`, col: th.gasLine },
-        { x: -30, y: -32, side: 'left', text: 'Porous Aerator Sleeve (bubbles)', col: th.gasLine },
-        { x: 18, y: 31, side: 'right', text: '200 µm Exit Orifice (clog-safe)', col: th.text },
-        { x: -22, y: 112, side: 'left', text: 'Broad Spray (GSD ~2.0: coarse orange drops)', col: th.coral }
+        { x: -30, y: -32, side: 'left', text: 'Porous Aerator Sleeve (froth)', col: th.gasLine },
+        { x: 18, y: 31, side: 'right', text: '150 µm Exit Orifice (L/D 1.5)', col: th.text },
+        { x: -22, y: 112, side: 'left', text: '1.57× Better Than Harrison 2025 (417 kW)', col: th.coral }
       ], th);
     }
 
-    function renderFlash(w, h, cam, p, th, t) {
-      const rThroat = 7 + (p.throatUm / 600) * 9;
-      const rExit = rThroat + Math.tan(p.divAngle * Math.PI / 180) * 68;
+    // 3. Air-Seeded Flash de Laval (Porous Air-Sparging Collar + Wide 472 µm de Laval Bell)
+    function renderAirSeededFlash(w, h, cam, p, th, t) {
+      const rThroat = 11 + ((p.throatUm - 250) / 400) * 9;
+      const rExit = Math.min(46, rThroat * 2.55);
+      const pFeed = 3.9 * Math.pow(p.tempC / 240.3, 4.05);
 
-      // Convergent-Divergent (de Laval) stainless/Ti nozzle cutaway
+      // Outer jacket housing + wide de Laval converging-diverging bell
       drawShell(w, h, cam,
-        [[56, -125], [56, -32], [rThroat + 18, 0], [rExit + 14, 72]],
-        [[36, -125], [36, -32], [rThroat, 0], [rExit, 72]],
+        [[64, -125], [64, -30], [rThroat + 18, 4], [rExit + 14, 78]],
+        [[48, -125], [48, -32], [rThroat, 4], [rExit, 78]],
         TH0, TH1, 20, th.metalOuter, th.metalCut, th.border);
 
-      // Pressurized superheated liquid above throat (glowing hot amber/orange!)
+      // Porous air-sparging sleeve upstream of throat (teal-tinted sintered collar)
       drawShell(w, h, cam,
-        [[34, -125], [34, -32], [rThroat * 0.94, 0]], null,
-        0, Math.PI * 2, 16, th.hotWater, th.hotHi, th.hotHi, 0.85);
+        [[32, -118], [32, -38]],
+        [[26, -118], [26, -38]],
+        TH0, TH1, 14, th.metalInner, th.gasLine, th.border, 0.94);
 
-      // Explosive vapor nucleation bubbles inside throat & diverging supersonic bell!
-      const superheatFrac = (p.tempC - 140) / 210;
-      const nBub = Math.round(24 + superheatFrac * 42);
-      for (let i = 0; i < nBub; i++) {
-        const f = ((i / nBub) + t * (0.65 + superheatFrac * 0.7)) % 1;
-        const y = -8 + f * 84;
-        const rMax = y < 0 ? rThroat * 0.85 : (rThroat + (rExit - rThroat) * (y / 72)) * 0.86;
-        const r = rMax * (((i * 17) % 10) / 10);
-        const ang = i * 2.399 + t * 2;
+      // Hot NF-softened seawater core (240.3 C)
+      drawShell(w, h, cam,
+        [[25, -125], [25, -36], [rThroat * 0.94, 4]], null,
+        0, Math.PI * 2, 16, th.hotWater, th.hotHi, th.hotHi, 0.80);
+
+      // Porous air-sparging seed bubbles bleeding inward from outer 3.9 MPa plenum!
+      const nSeed = Math.round(16 + p.glr * 75);
+      for (let i = 0; i < nSeed; i++) {
+        const phase = ((i / nSeed) + t * 0.62) % 1;
+        const ang = i * 2.399 + t * 1.3;
+        let r, y, col;
+        if (phase < 0.28) {
+          // Sparging through porous collar into hot liquid
+          const u = phase / 0.28;
+          r = 44 - u * 24;
+          y = -104 + (i % 6) * 11;
+          col = th.gasLine;
+        } else {
+          // Seed bubbles carried into throat & rapidly expanding into steam-air flash!
+          const u = (phase - 0.28) / 0.72;
+          y = -104 + (i % 6) * 11 + u * (182 - (i % 6) * 11);
+          const rMax = y < 4 ? Math.max(rThroat * 0.85, 22 - (y + 38) * 0.22) : (rThroat + (rExit - rThroat) * Math.min(1, (y - 4) / 74)) * 0.88;
+          r = rMax * (0.15 + 0.78 * (((i * 17) % 10) / 10));
+          col = y < 4 ? th.gasLine : (y < 42 ? th.amber : th.waterHi);
+        }
         const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam);
+        const rad = y > 4 ? (2.0 + ((y - 4) / 74) * 3.4) : 2.3;
         ctx.beginPath();
-        ctx.arc(pt.sx, pt.sy, Math.max(1.8, (1.8 + f * 4.2) * pt.scale), 0, Math.PI * 2);
-        ctx.fillStyle = f < 0.35 ? th.amber : th.waterHi;
-        ctx.globalAlpha = Math.max(0.25, 0.85 - f * 0.45);
+        ctx.arc(pt.sx, pt.sy, Math.max(1.6, rad * pt.scale), 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.globalAlpha = 0.86;
         ctx.fill();
       }
+      ctx.globalAlpha = 1;
 
-      // Fine flashed supersonic mist exiting diverging bell
-      for (let d = 0; d < 65; d++) {
-        const f = ((d / 65) + t * 0.9) % 1;
-        const y = 72 + f * 96;
+      // Exiting seeded-flash spray plume
+      for (let d = 0; d < 64; d++) {
+        const f = ((d / 64) + t * 0.88) % 1;
+        const y = 78 + f * 90;
         const rMax = rExit + f * 38;
-        const r = rMax * (((d * 23) % 11) / 11);
+        const r = rMax * (((d * 19) % 11) / 11);
         const ang = d * 2.399;
         const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam);
         ctx.beginPath();
-        ctx.arc(pt.sx, pt.sy, Math.max(1.2, (1.5 + (d % 4) * 0.45) * pt.scale), 0, Math.PI * 2);
-        ctx.fillStyle = d % 11 === 0 ? th.coral : th.waterCore;
-        ctx.globalAlpha = Math.max(0.2, 0.9 - f * 0.6);
+        ctx.arc(pt.sx, pt.sy, Math.max(1.3, (1.5 + (d % 4) * 0.45) * pt.scale), 0, Math.PI * 2);
+        ctx.fillStyle = d % 10 === 0 ? th.coral : th.amber;
+        ctx.globalAlpha = Math.max(0.22, 0.92 - f * 0.6);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
       drawPins(w, h, cam, [
-        { x: -34, y: -82, side: 'left', text: `Superheated Softened Seawater (${p.tempC} °C)`, col: th.hotWater },
-        { x: rThroat + 12, y: 0, side: 'right', text: `de Laval Throat (${p.throatUm} µm · P drops < P_sat)`, col: th.amber },
-        { x: -rExit * 0.7, y: 42, side: 'left', text: `Explosive Vapor Nucleation (${p.divAngle}° bell)`, col: th.waterHi },
-        { x: rExit * 0.8, y: 118, side: 'right', text: 'Zero Air Compressor! (37–58 kW elec)', col: th.waterCore }
+        { x: -26, y: -96, side: 'left', text: `NF Brine (${p.tempC.toFixed(1)} °C · ${pFeed.toFixed(1)} MPa)`, col: th.hotWater },
+        { x: 52, y: -74, side: 'right', text: `Porous Air Sparger (GLR ${p.glr.toFixed(2)})`, col: th.gasLine },
+        { x: rThroat + 14, y: 4, side: 'right', text: `Wide ${p.throatUm.toFixed(0)} µm Throat (clog 2.0)`, col: th.amber },
+        { x: -rExit * 0.72, y: 48, side: 'left', text: 'Bubble-Seeded Flash Bell (AR 10.6)', col: th.waterHi },
+        { x: rExit * 0.8, y: 122, side: 'right', text: '2-Stroke R&D: 122.8 kW (MARG 40.5%)', col: th.amber }
       ], th);
     }
 
-    function renderFlowFocus(w, h, cam, p, th, t) {
-      const isFB = p.hd <= 0.25;
-      const rOrif = 17;
-      const yOrif = 20;
-      const gap = Math.max(6, Math.min(54, p.hd * 38));
-      const yTip = yOrif - gap;
-      const rCapIn = 14, rCapOut = 21;
-
-      // Outer pressurized coaxial gas funnel
+    // 4. Hot-RO Blend Flash
+    function renderHotRO(w, h, cam, p, th, t) {
+      const rThroat = 9 + ((p.throatUm - 180) / 200) * 6;
+      const rExit = Math.min(42, rThroat * 2.75);
+      // Outer de Laval flash body
       drawShell(w, h, cam,
-        [[74, -125], [74, -18], [rOrif + 14, yOrif + 4], [rOrif + 14, yOrif + 15], [rOrif, yOrif + 15]],
-        [[60, -125], [60, -22], [rOrif, yOrif], [rOrif, yOrif + 15]],
+        [[60, -125], [60, -22], [rThroat + 16, 4], [rExit + 14, 74]],
+        [[44, -125], [44, -22], [rThroat, 4], [rExit, 74]],
         TH0, TH1, 18, th.metalOuter, th.metalCut, th.border);
 
-      // Inner seawater capillary
+      // Inner pure superheated RO core (315 C, 0% salt = zero scale!)
       drawShell(w, h, cam,
-        [[rCapOut, -135], [rCapOut, yTip], [rCapIn, yTip]],
-        [[rCapIn, -135], [rCapIn, yTip]],
+        [[28, -125], [28, -26], [rThroat * 0.9, -4]], null,
+        0, Math.PI * 2, 16, th.hotWater, th.hotHi, th.hotHi, 0.86);
+
+      // Cold raw seawater side-injection annulus
+      drawShell(w, h, cam,
+        [[34, -125], [34, -28]],
+        [[29, -125], [29, -28]],
         TH0, TH1, 14, th.metalInner, th.text, th.border);
 
-      // Converging coaxial gas streamlines
-      for (let i = 0; i < 8; i++) {
-        const ang = TH0 + 0.14 + ((TH1 - TH0 - 0.28) * i) / 7;
-        const pts = [];
-        for (let s = 0; s <= 16; s++) {
-          const u = s / 16;
-          const y = -110 + u * 230;
-          let r = y < -20 ? 42 : (y < yOrif ? 42 * (1 - Math.pow((y + 20) / (yOrif + 20), 2)) + 12 * Math.pow((y + 20) / (yOrif + 20), 2) : 12 + (y - yOrif) * 0.28);
-          if (isFB && y > yTip - 4 && y < yOrif + 4) r *= 0.72;
-          pts.push(proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam));
+      // Cold raw seawater tracer streams merging into hot RO core
+      for (let i = 0; i < 20; i++) {
+        const f = ((i / 20) + t * 0.72) % 1;
+        const ang = i * 2.399;
+        let r, y;
+        if (f < 0.45) {
+          r = 38;
+          y = -115 + (f / 0.45) * 90;
+        } else {
+          const u = (f - 0.45) / 0.55;
+          r = 38 * (1 - u) + rThroat * 0.65 * u;
+          y = -25 + u * 30;
         }
-        ctx.beginPath(); pts.forEach((pt, k) => k === 0 ? ctx.moveTo(pt.sx, pt.sy) : ctx.lineTo(pt.sx, pt.sy));
-        ctx.strokeStyle = th.gasLine; ctx.globalAlpha = 0.34; ctx.lineWidth = 1.3; ctx.stroke();
-        const ph = (t * (0.7 + p.dP) + i * 0.23) % 1;
-        const id = Math.floor(ph * 15), fr = ph * 15 - id;
-        const px = pts[id].sx + (pts[id + 1].sx - pts[id].sx) * fr;
-        const py = pts[id].sy + (pts[id + 1].sy - pts[id].sy) * fr;
-        ctx.beginPath(); ctx.arc(px, py, 2.3, 0, Math.PI * 2);
-        ctx.fillStyle = th.gasLine; ctx.globalAlpha = 0.88; ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      // Curved Liquid Meniscus + Contactless Virtual Micro-Jet
-      const rJet = Math.max(1.8, Math.min(6.5, 2.0 + Math.sqrt(p.Ql) * 0.75 / Math.pow(p.dP, 0.25)));
-      const yApex = isFB ? yOrif + 2 : Math.min(yOrif + 4, yTip + gap * 0.92);
-      const yBreak = isFB ? yOrif + 16 : yOrif + 74;
-      const liqP = [[rCapIn * 0.92, -134], [rCapIn * 0.92, yTip]];
-      for (let k = 1; k <= 10; k++) {
-        const u = k / 10;
-        liqP.push([rJet + (rCapIn * 0.92 - rJet) * Math.pow(1 - u, 2.1), yTip + u * (yApex - yTip)]);
-      }
-      for (let k = 1; k <= 12; k++) {
-        const u = k / 12;
-        const rW = Math.max(0.7, rJet * (1 + 0.45 * Math.pow(u, 2.1) * Math.sin(u * 13 - t * 14)));
-        liqP.push([rW, yApex + u * (yBreak - yApex)]);
-      }
-      drawShell(w, h, cam, liqP, null, 0, Math.PI * 2, 16, th.waterCore, th.waterHi, th.waterHi);
-
-      // Backflow bubbles if Flow-Blurring
-      if (isFB) {
-        for (let b = 0; b < 14; b++) {
-          const ang = b * 2.1 + t * 5;
-          const rb = (0.2 + 0.6 * ((b * 0.37) % 1)) * rCapIn;
-          const yb = yTip - 14 * ((b * 0.29 + t * 0.8) % 1) + 6;
-          const pt = proj(rb * Math.cos(ang), yb, rb * Math.sin(ang), w, h, cam);
-          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.8, 2.8 * pt.scale), 0, Math.PI * 2);
-          ctx.fillStyle = th.amber; ctx.globalAlpha = 0.78; ctx.fill();
-        }
-        ctx.globalAlpha = 1;
+        const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam);
+        ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(2, 2.7 * pt.scale), 0, Math.PI * 2);
+        ctx.fillStyle = th.waterCore; ctx.globalAlpha = 0.9; ctx.fill();
       }
 
-      // Droplets pinching off
-      const nD = isFB ? 42 : 16;
-      for (let d = 0; d < nD; d++) {
-        const f = ((d / nD) + t * 0.48) % 1;
-        const yD = yBreak + f * 96;
-        const sp = isFB ? (8 + f * 44) * (((d * 17) % 10) / 10) : f * 2;
-        const ang = d * 2.399;
-        const pt = proj(sp * Math.cos(ang), yD, sp * Math.sin(ang), w, h, cam);
-        const rad = isFB ? (1.4 + Math.pow(((d * 31) % 13) / 13, 2.2) * 4.5) : (rJet * 1.75);
-        ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.8, rad * pt.scale * 0.9), 0, Math.PI * 2);
-        ctx.fillStyle = isFB && rad > 3.8 ? th.coral : th.waterCore;
-        ctx.globalAlpha = Math.max(0.25, 1 - f * 0.6);
+      // Flashing diluted brine inside diverging bell & exit plume
+      for (let d = 0; d < 64; d++) {
+        const f = ((d / 64) + t * 0.82) % 1;
+        const y = 4 + f * 155;
+        const rMax = y < 74 ? (rThroat + (rExit - rThroat) * ((y - 4) / 70)) * 0.9 : (rExit + (y - 74) * 0.42);
+        const r = rMax * (((d * 19) % 11) / 11);
+        const ang = d * 2.399 + t;
+        const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam);
+        ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.4, (1.8 + (d % 3) * 0.55) * pt.scale), 0, Math.PI * 2);
+        ctx.fillStyle = y < 48 ? th.amber : th.teal;
+        ctx.globalAlpha = Math.max(0.25, 0.92 - f * 0.58);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
+      const sal = (0.64 * (7.9 / (1 + p.ratio))).toFixed(2);
       drawPins(w, h, cam, [
-        { x: -rCapOut, y: -76, side: 'left', text: 'Seawater Capillary (85 µm)', col: th.text },
-        { x: 52, y: -58, side: 'right', text: `Coaxial Air Funnel (${p.dP.toFixed(2)} MPa)`, col: th.gasLine },
-        { x: -10, y: (yTip + yApex) * 0.5, side: 'left', text: isFB ? 'Backflow Bubbles (H/D ≤ 0.25)' : 'Curved Liquid Meniscus', col: isFB ? th.amber : th.waterCore },
-        { x: rOrif + 12, y: yOrif + 6, side: 'right', text: '100 µm Orifice (zero contact!)', col: th.text },
-        { x: 4, y: yBreak + 38, side: 'right', text: isFB ? 'Flow-Blur Spray (GSD ~1.7)' : 'Rayleigh Pinch-Off (GSD ~1.18)', col: th.teal }
+        { x: -20, y: -88, side: 'left', text: `Pure RO Core (${p.roTemp.toFixed(0)} °C · 0% salt = 0 scale)`, col: th.hotWater },
+        { x: 42, y: -62, side: 'right', text: `Cold Seawater Side-Feed (${p.ratio.toFixed(1)}:1)`, col: th.waterCore },
+        { x: -16, y: 4, side: 'left', text: `${p.throatUm.toFixed(0)} µm Mixing Throat (no NF skid)`, col: th.amber },
+        { x: 24, y: 108, side: 'right', text: `Diluted ${sal}% Flash · Lowest Comp 4.59`, col: th.teal }
       ], th);
     }
 
-    function renderRayleigh(w, h, cam, p, th, t) {
-      // Pressurized seawater plenum above silicon MEMS wafer
+    // 5. Crossflow Rayleigh Silicon MEMS (Tier 2 Benchmark)
+    function renderCrossflowRayleigh(w, h, cam, p, th, t) {
+      // Pressurized crossflow plenum housing
       drawShell(w, h, cam,
-        [[76, -120], [76, 8]],
-        [[64, -120], [64, 8]],
+        [[78, -110], [78, 10]],
+        [[66, -110], [66, 10]],
         TH0, TH1, 18, th.metalOuter, th.metalCut, th.border);
 
-      // Pressurized liquid reservoir
-      drawShell(w, h, cam, [[62, -118], [62, -4]], null, 0, Math.PI * 2, 16, th.waterCore, th.waterHi, th.waterHi, 0.72);
+      // Diluted 0.31% RO brine crossflow chamber
+      drawShell(w, h, cam, [[64, -106], [64, -4]], null, 0, Math.PI * 2, 16, th.waterCore, th.waterHi, th.waterHi, 0.65);
 
-      // Piezo ring actuator pulsing radially
-      const pulse = (p.piezo / 100) * 2.2 * Math.sin(t * 22);
-      drawShell(w, h, cam,
-        [[86 + pulse, -18], [86 + pulse, 10]],
-        [[76, -18], [76, 10]],
-        TH0, TH1, 18, th.amber, th.amber, th.border);
+      // Tangential crossflow sweep streamlines across top of silicon MEMS wafer (1.06 m/s)
+      for (let s = 0; s < 5; s++) {
+        const zOff = (s - 2) * 18;
+        const yOff = -24 - (s % 2) * 14;
+        ctx.beginPath();
+        for (let k = 0; k <= 12; k++) {
+          const x = -54 + (k / 12) * 108;
+          const pt = proj(x, yOff, zOff, w, h, cam);
+          if (k === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.strokeStyle = th.teal; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.4; ctx.stroke();
+        const ph = (t * 0.9 + s * 0.21) % 1;
+        const px = -54 + ph * 108;
+        const dp = proj(px, yOff, zOff, w, h, cam);
+        ctx.beginPath(); ctx.arc(dp.sx, dp.sy, 2.8 * dp.scale, 0, Math.PI * 2);
+        ctx.fillStyle = th.teal; ctx.globalAlpha = 0.9; ctx.fill();
+      }
+      ctx.globalAlpha = 1;
 
-      // Silicon MEMS wafer plate (3D slab at y = -4..8)
-      drawShell(w, h, cam, [[66, -4], [66, 8]], [[0.5, -4], [0.5, 8]], 0, Math.PI * 2, 20, th.metalInner, th.metalCut, th.border, 0.94);
+      // Silicon MEMS wafer slab
+      drawShell(w, h, cam, [[68, -4], [68, 8]], [[0.5, -4], [0.5, 8]], 0, Math.PI * 2, 20, th.metalInner, th.metalCut, th.border, 0.95);
 
-      // 7x7 array of 0.5 um pores (some blocked by bio-fouling particles!)
+      // Ordered clean-room etched silicon pore grid (0.87 um pores)
       const poreCoords = [];
       for (let gx = -2; gx <= 2; gx++) {
         for (let gz = -2; gz <= 2; gz++) {
@@ -1187,21 +1470,18 @@
         ctx.fill();
 
         if (isBlocked) {
-          // Bio-fouling / silt particle stuck right on top of the 0.5 um pore!
-          ctx.beginPath(); ctx.arc(topP.sx, topP.sy - 2, 4.2 * topP.scale, 0, Math.PI * 2);
+          ctx.beginPath(); ctx.arc(topP.sx, topP.sy - 2, 4.0 * topP.scale, 0, Math.PI * 2);
           ctx.fillStyle = th.crimson; ctx.fill();
           ctx.strokeStyle = th.amber; ctx.lineWidth = 1; ctx.stroke();
         } else {
-          // Hair-thin laminar Rayleigh jet + beads-on-a-string monodisperse spheres!
           const jEnd = proj(pc.x, 42, pc.z, w, h, cam);
           ctx.beginPath(); ctx.moveTo(botP.sx, botP.sy); ctx.lineTo(jEnd.sx, jEnd.sy);
-          ctx.strokeStyle = th.waterCore; ctx.lineWidth = Math.max(1.2, 1.7 * botP.scale); ctx.stroke();
+          ctx.strokeStyle = th.waterCore; ctx.lineWidth = Math.max(1.2, 1.6 * botP.scale); ctx.stroke();
           for (let d = 0; d < 6; d++) {
-            const f = ((d / 6) + t * (0.65 + p.liqP * 0.015) + (p.piezo < 30 ? (idx % 3) * 0.07 : 0)) % 1;
+            const f = ((d / 6) + t * (0.62 + p.liqP * 0.02)) % 1;
             const yD = 44 + f * 108;
             const pt = proj(pc.x, yD, pc.z, w, h, cam);
-            const jitter = p.piezo < 40 ? (1 + 0.3 * Math.sin(idx + d * 2)) : 1.0;
-            ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.7, 2.7 * jitter * pt.scale), 0, Math.PI * 2);
+            ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.6, 2.5 * pt.scale), 0, Math.PI * 2);
             ctx.fillStyle = th.waterCore; ctx.globalAlpha = Math.max(0.3, 1 - f * 0.5); ctx.fill();
           }
           ctx.globalAlpha = 1;
@@ -1209,205 +1489,200 @@
       });
 
       drawPins(w, h, cam, [
-        { x: -64, y: -74, side: 'left', text: `Pressurized Seawater (${p.liqP} MPa)`, col: th.waterCore },
-        { x: 84, y: -4, side: 'right', text: `Piezo MHz Ring (${p.piezo}% lock)`, col: th.amber },
-        { x: -38, y: 2, side: 'left', text: p.foul > 20 ? `0.5 µm Pores (${p.foul}% clogged!)` : '0.5 µm Etched Silicon Pores', col: p.foul > 20 ? th.crimson : th.text },
-        { x: 38, y: 98, side: 'right', text: 'Identical Monodisperse Drops (GSD ~1.15)', col: th.waterCore }
+        { x: -64, y: -68, side: 'left', text: `10.1:1 Diluted RO Brine (${p.liqP.toFixed(1)} MPa)`, col: th.waterCore },
+        { x: 56, y: -26, side: 'right', text: '1.06 m/s Tangential Crossflow Sweep', col: th.teal },
+        { x: -42, y: 2, side: 'left', text: `${p.poreUm.toFixed(2)} µm Silicon MEMS (85.4M pores · INFEAS)`, col: p.foul > 25 ? th.crimson : th.violet },
+        { x: 38, y: 100, side: 'right', text: 'Ceiling: 8.5–10.6 kW/GW (Flash is 1.44×)', col: th.waterCore }
       ], th);
     }
 
-    function renderElectrospray(w, h, cam, p, th, t) {
-      // High-voltage metallic capillary (+V)
+    // 6. COTS Track-Etched Membrane Rayleigh (Clamped Membrane Sheet + Support Mesh + Sheet Pores)
+    function renderTrackEtchedMembrane(w, h, cam, p, th, t) {
+      // Clamped cassette flange ring holding the membrane sheet
       drawShell(w, h, cam,
-        [[20, -130], [20, -14], [14, -14]],
-        [[14, -130], [14, -14]],
-        TH0, TH1, 14, th.metalInner, th.text, th.border);
+        [[84, -95], [84, 18]],
+        [[70, -95], [70, 18]],
+        TH0, TH1, 20, th.metalOuter, th.metalCut, th.border);
 
-      // Grounded extractor ring electrode
-      drawShell(w, h, cam,
-        [[62, 34], [62, 46]],
-        [[42, 34], [42, 46]],
-        TH0, TH1, 18, th.metalOuter, th.metalCut, th.border);
+      // Warmed 78 C diluted brine crossflow chamber above membrane
+      const brineCol = p.tempC > 55 ? th.hotWater : th.waterCore;
+      drawShell(w, h, cam, [[68, -90], [68, -6]], null, 0, Math.PI * 2, 16, brineCol, th.hotHi, th.hotHi, 0.58);
 
-      // Bipolar neutralizer ring downstream
-      drawShell(w, h, cam,
-        [[72, 102], [72, 112]],
-        [[56, 102], [56, 112]],
-        TH0, TH1, 18, th.teal, th.teal, th.border, 0.8);
-
-      // Glowing electric field lines from Taylor cone to extractor ring
-      for (let i = 0; i < 10; i++) {
-        const ang = (i / 10) * Math.PI * 2;
+      // Tangential crossflow streamlines sweeping the membrane sheet
+      for (let s = 0; s < 4; s++) {
+        const zOff = (s - 1.5) * 24;
+        const yOff = -28 - (s % 2) * 14;
         ctx.beginPath();
-        for (let s = 0; s <= 12; s++) {
-          const u = s / 12;
-          const r = 12 * (1 - u) + 46 * Math.pow(u, 0.85);
-          const y = -10 + u * 50;
-          const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam);
-          if (s === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+        for (let k = 0; k <= 12; k++) {
+          const x = -58 + (k / 12) * 116;
+          const pt = proj(x, yOff, zOff, w, h, cam);
+          if (k === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
         }
-        ctx.strokeStyle = th.violet;
-        ctx.globalAlpha = 0.25 + 0.04 * p.volt;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
+        ctx.strokeStyle = th.teal; ctx.globalAlpha = 0.48; ctx.lineWidth = 1.4; ctx.stroke();
+        const ph = (t * 0.85 + s * 0.27) % 1;
+        const dp = proj(-58 + ph * 116, yOff, zOff, w, h, cam);
+        ctx.beginPath(); ctx.arc(dp.sx, dp.sy, 2.7 * dp.scale, 0, Math.PI * 2);
+        ctx.fillStyle = th.teal; ctx.globalAlpha = 0.9; ctx.fill();
       }
       ctx.globalAlpha = 1;
 
-      // Sharp 49.3-degree Taylor Cone + Charged Nano-Jet!
-      const coneLen = 20 + (p.volt / 12) * 14;
-      const liqP = [[13, -128], [13, -14], [1.6, -14 + coneLen], [1.4, -14 + coneLen + 26]];
-      drawShell(w, h, cam, liqP, null, 0, Math.PI * 2, 16, th.waterCore, th.waterHi, th.waterHi);
+      // Thin violet/translucent COTS Track-Etched Membrane Sheet (y = -6..-1)
+      drawShell(w, h, cam, [[72, -6], [72, -1]], [[0.5, -6], [0.5, -1]], 0, Math.PI * 2, 22, th.violet, th.violet, th.border, 0.88);
 
-      // Corona glow if voltage > 8.5 kV
-      if (p.volt > 8.5) {
-        const tipPt = proj(0, -14 + coneLen, 0, w, h, cam);
-        const cg = ctx.createRadialGradient(tipPt.sx, tipPt.sy, 2, tipPt.sx, tipPt.sy, 26);
-        cg.addColorStop(0, 'rgba(167,139,250,0.85)');
-        cg.addColorStop(1, 'rgba(167,139,250,0)');
-        ctx.fillStyle = cg;
-        ctx.beginPath(); ctx.arc(tipPt.sx, tipPt.sy, 26, 0, Math.PI * 2); ctx.fill();
-      }
+      // Perforated stainless support backing mesh (y = 0..11)
+      drawShell(w, h, cam, [[72, 1], [72, 11]], [[0.5, 1], [0.5, 11]], 0, Math.PI * 2, 20, th.metalInner, th.metalCut, th.border, 0.72);
 
-      // Charged Coulomb-repelling droplet plume (flares wider if neutralizer is low!)
-      const spreadMult = 1.5 - 0.85 * (p.neutral / 100);
-      for (let d = 0; d < 46; d++) {
-        const f = ((d / 46) + t * 0.65) % 1;
-        const yD = -14 + coneLen + 26 + f * 120;
-        const r = (4 + f * 58 * spreadMult) * (((d * 17) % 10) / 10);
-        const ang = d * 2.399;
-        const pt = proj(r * Math.cos(ang), yD, r * Math.sin(ang), w, h, cam);
-        ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.5, 2.2 * pt.scale), 0, Math.PI * 2);
-        ctx.fillStyle = yD > 106 && p.neutral > 50 ? th.waterCore : th.violet;
-        ctx.globalAlpha = Math.max(0.25, 0.95 - f * 0.55);
-        ctx.fill();
+      // Support mesh grid lines on bottom face
+      ctx.strokeStyle = th.border;
+      ctx.lineWidth = 0.9;
+      ctx.globalAlpha = 0.55;
+      for (let g = -45; g <= 45; g += 18) {
+        const span = Math.sqrt(Math.max(0, 64 * 64 - g * g));
+        const a0 = proj(-span, 11, g, w, h, cam), a1 = proj(span, 11, g, w, h, cam);
+        ctx.beginPath(); ctx.moveTo(a0.sx, a0.sy); ctx.lineTo(a1.sx, a1.sy); ctx.stroke();
+        const b0 = proj(g, 11, -span, w, h, cam), b1 = proj(g, 11, span, w, h, cam);
+        ctx.beginPath(); ctx.moveTo(b0.sx, b0.sy); ctx.lineTo(b1.sx, b1.sy); ctx.stroke();
       }
       ctx.globalAlpha = 1;
 
-      drawPins(w, h, cam, [
-        { x: -20, y: -76, side: 'left', text: `HV Capillary (+${p.volt.toFixed(1)} kV · 35 µm)`, col: th.violet },
-        { x: 10, y: -4, side: 'right', text: '49.3° Taylor Cone Meniscus', col: th.waterCore },
-        { x: -58, y: 40, side: 'left', text: 'Grounded Extractor Ring', col: th.text },
-        { x: 64, y: 106, side: 'right', text: `Bipolar Ion Neutralizer (${p.neutral}%)`, col: th.teal }
-      ], th);
-    }
-
-    function renderRotor(w, h, cam, p, th, t) {
-      // Stationary outer shroud ring (if shrouded = 1)
-      if (p.shroud) {
-        drawShell(w, h, cam,
-          [[116, -24], [116, 28]],
-          [[106, -24], [106, 28]],
-          TH0, TH1, 22, th.metalOuter, th.metalCut, th.border, 0.72);
-      }
-
-      // Central rotating shaft + hub
-      drawShell(w, h, cam, [[22, -70], [22, 46]], null, 0, Math.PI * 2, 16, th.metalInner, th.metalCut, th.border);
-      // Hub seawater inlet
-      drawShell(w, h, cam, [[12, -88], [12, -20]], null, 0, Math.PI * 2, 12, th.waterCore, th.waterHi, th.waterHi);
-
-      // 4 Spinning hollow shaped nozzle arms (rotating around Y axis!)
-      const omega = (p.tipU / 180) * 2.8;
-      const baseAng = t * omega;
-      for (let a = 0; a < 4; a++) {
-        const ang = baseAng + (a * Math.PI) / 2;
-        const ca = Math.cos(ang), sa = Math.sin(ang);
-        // Arm outer duct + internal pressurized seawater tube (turns brighter toward tip!)
-        for (let s = 0; s < 8; s++) {
-          const r0 = 20 + s * 10.5, r1 = r0 + 10.5;
-          const p0 = proj(r0 * ca, 0, r0 * sa, w, h, cam);
-          const p1 = proj(r1 * ca, 0, r1 * sa, w, h, cam);
-          ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy);
-          ctx.strokeStyle = th.metalOuter; ctx.lineWidth = Math.max(7, (16 - s * 1.1) * p0.scale); ctx.lineCap = 'round'; ctx.stroke();
-          // Glowing centrifugal water channel inside arm
-          ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy);
-          ctx.strokeStyle = s > 4 ? th.amber : th.waterCore; ctx.lineWidth = Math.max(3, 5.5 * p0.scale); ctx.stroke();
-        }
-        // Tangential exit jet from shaped tip nozzle + shroud impaction mist!
-        const rTip = 102;
-        for (let d = 0; d < 12; d++) {
-          const f = ((d / 12) + t * 1.2) % 1;
-          const jetLen = p.shroud ? Math.min(28, f * 38) : f * 62;
-          // Tangential backward relative jet (W_exit < U)
-          const tx = -sa, tz = ca;
-          const xD = rTip * ca + tx * jetLen + ca * (p.shroud ? 2 : f * 18);
-          const zD = rTip * sa + tz * jetLen + sa * (p.shroud ? 2 : f * 18);
-          const yD = (f - 0.5) * 18 + (p.shroud && f > 0.65 ? (f - 0.65) * 75 : 0);
-          const pt = proj(xD, yD, zD, w, h, cam);
-          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.5, (2.2 + f * 1.5) * pt.scale), 0, Math.PI * 2);
-          ctx.fillStyle = (p.shroud && f > 0.65) ? th.coral : th.gasLine;
-          ctx.globalAlpha = Math.max(0.25, 0.9 - f * 0.6);
+      // Quasi-random track-etched membrane sheet pores (deterministic golden-angle distribution!)
+      const nPores = 26;
+      for (let i = 0; i < nPores; i++) {
+        const r = 56 * Math.sqrt((i + 0.5) / nPores);
+        const ang = i * 2.39996;
+        const px = r * Math.cos(ang), pz = r * Math.sin(ang);
+        const topP = proj(px, -6, pz, w, h, cam);
+        const botP = proj(px, 11, pz, w, h, cam);
+        // Track pore dot on membrane sheet
+        ctx.beginPath(); ctx.arc(topP.sx, topP.sy, 1.9 * topP.scale, 0, Math.PI * 2);
+        ctx.fillStyle = th.bg; ctx.fill();
+        // Slightly varied track-etched Rayleigh micro-jet (GSD 1.38)
+        const tilt = ((i % 5) - 2) * 1.4;
+        const jEnd = proj(px + tilt, 44, pz + tilt * 0.5, w, h, cam);
+        ctx.beginPath(); ctx.moveTo(botP.sx, botP.sy); ctx.lineTo(jEnd.sx, jEnd.sy);
+        ctx.strokeStyle = th.waterCore; ctx.lineWidth = Math.max(1.0, 1.45 * botP.scale); ctx.stroke();
+        for (let d = 0; d < 5; d++) {
+          const f = ((d / 5) + t * (0.58 + p.liqP * 0.025) + (i % 4) * 0.06) % 1;
+          const yD = 46 + f * 106;
+          const pt = proj(px + tilt * (1 + f * 1.8), yD, pz + tilt * 0.5, w, h, cam);
+          const sz = (2.1 + (i % 3) * 0.45) * pt.scale;
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.4, sz), 0, Math.PI * 2);
+          ctx.fillStyle = d % 4 === 0 ? th.violet : th.waterCore;
+          ctx.globalAlpha = Math.max(0.25, 0.95 - f * 0.55);
           ctx.fill();
         }
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1;
 
-      const cMPa = (0.5 * 1025 * p.tipU * p.tipU / 1e6).toFixed(1);
       drawPins(w, h, cam, [
-        { x: 0, y: -76, side: 'left', text: 'Hub Seawater + Air Intake', col: th.waterCore },
-        { x: 64, y: 0, side: 'right', text: `Centrifugal Head: ${cMPa} MPa`, col: th.amber },
-        { x: -112, y: -12, side: 'left', text: p.shroud ? 'Stationary Shroud (25% wall catch)' : 'Open Tip (high Mach drag)', col: p.shroud ? th.coral : th.text },
-        { x: 96, y: 24, side: 'right', text: `Shaped Tip Nozzle (U = ${p.tipU} m/s, W < U)`, col: th.gasLine }
+        { x: -64, y: -58, side: 'left', text: `7.4:1 Warm RO Brine (${p.tempC.toFixed(0)} °C · ${p.liqP.toFixed(1)} MPa)`, col: brineCol },
+        { x: 64, y: -4, side: 'right', text: `Track-Etched Sheet (${p.poreUm.toFixed(2)} µm · 162.6M pores)`, col: th.violet },
+        { x: -58, y: 10, side: 'left', text: 'Perforated Backing Mesh (67.8 m² deck)', col: th.text },
+        { x: 36, y: 104, side: 'right', text: '95.6 kW Diesel / 630.4 kW Elec (INFEAS)', col: th.waterCore }
       ], th);
     }
 
-    function renderHotRO(w, h, cam, p, th, t) {
-      const rThroat = 11, rExit = 27;
-      // Outer de Laval flash body
+    // 7. Aerodynamic Flow-Focusing (EFF MEMS Benchmark)
+    function renderFlowFocus(w, h, cam, p, th, t) {
+      const isFB = p.hd <= 0.25;
+      const rOrif = 17;
+      const yOrif = 22;
+      const gap = Math.max(7, Math.min(50, p.hd * 42));
+      const yTip = yOrif - gap;
+      const rCapIn = 13, rCapOut = 20;
+
+      // Outer pressurized coaxial gas funnel
       drawShell(w, h, cam,
-        [[60, -125], [60, -22], [rThroat + 16, 4], [rExit + 14, 72]],
-        [[44, -125], [44, -22], [rThroat, 4], [rExit, 72]],
+        [[74, -125], [74, -18], [rOrif + 14, yOrif + 4], [rOrif + 14, yOrif + 15], [rOrif, yOrif + 15]],
+        [[60, -125], [60, -22], [rOrif, yOrif], [rOrif, yOrif + 15]],
         TH0, TH1, 18, th.metalOuter, th.metalCut, th.border);
 
-      // Inner pure superheated RO core (zero salt, zero scale!)
+      // Inner seawater capillary
       drawShell(w, h, cam,
-        [[28, -125], [28, -26], [11, -4]], null,
-        0, Math.PI * 2, 16, th.hotWater, th.hotHi, th.hotHi, 0.86);
-
-      // Side-injection cold raw seawater annulus right above mixing throat
-      drawShell(w, h, cam,
-        [[34, -125], [34, -28]],
-        [[29, -125], [29, -28]],
+        [[rCapOut, -135], [rCapOut, yTip], [rCapIn, yTip]],
+        [[rCapIn, -135], [rCapIn, yTip]],
         TH0, TH1, 14, th.metalInner, th.text, th.border);
 
-      // Cold raw seawater tracer streams merging into the hot RO core in milliseconds!
-      for (let i = 0; i < 20; i++) {
-        const f = ((i / 20) + t * 0.72) % 1;
-        const ang = i * 2.399;
-        let r, y;
-        if (f < 0.45) {
-          r = 38;
-          y = -115 + (f / 0.45) * 90;
-        } else {
-          const u = (f - 0.45) / 0.55;
-          r = 38 * (1 - u) + rThroat * 0.65 * u;
-          y = -25 + u * 30;
+      // Subtle electro-focusing field lines when volt > 0.5 kV
+      if (p.volt > 0.5) {
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2;
+          ctx.beginPath();
+          for (let s = 0; s <= 10; s++) {
+            const u = s / 10;
+            const r = 10 * (1 - u) + (rOrif + 4) * Math.pow(u, 0.85);
+            const y = yTip + u * (yOrif + 10 - yTip);
+            const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam);
+            if (s === 0) ctx.moveTo(pt.sx, pt.sy); else ctx.lineTo(pt.sx, pt.sy);
+          }
+          ctx.strokeStyle = th.violet;
+          ctx.globalAlpha = Math.min(0.55, 0.14 + 0.04 * p.volt);
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
         }
-        const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam);
-        ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(2, 2.8 * pt.scale), 0, Math.PI * 2);
-        ctx.fillStyle = th.waterCore; ctx.globalAlpha = 0.9; ctx.fill();
+        ctx.globalAlpha = 1;
       }
 
-      // Flashing diluted brine inside diverging bell & exit plume (green/teal = zero-scale diluted mist!)
-      for (let d = 0; d < 64; d++) {
-        const f = ((d / 64) + t * 0.82) % 1;
-        const y = 4 + f * 155;
-        const rMax = y < 72 ? (rThroat + (rExit - rThroat) * ((y - 4) / 68)) * 0.9 : (rExit + (y - 72) * 0.42);
-        const r = rMax * (((d * 19) % 11) / 11);
-        const ang = d * 2.399 + t;
-        const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam);
-        ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.5, (1.9 + (d % 3) * 0.6) * pt.scale), 0, Math.PI * 2);
-        ctx.fillStyle = y < 48 ? th.amber : th.green;
-        ctx.globalAlpha = Math.max(0.25, 0.92 - f * 0.58);
+      // Converging coaxial gas streamlines
+      for (let i = 0; i < 8; i++) {
+        const ang = TH0 + 0.14 + ((TH1 - TH0 - 0.28) * i) / 7;
+        const pts = [];
+        for (let s = 0; s <= 16; s++) {
+          const u = s / 16;
+          const y = -110 + u * 230;
+          let r = y < -20 ? 42 : (y < yOrif ? 42 * (1 - Math.pow((y + 20) / (yOrif + 20), 2)) + 12 * Math.pow((y + 20) / (yOrif + 20), 2) : 12 + (y - yOrif) * 0.28);
+          if (isFB && y > yTip - 4 && y < yOrif + 4) r *= 0.72;
+          pts.push(proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h, cam));
+        }
+        ctx.beginPath(); pts.forEach((pt, k) => k === 0 ? ctx.moveTo(pt.sx, pt.sy) : ctx.lineTo(pt.sx, pt.sy));
+        ctx.strokeStyle = th.gasLine; ctx.globalAlpha = 0.34; ctx.lineWidth = 1.3; ctx.stroke();
+        const ph = (t * (0.65 + p.dP * 3.2) + i * 0.23) % 1;
+        const id = Math.floor(ph * 15), fr = ph * 15 - id;
+        const px = pts[id].sx + (pts[id + 1].sx - pts[id].sx) * fr;
+        const py = pts[id].sy + (pts[id + 1].sy - pts[id].sy) * fr;
+        ctx.beginPath(); ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = th.gasLine; ctx.globalAlpha = 0.88; ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Curved Liquid Meniscus + Contactless Virtual Micro-Jet
+      const rJet = Math.max(1.8, Math.min(5.0, 2.8 * Math.pow(0.08 / p.dP, 0.2)));
+      const yApex = isFB ? yOrif + 2 : Math.min(yOrif + 4, yTip + gap * 0.92);
+      const yBreak = isFB ? yOrif + 16 : yOrif + 72;
+      const liqP = [[rCapIn * 0.92, -134], [rCapIn * 0.92, yTip]];
+      for (let k = 1; k <= 10; k++) {
+        const u = k / 10;
+        liqP.push([rJet + (rCapIn * 0.92 - rJet) * Math.pow(1 - u, 2.1), yTip + u * (yApex - yTip)]);
+      }
+      for (let k = 1; k <= 12; k++) {
+        const u = k / 12;
+        const rW = Math.max(0.7, rJet * (1 + 0.42 * Math.pow(u, 2.1) * Math.sin(u * 13 - t * 14)));
+        liqP.push([rW, yApex + u * (yBreak - yApex)]);
+      }
+      drawShell(w, h, cam, liqP, null, 0, Math.PI * 2, 16, th.waterCore, th.waterHi, th.waterHi);
+
+      // Droplets pinching off cleanly (GSD 1.22)
+      const nD = isFB ? 42 : 16;
+      for (let d = 0; d < nD; d++) {
+        const f = ((d / nD) + t * 0.48) % 1;
+        const yD = yBreak + f * 94;
+        const sp = isFB ? (8 + f * 42) * (((d * 17) % 10) / 10) : f * 2;
+        const ang = d * 2.399;
+        const pt = proj(sp * Math.cos(ang), yD, sp * Math.sin(ang), w, h, cam);
+        const rad = isFB ? (1.4 + Math.pow(((d * 31) % 13) / 13, 2.2) * 4.2) : (rJet * 1.65);
+        ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.7, rad * pt.scale * 0.9), 0, Math.PI * 2);
+        ctx.fillStyle = isFB && rad > 3.5 ? th.coral : th.waterCore;
+        ctx.globalAlpha = Math.max(0.25, 1 - f * 0.6);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
-      const sal = (3.5 / (1 + p.ratio)).toFixed(2);
       drawPins(w, h, cam, [
-        { x: -20, y: -88, side: 'left', text: `Pure RO Water (${p.roTemp} °C · 0% salt = zero scale!)`, col: th.hotWater },
-        { x: 42, y: -62, side: 'right', text: `Cold Raw Seawater Side-Feed (1 : ${p.ratio.toFixed(1)})`, col: th.waterCore },
-        { x: -16, y: -4, side: 'left', text: 'Millisecond Mixing Throat (no CaSO₄ growth)', col: th.amber },
-        { x: 24, y: 105, side: 'right', text: `Diluted ${sal}% Brine → Bigger Wet Drops, Same 50 nm CCN`, col: th.green }
+        { x: -rCapOut, y: -76, side: 'left', text: `Seawater Capillary (${p.volt.toFixed(1)} kV EFF)`, col: th.violet },
+        { x: 52, y: -58, side: 'right', text: `Coaxial Air Funnel (${p.dP.toFixed(2)} MPa)`, col: th.gasLine },
+        { x: -10, y: (yTip + yApex) * 0.5, side: 'left', text: isFB ? 'Backflow Churn (H/D ≤ 0.25)' : `Contactless Meniscus (H/D ${p.hd.toFixed(2)})`, col: isFB ? th.amber : th.waterCore },
+        { x: rOrif + 12, y: yOrif + 6, side: 'right', text: '55 µm Tips · 2.90M Nozzles (Comp 10.0)', col: th.text },
+        { x: 4, y: yBreak + 38, side: 'right', text: '308.6 kW · 47.9 kW/GW · GSD 1.22 (INFEAS)', col: th.teal }
       ], th);
     }
 
@@ -1416,17 +1691,46 @@
     // =========================================================================
     function getActiveNozzle() { return NOZZLES.find(n => n.id === state.activeId); }
 
-    function buildStrip() {
-      const el = document.getElementById('nozzleStrip');
-      el.innerHTML = NOZZLES.map(n => `
+    function renderNozzleCard(n) {
+      const tCls = n.tier === 1 ? 'pill-t1' : 'pill-t2';
+      const tTxt = n.tier === 1 ? 'Tier 1' : 'Tier 2';
+      const sCls = statusClass(n.status);
+      return `
         <button class="nozzle-tab ${n.id === state.activeId ? 'active' : ''}" data-id="${n.id}">
-          <div class="nt-top">
-            <span class="nt-name">${n.name}</span>
+          <div class="nt-badges">
+            <div class="nt-pills">
+              <span class="pill ${tCls}">${tTxt}</span>
+              <span class="pill ${sCls}">${n.status}</span>
+            </div>
             <span class="nt-dot" style="background:${n.color};"></span>
           </div>
-          <span class="nt-meta">${n.short}</span>
+          <span class="nt-name">${n.name}</span>
+          <span class="nt-metric">${n.cardMetric}</span>
+          <span class="nt-meta">${n.cardMeta}</span>
         </button>
-      `).join('');
+      `;
+    }
+
+    function buildStrip() {
+      const el = document.getElementById('nozzleStrip');
+      const tier1 = NOZZLES.filter(n => n.tier === 1);
+      const tier2 = NOZZLES.filter(n => n.tier === 2);
+      el.innerHTML = `
+        <div class="tier-group t1">
+          <div class="tier-head">
+            <span style="color:var(--green);">Tier 1 · Shop-Buildable Metal (4)</span>
+            <span class="th-sub">CNC / 3D-Printed DMLS + COTS</span>
+          </div>
+          <div class="nozzle-grid-4">${tier1.map(renderNozzleCard).join('')}</div>
+        </div>
+        <div class="tier-group t2">
+          <div class="tier-head">
+            <span style="color:var(--violet);">Tier 2 · Exotic / Clean-Room Benchmarks (3)</span>
+            <span class="th-sub">Infeasible for Shop · Theoretical Ceiling</span>
+          </div>
+          <div class="nozzle-grid-3">${tier2.map(renderNozzleCard).join('')}</div>
+        </div>
+      `;
       el.querySelectorAll('.nozzle-tab').forEach(btn => {
         btn.addEventListener('click', () => selectNozzle(btn.dataset.id));
       });
@@ -1454,6 +1758,11 @@
       });
     }
 
+    function formatSliderVal(v, step, unit) {
+      const dec = step < 0.05 ? 2 : (step < 1 ? 1 : 0);
+      return `${v.toFixed(dec)} ${unit}`;
+    }
+
     function updateInspector() {
       const n = getActiveNozzle();
       const p = state.paramsById[n.id];
@@ -1462,25 +1771,43 @@
       n.sliders.forEach(s => {
         const el = document.getElementById(`val_${s.key}`);
         if (!el) return;
-        const v = p[s.key];
-        el.textContent = s.unit === 'mode' ? (v ? 'Shrouded' : 'Open') : `${Number.isInteger(s.step) ? v.toFixed(0) : v.toFixed(2)} ${s.unit}`;
+        el.textContent = formatSliderVal(p[s.key], s.step, s.unit);
       });
 
-      document.getElementById('nozzleBadge').textContent = n.name;
-      document.getElementById('nozzleBadge').style.background = n.color;
+      const nb = document.getElementById('nozzleBadge');
+      nb.textContent = n.name;
+      nb.style.background = n.color;
+      nb.style.color = '#06131f';
+
+      const stp = document.getElementById('stageTierPill');
+      stp.textContent = n.tierLabel;
+      stp.className = `pill ${n.tier === 1 ? 'pill-t1' : 'pill-t2'}`;
+
+      const ssp = document.getElementById('stageStatusPill');
+      ssp.textContent = n.status === 'BENCHMARK' ? 'BENCHMARK (INFEAS)' : n.status;
+      ssp.className = `pill ${statusClass(n.status)}`;
+
       document.getElementById('nozzleSubtitle').textContent = n.subtitle;
       document.getElementById('regimeTag').textContent = r.regime;
       document.getElementById('capTitle').textContent = r.capTitle;
       document.getElementById('capBody').textContent = r.capBody;
+      document.getElementById('kpiScenarioTag').textContent = r.scenarioTag;
 
-      document.getElementById('kpiPower').textContent = r.powerKW >= 1000 ? `${(r.powerKW / 1000).toFixed(2)} MW` : `${r.powerKW.toFixed(1)} kW`;
-      document.getElementById('kpiPowerSub').textContent = r.powerSub;
-      document.getElementById('kpiDrop').textContent = `${r.dDry.toFixed(0)} nm · σ ${r.gsd.toFixed(2)}`;
-      document.getElementById('kpiDropSub').textContent = `Wet drop CMD: ${r.dWet.toFixed(0)} nm`;
+      document.getElementById('kpiKwGw').textContent = `${r.kwPerGw.toFixed(1)} kW/GW`;
+      document.getElementById('kpiKwGwSub').textContent = r.kwGwSub;
+      document.getElementById('kpiDrop').textContent = `${r.dDry.toFixed(1)} nm · σ ${r.gsd.toFixed(2)}`;
+      document.getElementById('kpiDropSub').textContent = r.dropSub;
       document.getElementById('kpiOrif').textContent = r.orifText;
       document.getElementById('kpiOrifSub').textContent = r.orifSub;
       document.getElementById('kpiFlow').textContent = r.flowText;
       document.getElementById('kpiFlowSub').textContent = r.flowSub;
+
+      document.getElementById('benchList').innerHTML = n.verifiedRows.map(row => `
+        <div class="bench-row">
+          <strong>${row.label}</strong>
+          <span>${row.val}</span>
+        </div>
+      `).join('');
 
       document.getElementById('intuitionText').textContent = n.intuition;
       document.getElementById('proText').textContent = n.pro;
@@ -1492,15 +1819,22 @@
       const body = document.getElementById('compBody');
       body.innerHTML = NOZZLES.map(n => {
         const r = n.eval(state.paramsById[n.id]);
-        const pwr = r.powerKW >= 1000 ? `${(r.powerKW / 1000).toFixed(2)} MW` : `${r.powerKW.toFixed(0)} kW`;
+        const tCls = n.tier === 1 ? 'pill-t1' : 'pill-t2';
+        const sCls = statusClass(n.status);
+        const feasTxt = n.tier === 2 ? '0% (INFEAS)' : `${r.feasPct.toFixed(1)}%`;
+        const costTxt = n.id === 'cots_membrane_rayleigh' || n.id === 'flow_focusing'
+          ? `${r.kwPerGw.toFixed(1)} nom`
+          : `${r.kwPerGw.toFixed(1)} / ${r.mcP50.toFixed(1)}`;
+        const countTxt = r.nNoz ? `N=${r.nNoz}` : (r.poresM ? `${r.poresM.toFixed(1)}M` : `${r.nNozM.toFixed(2)}M`);
         return `
           <tr data-id="${n.id}" class="${n.id === state.activeId ? 'active' : ''}">
             <td><span style="display:inline-block;width:8px;height:8px;border-radius:99px;background:${n.color};margin-right:7px;"></span><strong>${n.name}</strong></td>
-            <td>${n.mechanism}</td>
-            <td class="mono">${pwr}</td>
-            <td class="mono">${r.gsd.toFixed(2)}</td>
-            <td class="mono">${r.orifText}</td>
-            <td>${r.orifSub}</td>
+            <td><span class="pill ${tCls}">T${n.tier}</span> <span class="pill ${sCls}">${n.status}</span></td>
+            <td>${n.leadScenario}</td>
+            <td class="mono">${r.powerKW.toFixed(1)} kW</td>
+            <td class="mono">${costTxt} kW/GW</td>
+            <td class="mono">${feasTxt}</td>
+            <td class="mono">${r.orifText} · ${countTxt}</td>
             <td style="color:var(--muted);">${n.bestRole}</td>
           </tr>
         `;
@@ -1519,13 +1853,15 @@
       const n = getActiveNozzle();
       buildSliders(n);
       updateInspector();
-      // Gentle camera reset tailored to rotor vs axial nozzles
-      if (id === 'rotor') {
-        state.cam.ty = -0.42; state.cam.tp = 0.56; state.cam.tz = 0.95; state.cam.tpy = -4;
-      } else {
-        state.cam.ty = -0.58; state.cam.tp = 0.25; state.cam.tz = 1.0; state.cam.tpy = 0;
-      }
+      state.cam.ty = -0.58; state.cam.tp = 0.25; state.cam.tz = 1.0; state.cam.tpy = 0;
     }
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      const n = getActiveNozzle();
+      n.sliders.forEach(s => { state.paramsById[n.id][s.key] = s.val; });
+      buildSliders(n);
+      updateInspector();
+    });
 
     // Camera buttons
     document.querySelectorAll('.cam-btn[data-cam]').forEach(btn => {
@@ -1533,9 +1869,7 @@
         document.querySelectorAll('.cam-btn[data-cam]').forEach(b => b.classList.toggle('active', b === btn));
         const c = btn.dataset.cam;
         if (c === 'iso') {
-          state.cam.ty = state.activeId === 'rotor' ? -0.42 : -0.58;
-          state.cam.tp = state.activeId === 'rotor' ? 0.56 : 0.25;
-          state.cam.tz = 1.0; state.cam.tpy = 0;
+          state.cam.ty = -0.58; state.cam.tp = 0.25; state.cam.tz = 1.0; state.cam.tpy = 0;
         } else if (c === 'side') {
           state.cam.ty = 0; state.cam.tp = 0; state.cam.tz = 1.05; state.cam.tpy = 0;
         } else if (c === 'tip') {
@@ -1596,18 +1930,18 @@
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
       const p = state.paramsById[state.activeId];
-      if (state.activeId === 'effervescent') renderEffervescent(w, h, state.cam, p, th, state.t);
-      else if (state.activeId === 'flash') renderFlash(w, h, state.cam, p, th, state.t);
-      else if (state.activeId === 'flowfocus') renderFlowFocus(w, h, state.cam, p, th, state.t);
-      else if (state.activeId === 'rayleigh') renderRayleigh(w, h, state.cam, p, th, state.t);
-      else if (state.activeId === 'electrospray') renderElectrospray(w, h, state.cam, p, th, state.t);
-      else if (state.activeId === 'rotor') renderRotor(w, h, state.cam, p, th, state.t);
-      else if (state.activeId === 'hotro') renderHotRO(w, h, state.cam, p, th, state.t);
+      if (state.activeId === 'flash_delaval') renderFlashDeLaval(w, h, state.cam, p, th, state.t);
+      else if (state.activeId === 'warm_effervescent') renderWarmEffervescent(w, h, state.cam, p, th, state.t);
+      else if (state.activeId === 'hybrid_flash_effervescent') renderAirSeededFlash(w, h, state.cam, p, th, state.t);
+      else if (state.activeId === 'hot_ro_flash') renderHotRO(w, h, state.cam, p, th, state.t);
+      else if (state.activeId === 'crossflow_rayleigh') renderCrossflowRayleigh(w, h, state.cam, p, th, state.t);
+      else if (state.activeId === 'cots_membrane_rayleigh') renderTrackEtchedMembrane(w, h, state.cam, p, th, state.t);
+      else if (state.activeId === 'flow_focusing') renderFlowFocus(w, h, state.cam, p, th, state.t);
 
       requestAnimationFrame(frame);
     }
 
-    selectNozzle('effervescent');
+    selectNozzle('flash_delaval');
     requestAnimationFrame(frame);
   </script>
 </body>

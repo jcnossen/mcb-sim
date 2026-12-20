@@ -447,6 +447,87 @@
       vertical-align: middle;
     }
 
+    /* Critic-Verified Winners View */
+    .regime-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .regime-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .regime-pill:hover { border-color: var(--accent); color: var(--text); }
+    .regime-pill.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+    .winner-hero {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .winner-hero h3 { margin: 4px 0 6px; font-size: 17px; letter-spacing: -0.01em; }
+    .winner-hero p { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; }
+    .winner-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .wm-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .wm-box .wm-k { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .wm-box .wm-v { font-size: 15px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .wm-box .wm-s { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+    .badge-robust { background: rgba(34, 197, 94, 0.16); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.4); }
+    .badge-marg { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-bench { background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-t1 { background: rgba(45, 212, 191, 0.15); color: var(--teal); border: 1px solid rgba(45, 212, 191, 0.35); }
+    .mems-gap-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    @media (max-width: 900px) {
+      .winner-hero { grid-template-columns: 1fr; }
+      .winner-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
     /* Responsive Breakpoints */
     @media (max-width: 1120px) {
       .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -474,10 +555,11 @@
   <header class="topbar">
     <div class="brand">
       <h1>MCB-Sim Workbench</h1>
-      <span>7-Lever Critic-Verified Atomization &rarr; Plume Lofting &rarr; Köhler Activation &rarr; Twomey Albedo &rarr; 6D Optimizer</span>
+      <span>Critic-Verified 40-Bin CUDA GPU Optimization &bull; 7-Lever Atomization &rarr; Plume Lofting &rarr; Köhler Activation &rarr; Twomey Albedo</span>
     </div>
     <div class="top-actions">
       <a class="btn btn-primary" href="nozzles.html">3D Nozzle Gallery</a>
+      <a class="btn" href="https://github.com/jcnossen/mcb-sim/blob/main/docs/BENCH_BLUEPRINT.md" target="_blank" rel="noopener">Bench Blueprint</a>
       <button id="themeBtn" class="btn" type="button" title="Switch light/dark theme">Light Mode</button>
       <a class="btn" href="https://github.com/jcnossen/mcb-sim" target="_blank" rel="noopener">GitHub Repo</a>
     </div>
@@ -670,14 +752,60 @@
 
       <!-- View Switcher Tabs -->
       <nav class="tab-bar" role="tablist">
-        <button class="tab-btn" role="tab" aria-selected="true" data-tab="plume">1. Live Plume &amp; Microphysics</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="pareto">2. 6D Pareto Trade-Off Map</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="rl">3. 6D Gradient &amp; Q-Learning Optimizer</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="fleet">4. IMO 2020 &amp; Updraft Sensitivity</button>
+        <button class="tab-btn" role="tab" aria-selected="true" data-tab="winners">1. Critic-Verified Winners (40-Bin GPU)</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="plume">2. Live Plume &amp; Microphysics</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="pareto">3. 6D Pareto Trade-Off Map</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="rl">4. 6D Gradient &amp; Q-Learning</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="fleet">5. IMO 2020 &amp; Updraft Sensitivity</button>
       </nav>
 
-      <!-- TAB 1: Live Animated Plume + Size Distribution + Power Breakdown -->
-      <div id="pane-plume" class="view-pane active">
+      <!-- TAB 1: Critic-Verified 40-Bin CUDA GPU Winners & Benchmarks -->
+      <div id="pane-winners" class="view-pane active">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Critic-Verified Global Optimization Winners &mdash; Tier 1 Shop-Buildable Metal vs. Tier 2 Exotic Benchmarks</h2>
+              <p class="panel-sub">5-iteration multidisciplinary audit (<strong>VERDICT: SIMULATION_OPTIMUM_REACHED</strong>) &middot; 40-bin Smoluchowski coagulation + Köhler cloud activation + 10,000-sample independent joint CUDA GPU Monte Carlo &middot; Normalized to 10<sup>15</sup> usable CCN/s (deck &le;50 m², clog &le;4.5, complexity &le;6.0).</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+              <a class="btn btn-primary" href="nozzles.html">Explore 3D Cutaways</a>
+              <a class="btn" href="https://github.com/jcnossen/mcb-sim/blob/main/docs/BENCH_BLUEPRINT.md" target="_blank" rel="noopener">CAD &amp; Bench Protocol</a>
+            </div>
+          </div>
+
+          <div id="regimeSwitcher" class="regime-switcher">
+            <button type="button" class="regime-pill active" data-regime="diesel_4stroke_waste_heat">4-Stroke Diesel Waste Heat (&le;365 °C)</button>
+            <button type="button" class="regime-pill" data-regime="diesel_2stroke_waste_heat">2-Stroke Diesel Waste Heat (&le;255 °C)</button>
+            <button type="button" class="regime-pill" data-regime="electric_zero_heat">Electric / Wind (Zero Waste Heat)</button>
+          </div>
+
+          <div id="winnerHero" class="winner-hero"></div>
+
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Architecture &amp; Tier</th>
+                  <th>Total Power</th>
+                  <th>kW / 10<sup>15</sup> Act.</th>
+                  <th>Nom / Rob kW/GW</th>
+                  <th>10k GPU MC P50 [P10–P90]</th>
+                  <th>MC Feas</th>
+                  <th>Nozzle Spec</th>
+                  <th>Clog / Comp / Deck</th>
+                </tr>
+              </thead>
+              <tbody id="winnersTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="memsGapNote" class="mems-gap-note"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Live Animated Plume + Size Distribution + Power Breakdown -->
+      <div id="pane-plume" class="view-pane">
         <div class="panel">
           <div class="panel-head">
             <div>
@@ -896,16 +1024,24 @@
     }
 
     function surfaceTension(T_C) {
-      if (T_C >= 390) return 0.0015;
-      const Tr = (T_C + 273.15) / 663.15;
-      const Tr0 = 293.15 / 663.15;
-      return Math.max(0.0015, SIGMA_20 * Math.pow(Math.max(0.001, (1 - Tr) / (1 - Tr0)), 1.256));
+      if (T_C >= 373.5) return 0.0015;
+      const Tc = 647.096;
+      const Tk = Math.max(273.15, T_C + 273.15);
+      const tau = Math.max(0, (Tc - Tk) / Tc);
+      const sigW = 0.2358 * Math.pow(tau, 1.256) * (1 - 0.625 * tau);
+      return Math.max(0.0015, sigW * (SIGMA_20 / 0.07274));
     }
 
     function satPressureMPa(T_C) {
-      if (T_C <= 100) return 0.1013;
-      const T_K = T_C + 273.15;
-      return Math.min(30, 0.1013 * Math.exp(13.55 * (1 - 373.15 / T_K)));
+      if (T_C <= 100) return 0.101325;
+      const Tc = 647.096, Pc = 22.064, Tk = T_C + 273.15;
+      if (Tk >= Tc) return Math.min(30, Pc + 0.25 * (Tk - Tc));
+      const tau = 1 - Tk / Tc;
+      const ex = (Tc / Tk) * (
+        -7.85951783 * tau + 1.84408259 * Math.pow(tau, 1.5) - 11.7866497 * Math.pow(tau, 3)
+        + 22.6807411 * Math.pow(tau, 3.5) - 15.9618719 * Math.pow(tau, 4) + 1.80122502 * Math.pow(tau, 7.5)
+      );
+      return Pc * Math.exp(ex);
     }
 
     function seawaterEnthalpyKjKg(tempC) {
@@ -1500,12 +1636,131 @@
         shrouded: false,
         steamAssisted: false
       },
-      activePreset: 'eff',
-      activeTab: 'plume',
+      activePreset: 'flash',
+      activeTab: 'winners',
+      activeRegime: 'diesel_4stroke_waste_heat',
       xAxis: 'clogRisk',
       rlHistory: null,
       rlTimer: null
     };
+
+    // Exact Critic-verified Iteration 5 results from docs/benchmark_results.json (40-bin CUDA GPU, 10,000 MC samples)
+    const CRITIC_BENCHMARKS = {
+      diesel_4stroke_waste_heat: {
+        title: '4-Stroke Marine Diesel Waste Heat (T_exh ≤ 365 °C)',
+        hero: {
+          name: '2-Stage NF Flash de Laval (Tier 1 Shop-Buildable Winner)',
+          summary: 'Zero air compressor, zero ultrasonics. 364 rugged 220 µm CNC/DMLS Inconel 625 or Ti-6Al-4V de Laval nozzles (area ratio 14.9, 6° half-angle) fed by 2-stage FilmTec SR90 NF + HCl/CO₂ degassing at 286.6 °C and 8.14 MPa (ΔT_sub = 9.6 K). Runs almost entirely on engine waste heat (695.5 kW free, only 57.8 kW total electrical!).',
+          power: '57.8 kW', powerSub: '84.2 kW / 10¹⁵ act.',
+          mc: '13.7 kW/GW', mcSub: 'MC P10–P90: 7.4–24.4',
+          cop: '79,783×', copSub: '79.6% MC feasible',
+          analogPreset: { engineMode: '4stroke', powerMW: 10.0, softened: true, steam: false, airP: 0, liqP: 8.1, tempC: 286, glr: 0 }
+        },
+        memsGap: 'Clean-Room MEMS Gap: An 85.4-million-pore 0.87 µm silicon MEMS wafer (56.3 kW, MC P50 9.5 kW/GW, 0% feasible) unlocks only ~1.44× lower kW/GW (and 1.03× total kW) over 364 rugged 3D-printed metal flash de Laval nozzles on a 4-stroke diesel ship.',
+        rows: [
+          { status: 'ROBUST', arch: '2-Stage NF Flash de Laval', tier: 'Tier 1 CNC/DMLS', kw: '57.8 kW', act: '84.2', nomRob: '12.5 / 17.8', mc: '13.7 [7.4–24.4]', feas: '79.6%', spec: '286.6 °C · 8.14 MPa · 220 µm · N=364', risk: '4.25 / 5.43 / 36.0 m²' },
+          { status: 'ROBUST', arch: 'Warm Effervescent (22 MPa)', tier: 'Tier 1 CNC/DMLS', kw: '230.1 kW', act: '453.9', nomRob: '64.3 / 104.1', mc: '67.7 [34.3–126.9]', feas: '88.2%', spec: '150.1 °C · 22 MPa · GLR 0.61 · 150 µm · N=1,028', risk: '2.82 / 5.77 / 38.4 m²' },
+          { status: 'MARG', arch: 'Air-Seeded Flash de Laval', tier: 'Tier 1 R&D Hybrid', kw: '123.8 kW', act: '160.4', nomRob: '23.9 / 32.8', mc: '26.2 [13.1–50.6]', feas: '39.5%', spec: '241.5 °C · 3.9 MPa · GLR 0.19 · 519 µm · N=368', risk: '1.90 / 6.00 / 38.1 m²' },
+          { status: 'MARG', arch: 'Hot-RO Blend Flash (Zero NF)', tier: 'Tier 1 R&D Hybrid', kw: '83.8 kW', act: '177.5', nomRob: '22.7 / 39.1', mc: '23.7 [11.8–45.0]', feas: '69.5%', spec: '315 °C RO 6.9:1 · 257 µm · N=250', risk: '4.05 / 4.59 / 43.2 m²' },
+          { status: 'BENCH', arch: 'Crossflow Rayleigh MEMS', tier: 'Tier 2 Cleanroom MEMS', kw: '56.3 kW', act: '67.0', nomRob: '8.6 / 8.6', mc: '9.5 [5.6–16.0]', feas: '0.0%', spec: '46.6 °C · 8.0 MPa · 0.87 µm · 85.4M pores', risk: '4.88 / 6.13 / 50.0 m²' },
+          { status: 'BENCH', arch: 'COTS Track-Etched Membrane', tier: 'Tier 2 Exotic Membrane', kw: '95.6 kW', act: '119.6', nomRob: '15.2 / 15.2', mc: '— (infeas)', feas: '0.0%', spec: '78.0 °C · 8.0 MPa · 0.82 µm · 162.6M pores', risk: '4.93 / 5.31 / 67.8 m²' },
+          { status: 'BENCH', arch: 'Aerodynamic Flow-Focusing', tier: 'Tier 2 Cleanroom MEMS', kw: '308.6 kW', act: '376.6', nomRob: '47.9 / 47.9', mc: '— (infeas)', feas: '0.0%', spec: '20 °C · 0.08 MPa + 7.2 kV · 55 µm · 2.90M tips', risk: '4.01 / 10.0 / 15.9 m²' }
+        ]
+      },
+      diesel_2stroke_waste_heat: {
+        title: '2-Stroke Cargo Diesel Waste Heat (T_exh ≤ 255 °C)',
+        hero: {
+          name: '2-Stage NF Flash de Laval + Electric Trim (Tier 1 ROBUST Winner)',
+          summary: '259 rugged 220 µm DMLS/CNC Ti-6Al-4V / Inconel 625 nozzles at 282.0 °C / 10.2 MPa (581 kW free engine preheat to 244.5 °C + 140 kW electric trim). Total electrical power is 164.6 kW with 87.2% Monte Carlo feasibility. High-upside R&D option: Air-Seeded Flash (240 °C, 122.8 kW) eliminates electric trim if bench testing shrinks its ±22% droplet uncertainty.',
+          power: '164.6 kW', powerSub: '242.7 kW / 10¹⁵ act.',
+          mc: '39.2 kW/GW', mcSub: 'MC P10–P90: 20.7–71.5',
+          cop: '27,683×', copSub: '87.2% MC feasible',
+          analogPreset: { engineMode: '2stroke', powerMW: 15.0, softened: true, steam: false, airP: 0, liqP: 10.2, tempC: 282, glr: 0 }
+        },
+        memsGap: 'Clean-Room MEMS Gap: On 2-stroke ships (exhaust capped at 255 °C), clean-room Rayleigh MEMS (MC P50 9.4 kW/GW) unlocks ~4.17× over pure Flash de Laval (39.2 kW/GW), or ~2.77× if Air-Seeded Flash (26.0 kW/GW) validates on the bench.',
+        rows: [
+          { status: 'ROBUST', arch: '2-Stage NF Flash de Laval', tier: 'Tier 1 CNC/DMLS', kw: '164.6 kW', act: '242.7', nomRob: '36.1 / 51.2', mc: '39.2 [20.7–71.5]', feas: '87.2%', spec: '282.0 °C · 10.2 MPa · 220 µm · N=259', risk: '3.92 / 5.44 / 38.4 m²' },
+          { status: 'ROBUST', arch: 'Warm Effervescent (22 MPa)', tier: 'Tier 1 CNC/DMLS', kw: '230.2 kW', act: '453.9', nomRob: '64.3 / 104.1', mc: '67.7 [34.3–127.0]', feas: '88.1%', spec: '150.1 °C · 22 MPa · GLR 0.61 · 150 µm · N=1,028', risk: '2.82 / 5.77 / 38.4 m²' },
+          { status: 'MARG', arch: 'Air-Seeded Flash de Laval', tier: 'Tier 1 R&D Hybrid', kw: '122.8 kW', act: '159.6', nomRob: '23.7 / 32.7', mc: '26.0 [13.0–50.2]', feas: '40.5%', spec: '240.3 °C · 3.9 MPa · GLR 0.19 · 472 µm · N=451', risk: '2.00 / 5.97 / 42.5 m²' },
+          { status: 'MARG', arch: 'Hot-RO Blend Flash (Zero NF)', tier: 'Tier 1 R&D Hybrid', kw: '371.6 kW', act: '731.4', nomRob: '96.1 / 157.3', mc: '100.7 [49.6–194.1]', feas: '59.9%', spec: '323.5 °C RO 4.6:1 · 225 µm · N=262', risk: '4.25 / 4.70 / 43.6 m²' },
+          { status: 'BENCH', arch: 'Crossflow Rayleigh MEMS', tier: 'Tier 2 Cleanroom MEMS', kw: '56.3 kW', act: '66.6', nomRob: '8.5 / 8.5', mc: '9.4 [5.6–15.9]', feas: '0.0%', spec: '46.6 °C · 8.0 MPa · 0.87 µm · 85.4M pores', risk: '4.88 / 6.13 / 50.0 m²' },
+          { status: 'BENCH', arch: 'COTS Track-Etched Membrane', tier: 'Tier 2 Exotic Membrane', kw: '95.6 kW', act: '118.9', nomRob: '15.2 / 15.2', mc: '— (infeas)', feas: '0.0%', spec: '78.0 °C · 8.0 MPa · 0.82 µm · 162.6M pores', risk: '4.93 / 5.31 / 67.8 m²' }
+        ]
+      },
+      electric_zero_heat: {
+        title: 'Electric / Wind Vessel (Zero Engine Waste Heat)',
+        hero: {
+          name: 'Lorenz-HP Warm Effervescent (Tier 1 ROBUST Winner)',
+          summary: '956 rugged 150 µm CNC orifices (L/D = 1.50) running 22.0 MPa 4-stage intercooled air (GLR 0.844) + transcritical CO₂ Lorenz gliding-T marine heat pump preheating seawater to 98.8 °C with HCl/CO₂ degassing (zero NF membranes required below 100 °C!). Beats Harrison et al. (2025) 417 kW ambient effervescent by 1.57× at 89.4% Monte Carlo feasibility.',
+          power: '265.3 kW', powerSub: '550.1 kW / 10¹⁵ act.',
+          mc: '80.0 kW/GW', mcSub: 'MC P10–P90: 40.3–150.9',
+          cop: '13,069×', copSub: '89.4% MC feasible',
+          analogPreset: { engineMode: 'none', powerMW: 0.0, softened: true, steam: false, airP: 20.0, liqP: 20.0, tempC: 99, glr: 0.85 }
+        },
+        memsGap: 'Clean-Room MEMS Gap: With zero free waste heat, clean-room Rayleigh MEMS (61.0 kW, MC P50 11.8 kW/GW) unlocks a massive ~6.78× advantage over shop-buildable Warm Effervescent — proving exotic micro-fabrication only pays off decisively on electric/wind vessels.',
+        rows: [
+          { status: 'ROBUST', arch: 'Lorenz-HP Warm Effervescent', tier: 'Tier 1 CNC/DMLS', kw: '265.3 kW', act: '550.1', nomRob: '76.5 / 127.9', mc: '80.0 [40.3–150.9]', feas: '89.4%', spec: '98.8 °C CO₂ HP · 22 MPa · GLR 0.84 · 150 µm · N=956', risk: '2.82 / 5.56 / 39.3 m²' },
+          { status: 'ROBUST', arch: '2-Stage NF Flash de Laval (Elec)', tier: 'Tier 1 CNC/DMLS', kw: '685.5 kW', act: '1024.3', nomRob: '150.9 / 221.0', mc: '164.1 [85.9–303.5]', feas: '84.4%', spec: '286.6 °C Elec · 10.9 MPa · 220 µm · N=236', risk: '4.25 / 5.49 / 32.5 m²' },
+          { status: 'MARG', arch: 'Air-Seeded Flash de Laval (Elec)', tier: 'Tier 1 R&D Hybrid', kw: '771.8 kW', act: '1013.0', nomRob: '150.2 / 213.2', mc: '164.3 [79.3–328.2]', feas: '39.8%', spec: '241.5 °C Elec · 3.9 MPa · GLR 0.19 · 531 µm · N=357', risk: '1.87 / 6.00 / 37.9 m²' },
+          { status: 'MARG', arch: 'Hot-RO Blend Flash (Elec)', tier: 'Tier 1 R&D Hybrid', kw: '992.8 kW', act: '2014.8', nomRob: '262.2 / 452.9', mc: '275.1 [133.2–540.0]', feas: '70.6%', spec: '322.7 °C RO 5.0:1 · 241 µm · N=236', risk: '4.25 / 5.47 / 39.1 m²' },
+          { status: 'BENCH', arch: 'Crossflow Rayleigh MEMS', tier: 'Tier 2 Cleanroom MEMS', kw: '61.0 kW', act: '85.2', nomRob: '10.6 / 10.6', mc: '11.8 [6.8–20.2]', feas: '0.0%', spec: '20 °C · 13.5 MPa · 0.87 µm · 83.1M pores', risk: '4.88 / 6.13 / 50.0 m²' },
+          { status: 'BENCH', arch: 'Aerodynamic Flow-Focusing', tier: 'Tier 2 Cleanroom MEMS', kw: '310.4 kW', act: '376.1', nomRob: '47.9 / 47.9', mc: '— (infeas)', feas: '0.0%', spec: '21 °C · 0.08 MPa + 7.2 kV · 55 µm · 2.92M tips', risk: '4.01 / 10.0 / 15.9 m²' }
+        ]
+      }
+    };
+
+    function renderWinnersTab() {
+      const cfg = CRITIC_BENCHMARKS[state.activeRegime] || CRITIC_BENCHMARKS.diesel_4stroke_waste_heat;
+      const h = cfg.hero;
+      document.getElementById('winnerHero').innerHTML = `
+        <div>
+          <span class="badge badge-robust">ROBUST TIER 1 WINNER</span>
+          <span class="badge badge-t1" style="margin-left:4px;">CNC / 3D-Printed Metal + COTS</span>
+          <h3>${h.name}</h3>
+          <p>${h.summary}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="loadWinnerAnalogBtn" type="button" class="btn btn-primary">Load Analog in 7-Lever Plume View</button>
+            <a class="btn" href="nozzles.html">Open 3D Cutaway</a>
+          </div>
+        </div>
+        <div class="winner-metrics">
+          <div class="wm-box"><div class="wm-k">Shipboard Power</div><div class="wm-v">${h.power}</div><div class="wm-s">${h.powerSub}</div></div>
+          <div class="wm-box"><div class="wm-k">10k GPU MC P50</div><div class="wm-v">${h.mc}</div><div class="wm-s">${h.mcSub}</div></div>
+          <div class="wm-box"><div class="wm-k">Climate COP</div><div class="wm-v">${h.cop}</div><div class="wm-s">${h.copSub}</div></div>
+        </div>
+      `;
+      document.getElementById('loadWinnerAnalogBtn').onclick = () => {
+        const a = h.analogPreset;
+        state.opts.engine.mode = a.engineMode;
+        if (a.powerMW > 0) state.opts.engine.powerMW = a.powerMW;
+        state.opts.softened = a.softened;
+        state.opts.steamAssisted = a.steam;
+        state.opts.shrouded = false;
+        state.params = { airP: a.airP, liqP: a.liqP, tempC: a.tempC, voltKV: 0, windV: 12, glr: a.glr, ultraMHz: 0 };
+        state.activePreset = null;
+        state.activeTab = 'plume';
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b.getAttribute('data-tab') === 'plume' ? 'true' : 'false'));
+        document.querySelectorAll('.view-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-plume'));
+        syncSliders();
+        renderAll();
+      };
+      const badgeCls = s => s === 'ROBUST' ? 'badge-robust' : (s === 'MARG' ? 'badge-marg' : 'badge-bench');
+      const badgeLbl = s => s === 'BENCH' ? 'TIER 2' : s;
+      document.getElementById('winnersTableBody').innerHTML = cfg.rows.map(r => `
+        <tr>
+          <td><span class="badge ${badgeCls(r.status)}">${badgeLbl(r.status)}</span></td>
+          <td><strong>${r.arch}</strong><div style="font-size:11px;color:var(--muted);">${r.tier}</div></td>
+          <td><strong>${r.kw}</strong></td>
+          <td>${r.act}</td>
+          <td>${r.nomRob}</td>
+          <td>${r.mc}</td>
+          <td>${r.feas}</td>
+          <td style="font-size:11.5px;">${r.spec}</td>
+          <td style="font-size:11.5px;">${r.risk}</td>
+        </tr>
+      `).join('');
+      document.getElementById('memsGapNote').innerHTML = cfg.memsGap;
+    }
 
     let currentAtom = null;
     let currentCloud = null;
@@ -2565,7 +2820,9 @@
       document.getElementById('kpiFleet').textContent = `${Math.round(currentCloud.sprayersNeeded).toLocaleString()} units`;
       document.getElementById('kpiFleetSub').textContent = `${currentCloud.fleetPowerMW >= 1000 ? (currentCloud.fleetPowerMW / 1000).toFixed(2) + ' GW' : Math.round(currentCloud.fleetPowerMW) + ' MW'} · ${currentCloud.fleetSeawaterM3s.toFixed(1)} m³/s`;
 
-      if (state.activeTab === 'plume') {
+      if (state.activeTab === 'winners') {
+        renderWinnersTab();
+      } else if (state.activeTab === 'plume') {
         drawDist(currentAtom, currentCloud);
         drawEnergy(currentAtom);
         drawEngineHeatChart(currentAtom);
@@ -2649,6 +2906,14 @@
     });
 
     window.addEventListener('resize', renderAll);
+
+    document.querySelectorAll('.regime-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeRegime = btn.getAttribute('data-regime');
+        document.querySelectorAll('.regime-pill').forEach(b => b.classList.toggle('active', b === btn));
+        renderWinnersTab();
+      });
+    });
 
     buildPresets();
     syncSliders();
