@@ -103,7 +103,8 @@ class TestMCBPhysics(unittest.TestCase):
         )
         self.assertEqual(steam.p_air_kw, 0.0)
         self.assertGreater(steam.p_therm_free_kw, 100.0)
-        self.assertLess(steam.p_total_kw, 150.0)
+        # Non-double-counted 2nd-law exhaust cascade yields ~176 kW net (still <200 kW vs 417 kW air)
+        self.assertLess(steam.p_total_kw, 200.0)
 
         # 90 MHz ultrasonic reaches ~200 nm wet via Lang's equation, but hits MW viscous heating wall
         ultra = evaluate_design(PRESETS["ultrasonic_90mhz"])

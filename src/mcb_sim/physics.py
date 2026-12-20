@@ -276,35 +276,53 @@ def compute_waste_heat_coverage(
         exhaust_used_kw += free_steam_kw
 
     # 2. Allocate remaining cascaded heat for sensible seawater heating 20 C -> temp_c
-    # Strict 2nd-law cap: above charge-air ceiling (~160 C), seawater heating can draw ONLY from
-    # remaining high-T exhaust enthalpy not already consumed by steam generation (zero floor!).
+    # Critic #6 Fix: Deduct steam's exhaust consumption from the exhaust stream at ALL pinch
+    # temperatures t_star (not just >160 C!), eliminating 2nd-law exhaust double-counting!
     best_free_water_kw = 0.0
     best_t_pre = 20.0
-    t_ca_ceil = 160.0
-    h_ca = seawater_enthalpy_kj_kg(t_ca_ceil)
+    steam_exh_frac = free_steam_kw / max(1e-9, p_eng_kw * hx_eff)
     if demand_kw > 0.0 and temp_c > 22.0:
         t_hi = min(temp_c, t_cap)
         h_tot = seawater_enthalpy_kj_kg(temp_c)
         if t_hi > 20.0 and h_tot > 0.0:
+            avail20_d = engine_heat_availability(engine_type, 20.0)
+            avail20_rem = max(0.0, avail20_d["exhaust"] - steam_exh_frac) + (avail20_d["total"] - avail20_d["exhaust"])
             for i in range(1, 25):
                 t_pre = 20.0 + (t_hi - 20.0) * (i / 24.0)
-                cap_kw = p_eng_kw * engine_cascaded_capacity_frac(engine_type, t_pre)
-                if free_steam_kw > 0.0 and t_pre > t_ca_ceil:
+                if free_steam_kw <= 0.0:
+                    cap_kw = p_eng_kw * engine_cascaded_capacity_frac(engine_type, t_pre)
+                else:
                     h_pre = seawater_enthalpy_kj_kg(t_pre)
-                    f_above_ca = max(1e-6, (h_pre - h_ca) / h_pre)
-                    # Exhaust enthalpy available above t_ca_ceil minus what steam already consumed
-                    hi_exh_avail = p_eng_kw * engine_heat_availability(engine_type, t_ca_ceil)["exhaust"] * hx_eff
-                    hi_exh_rem = max(0.0, hi_exh_avail - free_steam_kw)
-                    cap_kw = min(cap_kw, hi_exh_rem / f_above_ca)
+                    pinch_lim = avail20_rem
+                    for k in range(1, 20):
+                        t_star = 20.0 + (t_pre - 20.0) * (k / 20.0)
+                        f_above = (h_pre - seawater_enthalpy_kj_kg(t_star)) / max(1e-9, h_pre)
+                        if f_above > 0.01:
+                            av = engine_heat_availability(engine_type, t_star)
+                            exh_rem_star = max(0.0, av["exhaust"] - steam_exh_frac)
+                            non_exh_star = av["total"] - av["exhaust"]
+                            pinch_lim = min(pinch_lim, (exh_rem_star + non_exh_star) / f_above)
+                    margin = max(0.0, t_cap - t_pre)
+                    ntu_factor = margin / (margin + 20.0)
+                    cap_kw = p_eng_kw * hx_eff * pinch_lim * ntu_factor
                 req_kw = demand_kw * (seawater_enthalpy_kj_kg(t_pre) / h_tot)
                 got = min(cap_kw, req_kw)
                 if got > best_free_water_kw:
                     best_free_water_kw = got
                     best_t_pre = t_pre
-        if best_t_pre > t_ca_ceil and h_tot > 0.0:
+        if best_free_water_kw > 0.0:
+            # Compute how much of best_free_water_kw could be supplied by non-exhaust streams alone
+            # (lube oil + jacket + charge air), charging the remainder strictly to exhaust_used_kw!
             h_pre_best = seawater_enthalpy_kj_kg(best_t_pre)
-            exh_frac_water = max(0.0, (h_pre_best - h_ca) / max(1.0, h_pre_best))
-            exhaust_used_kw = min(exhaust_total_kw, exhaust_used_kw + best_free_water_kw * exh_frac_water)
+            t_ca_ceil = 160.0
+            h_ca = seawater_enthalpy_kj_kg(t_ca_ceil)
+            # Portion above charge-air ceiling MUST come from exhaust
+            must_exh_kw = best_free_water_kw * max(0.0, (h_pre_best - h_ca) / max(1.0, h_pre_best)) if best_t_pre > t_ca_ceil else 0.0
+            # Portion below charge-air ceiling uses non-exhaust first; overflow draws from exhaust
+            av20 = engine_heat_availability(engine_type, 20.0)
+            non_exh_cap_kw = p_eng_kw * hx_eff * (av20["total"] - av20["exhaust"])
+            overflow_exh_kw = max(0.0, (best_free_water_kw - must_exh_kw) - non_exh_cap_kw)
+            exhaust_used_kw = min(exhaust_total_kw, exhaust_used_kw + must_exh_kw + overflow_exh_kw)
 
     total_free_kw = free_steam_kw + best_free_water_kw
     net_paid_kw = (total_demand_kw - total_free_kw) + 0.05 * total_free_kw
@@ -329,12 +347,25 @@ def surface_tension(temp_c: float) -> float:
 
 
 def saturation_pressure_mpa(temp_c: float) -> float:
-    """Approximate water vapor saturation pressure [MPa] for T > 100 C."""
+    """IAPWS-95 Wagner saturation vapor pressure of water [MPa] (<0.01% error across 100-374.15 C)."""
     if temp_c <= 100.0:
-        return 0.1013
+        return 0.101325
+    t_c_crit = 647.096
+    p_crit = 22.064
     t_k = temp_c + 273.15
-    p = 0.1013 * math.exp(13.55 * (1.0 - 373.15 / t_k))
-    return min(30.0, p)
+    if t_k >= t_c_crit:
+        # Smooth supercritical minimum operating pressure above Tc
+        return min(30.0, p_crit + 0.25 * (t_k - t_c_crit))
+    tau = 1.0 - t_k / t_c_crit
+    exponent = (t_c_crit / t_k) * (
+        -7.85951783 * tau
+        + 1.84408259 * (tau ** 1.5)
+        - 11.7866497 * (tau ** 3.0)
+        + 22.6807411 * (tau ** 3.5)
+        - 15.9618719 * (tau ** 4.0)
+        + 1.80122502 * (tau ** 7.5)
+    )
+    return p_crit * math.exp(exponent)
 
 
 def multistage_compressor_work_kj_kg(pressure_mpa: float, eta_iso: float = 0.72) -> float:
