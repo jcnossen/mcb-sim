@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MCB-Sim — Marine Cloud Brightening Nozzle Rankings</title>
+  <title>MCB-Sim — Marine Cloud Brightening Nozzle Ranking</title>
   <style>
-    :root, [data-theme="dark"] {
+    :root {
       --bg: #0a1019;
       --surface: #111b2a;
-      --surface-hover: #172438;
+      --surface-alt: #162336;
       --border: #223249;
       --text: #eef3f9;
       --muted: #8fa3bc;
@@ -17,19 +17,12 @@
       --green: #22c55e;
       --amber: #f59e0b;
       --red: #ef4444;
-    }
-    [data-theme="light"] {
-      --bg: #f4f7fa;
-      --surface: #ffffff;
-      --surface-hover: #eef3f8;
-      --border: #cfdbe6;
-      --text: #0f1c2e;
-      --muted: #4b617a;
-      --accent: #0284c7;
-      --accent-fg: #ffffff;
-      --green: #16a34a;
-      --amber: #d97706;
-      --red: #dc2626;
+      --teal: #2dd4bf;
+      --coral: #f97316;
+      --violet: #a78bfa;
+      --metal-outer: #3c4f69;
+      --metal-inner: #607796;
+      --metal-cut: #4e6380;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -47,52 +40,26 @@
     .container {
       max-width: 960px;
       margin: 0 auto;
-      padding: 28px 18px 48px;
+      padding: 26px 16px 48px;
     }
 
-    header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-    header h1 {
-      margin: 0;
+    h1 {
+      margin: 0 0 4px;
       font-size: 20px;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
-    header p {
-      margin: 4px 0 0;
+    .subtitle {
+      margin: 0 0 18px;
       font-size: 13px;
       color: var(--muted);
     }
-    .header-links {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 7px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .btn:hover { border-color: var(--accent); }
 
     .regime-bar {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .regime-btn {
       appearance: none;
@@ -112,40 +79,45 @@
       border-color: var(--accent);
     }
     .regime-btn strong { display: block; font-size: 13.5px; }
-    .regime-btn span { display: block; font-size: 11.5px; opacity: 0.8; margin-top: 2px; }
+    .regime-btn span { display: block; font-size: 11.5px; opacity: 0.82; margin-top: 2px; }
 
-    .card {
+    .list-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    th {
-      text-align: left;
-      font-size: 11.5px;
+    .list-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
-      padding: 11px 16px;
+    }
+
+    .item {
       border-bottom: 1px solid var(--border);
     }
-    th.right { text-align: right; }
-    tbody tr {
+    .item:last-child { border-bottom: none; }
+
+    .row-main {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 13px 16px;
       cursor: pointer;
-      border-bottom: 1px solid var(--border);
       transition: background 0.12s;
     }
-    tbody tr:last-child { border-bottom: none; }
-    tbody tr:hover { background: var(--surface-hover); }
-    td {
-      padding: 13px 16px;
-      vertical-align: middle;
+    .row-main:hover, .item.open .row-main {
+      background: var(--surface-alt);
     }
+
     .m-head {
       display: flex;
       align-items: center;
@@ -174,11 +146,16 @@
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
     }
-    .go-arrow {
-      font-size: 12px;
-      color: var(--accent);
-      font-weight: 600;
+    .chev {
+      display: inline-block;
       margin-left: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      transition: transform 0.16s;
+    }
+    .item.open .chev {
+      transform: rotate(180deg);
+      color: var(--accent);
     }
 
     .badge {
@@ -195,36 +172,107 @@
     .b-rej { background: rgba(239, 68, 68, 0.14); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
     .b-bench { background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
 
-    .foot-note {
-      margin-top: 12px;
-      font-size: 12px;
+    /* Expanded inline detail panel (~3x row height) */
+    .detail-panel {
+      display: none;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      padding: 16px;
+      background: #0d1624;
+      border-top: 1px solid var(--border);
+      min-height: 250px;
+    }
+    .item.open .detail-panel {
+      display: grid;
+    }
+    .canvas-box {
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.10), rgba(10, 16, 25, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 245px;
+      overflow: hidden;
+    }
+    .canvas-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    .canvas-box canvas:active { cursor: grabbing; }
+    .drag-hint {
+      position: absolute;
+      bottom: 7px;
+      right: 9px;
+      font-size: 10.5px;
       color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+      background: rgba(10, 16, 25, 0.72);
+      padding: 2px 6px;
+      border-radius: 5px;
+      pointer-events: none;
     }
 
-    @media (max-width: 680px) {
+    .detail-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .detail-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .spec-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .spec-pill {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .spec-pill strong { color: var(--text); }
+
+    .refs-box h3 {
+      margin: 0 0 5px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .refs-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .refs-list li { margin-bottom: 4px; }
+    .refs-list a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .refs-list a:hover { text-decoration: underline; }
+
+    @media (max-width: 760px) {
       .regime-bar { grid-template-columns: 1fr; }
-      td, th { padding: 10px 12px; }
-      .metric-main { font-size: 15px; }
+      .detail-panel { grid-template-columns: 1fr; }
+      .canvas-box { height: 215px; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <div>
-        <h1>Marine Cloud Brightening — Nozzle Efficiency Ranking</h1>
-        <p>Ranked by electrical power per gigawatt of atmospheric solar cooling (<strong>kW<sub>el</sub> / GW</strong>, lower is better). Click any method to open its 3D cutaway model.</p>
-      </div>
-      <div class="header-links">
-        <a class="btn" href="nozzles.html">3D Models</a>
-        <a class="btn" href="https://github.com/jcnossen/mcb-sim/blob/main/docs/BENCH_BLUEPRINT.md" target="_blank" rel="noopener">Blueprint</a>
-        <button id="themeBtn" class="btn" type="button">Light</button>
-      </div>
-    </header>
+    <h1>Marine Cloud Brightening — Nozzle Efficiency Ranking</h1>
+    <p class="subtitle">Sorted highest to lowest by atmospheric solar cooling per kW of ship electricity (<strong>GW / kW<sub>el</sub></strong>). Click any method to expand its 3D nozzle cutaway and scientific references.</p>
 
     <div class="regime-bar" role="tablist">
       <button type="button" class="regime-btn active" data-regime="diesel_4stroke_waste_heat">
@@ -241,62 +289,128 @@
       </button>
     </div>
 
-    <div class="card">
-      <table>
-        <thead>
-          <tr>
-            <th>Method &amp; Single-Nozzle Details</th>
-            <th class="right">kW<sub>el</sub> / GW Cooling &middot; Motor Heat Taken</th>
-          </tr>
-        </thead>
-        <tbody id="rankBody"></tbody>
-      </table>
-    </div>
-
-    <div class="foot-note">
-      <span>Critic-verified 40-bin CUDA GPU optimization (10,000 Monte Carlo samples; clog &le;4.5, complexity &le;6.0, deck &le;50 m²).</span>
-      <span>ROBUST = shop-buildable CNC/3D-printed metal (&ge;80% MC feasible) &middot; MARG = needs bench R&amp;D &middot; TIER 2 = clean-room/membrane ceiling (0% feasible).</span>
+    <div class="list-card">
+      <div class="list-head">
+        <span>Method &amp; Single-Nozzle Details</span>
+        <span>GW Cooling / kW<sub>el</sub> &middot; Motor Heat</span>
+      </div>
+      <div id="rankList"></div>
     </div>
   </div>
 
   <script>
+    const DETAILS = {
+      flash_delaval: {
+        desc: 'Pressurized 2-stage nanofiltration-softened seawater (Ca²⁺/SO₄²⁻ removed to prevent anhydrite scaling) is heated to ~282–287 °C by engine waste heat and expanded through a 220 µm CNC/3D-printed metal converging-diverging (de Laval) nozzle. Rapid depressurization boils ~30% of the water from the inside out, shattering the brine into ~73 nm dry sea-salt CCN with zero air compressor and zero ultrasonics.',
+        refs: [
+          { cite: 'Medcraft et al. (2025/2026), "Flash atomisation of saltwater through convergent-divergent nozzles: implications for marine cloud brightening", J. Aerosol Sci. 191, 106677', url: 'https://doi.org/10.1016/j.jaerosci.2025.106677' },
+          { cite: 'Marshall & Slusher (1968), "Aqueous systems at high temperature: solubility of CaSO₄ in sea water concentrates", J. Chem. Eng. Data 13(1), 83–93', url: 'https://doi.org/10.1021/je60036a027' },
+          { cite: 'Wood (2021), "Assessing the potential efficacy of marine cloud brightening using a simple heuristic model", Atmos. Chem. Phys. 21, 14507–14533', url: 'https://doi.org/10.5194/acp-21-14507-2021' }
+        ]
+      },
+      warm_effervescent: {
+        desc: 'Internal two-phase mixing nozzle injecting 22 MPa intercooled air through a porous sintered sleeve into acid-degassed seawater pre-warmed to 98.8 °C (electric ship, via a transcritical CO₂ heat pump — zero NF membranes needed below 100 °C) or 150 °C (diesel). Lowering surface tension shrinks droplets and beats the Harrison (2025) 20 °C ambient baseline by 1.57×.',
+        refs: [
+          { cite: 'Harrison et al. (2025), "Effervescent nozzle design to enable outdoor marine cloud brightening experimentation", Environ. Sci.: Atmos. 5, 1071', url: 'https://doi.org/10.1039/D4EA00143E' },
+          { cite: 'Sovani, Sojka & Lefebvre (2001), "Effervescent atomization", Prog. Energy Combust. Sci. 27(4), 483–521', url: 'https://doi.org/10.1016/S0360-1285(00)00029-0' },
+          { cite: 'Cooper et al. (2014), "Preliminary results for salt aerosol production intended for MCB using effervescent spray atomization", Phil. Trans. R. Soc. A 372', url: 'https://doi.org/10.1098/rsta.2014.0055' }
+        ]
+      },
+      hybrid_flash_effervescent: {
+        desc: 'Hybrid 472 µm de Laval nozzle that sparges 3.9 MPa micro-bubbles (GLR ~0.19) into 240 °C 2-stage NF seawater upstream of the throat to seed heterogeneous flash boiling below the 255 °C 2-stroke exhaust cap. Promising on 2-stroke ships, but graded MARG (40% MC feasible) due to unvalidated droplet uncertainty and hot oxygenated chloride-brine corrosion (requires Ti-Gr7 or Hastelloy C-276).',
+        refs: [
+          { cite: 'Medcraft et al. (2025/2026), "Flash atomisation of saltwater through convergent-divergent nozzles", J. Aerosol Sci. 191, 106677', url: 'https://doi.org/10.1016/j.jaerosci.2025.106677' },
+          { cite: 'Sovani et al. (2001), "Effervescent atomization", Prog. Energy Combust. Sci. 27(4), 483–521', url: 'https://doi.org/10.1016/S0360-1285(00)00029-0' }
+        ]
+      },
+      hot_ro_flash: {
+        desc: 'Eliminates nanofiltration membranes by heating pure desalinated RO permeate (0% salt = zero scale inside the exhaust heater) to 315–323 °C and blending it 5–7:1 with cold raw seawater milliseconds before a 225–257 µm de Laval throat. Lowest system complexity (4.6/10), but dilution shrinks dry salt crystals (~42 nm), lowering cloud-base activation.',
+        refs: [
+          { cite: 'Medcraft et al. (2025/2026), "Flash atomisation of saltwater through convergent-divergent nozzles", J. Aerosol Sci. 191, 106677', url: 'https://doi.org/10.1016/j.jaerosci.2025.106677' },
+          { cite: 'Cooper et al. (2013), "A review of some experimental spray methods for marine cloud brightening", Int. J. Geosci. 4, 78–97', url: 'https://doi.org/10.4236/ijg.2013.41009' }
+        ]
+      },
+      preheated_flow_blurring: {
+        desc: 'Coaxial gas-backflow nozzle where standoff ratio H/D ≤ 0.25 forces air radially into the liquid tube tip. Enforcing rugged CNC metal clearance (H ≥ 150 µm) forces orifice D ≥ 600 µm; above ~1.8 MPa the low-pressure flow-blurring advantage collapses into standard pneumatic shear, exceeding the 50 m² deck limit (66 m²) and >1 MW air demand.',
+        refs: [
+          { cite: 'Gañán-Calvo (2005), "Enhanced liquid atomization: From flow-focusing to flow-blurring", Appl. Phys. Lett. 86, 214101', url: 'https://doi.org/10.1063/1.1931057' },
+          { cite: 'Simmons & Agrawal (2010), "Spray characteristics of a flow-blurring atomizer", Atomization Sprays 20(9), 821–835', url: 'https://doi.org/10.1615/AtomizSpr.v20.i9.60' }
+        ]
+      },
+      steam_ejector_flash: {
+        desc: 'Uses 1.8 MPa saturated exhaust-economizer steam as the motive gas in a 766 µm venturi ejector to atomize 195 °C brine. Under strict 1st-law energy conservation, steam condenses on contact with subcooled brine and requires >3 MW thermal boiler steam (96 kg/min pure RO makeup), blowing past the deck limit (130 m²).',
+        refs: [
+          { cite: 'Lefebvre & McDonell (2017), "Atomization and Sprays" (2nd ed.), CRC Press — twin-fluid steam atomizers', url: 'https://doi.org/10.1201/9781315120911' },
+          { cite: 'Connolly et al. (2014), "Factors determining the most efficient spray distribution for MCB", Phil. Trans. R. Soc. A 372', url: 'https://doi.org/10.1098/rsta.2014.0056' }
+        ]
+      },
+      crossflow_rayleigh: {
+        desc: 'Theoretical efficiency ceiling: 10:1 RO-diluted seawater swept tangentially at 1 m/s across etched 0.87 µm silicon-nitride MEMS pores at 8–13.5 MPa breaks into monodisperse Rayleigh jets (GSD 1.24). Marked TIER 2 (0% feasible for shop fabrication) because scaling requires ~85 million sub-micron pores, clean-room lithography, 92 L/min RO dilution, and extreme biofouling/salt-crust vulnerability.',
+        refs: [
+          { cite: 'Salter, Sortino & Latham (2008), "Sea-going hardware for the cloud albedo method of reversing global warming", Phil. Trans. R. Soc. A 366, 3989–4006', url: 'https://doi.org/10.1098/rsta.2008.0136' },
+          { cite: 'van Rijn et al. (1999), "Microsieve membrane technology for Rayleigh micro-jetting (Medspray/Aquamarijn)", J. Micromech. Microeng.', url: 'https://doi.org/10.1088/0960-1317/9/2/311' },
+          { cite: 'Connolly et al. (2014), Phil. Trans. R. Soc. A 372, 20140056', url: 'https://doi.org/10.1098/rsta.2014.0056' }
+        ]
+      },
+      cots_membrane_rayleigh: {
+        desc: 'Replaces silicon MEMS wafers with commercial track-etched polymer/ceramic membrane sheets clamped onto porous support meshes (0.82 µm pores, 7.4:1 RO dilution at 8 MPa, 78 °C). Fails clogging (4.9/10) and deck area (67.8 m²) with 162.6 million pores and severe exit-mesh jet flooding risk.',
+        refs: [
+          { cite: 'Apel (2001), "Track etching technique in membrane technology", Radiat. Meas. 34, 559–566', url: 'https://doi.org/10.1016/S1350-4487(01)00228-1' },
+          { cite: 'Salter et al. (2008), Phil. Trans. R. Soc. A 366, 3989–4006', url: 'https://doi.org/10.1098/rsta.2008.0136' }
+        ]
+      },
+      flow_focusing: {
+        desc: 'Gentle 0.08 MPa coaxial air + 7.2 kV electro-assist stretches a contactless seawater meniscus through a 55 µm orifice (GSD 1.22, only 0.8 L/min total water!). However, each tip flows only 0.27 µL/min, requiring 2.90 million aligned HV + air micro-emitters (complexity 10/10, 0% feasible).',
+        refs: [
+          { cite: 'Gañán-Calvo (1998), "Generation of steady liquid microthreads and micron-sized monodisperse sprays in gas streams", Phys. Rev. Lett. 80, 285', url: 'https://doi.org/10.1103/PhysRevLett.80.285' },
+          { cite: 'Cooper et al. (2013), "A review of some experimental spray methods for MCB", Int. J. Geosci. 4, 78–97', url: 'https://doi.org/10.4236/ijg.2013.41009' }
+        ]
+      }
+    };
+
     const DATA = {
       diesel_4stroke_waste_heat: [
-        { id: 'flash_delaval', status: 'ROBUST', name: '2-Stage NF Flash de Laval', sub: '158.7 W/noz · 100.1 mL/m · 220 µm metal · 12.7 MW cool/noz · 79.6% MC feas · 0 kW compressor', kwGw: 12.5, mcP50: '13.7', whGw: 151 },
-        { id: 'warm_effervescent', status: 'ROBUST', name: 'Warm Effervescent (22 MPa)', sub: '223.9 W/noz · 23.9 mL/m · 150 µm metal · 3.5 MW cool/noz · 88.2% MC feas · 4-stage air comp', kwGw: 64.3, mcP50: '67.7', whGw: 61 },
-        { id: 'hot_ro_flash', status: 'MARG', name: 'Hot-RO Blend Flash (Zero NF)', sub: '335.1 W/noz · 215.8 mL/m · 257 µm metal · 14.7 MW cool/noz · 69.5% MC feas · lowest complexity', kwGw: 22.7, mcP50: '23.7', whGw: 282 },
-        { id: 'hybrid_flash_effervescent', status: 'MARG', name: 'Air-Seeded Flash de Laval', sub: '336.4 W/noz · 114.6 mL/m · 519 µm Ti-Gr7 · 14.1 MW cool/noz · 39.5% MC feas · hot-O₂ corrosion', kwGw: 23.9, mcP50: '26.2', whGw: 130 },
-        { id: 'preheated_flow_blurring', status: 'REJECTED', name: 'Preheated CNC Flow-Blurring', sub: '1,184 W/noz · 85.3 mL/m · D=794/H=199 µm · fails deck (66 m²) & >1 MW air', kwGw: 259.8, mcP50: null, whGw: 133 },
-        { id: 'steam_ejector_flash', status: 'REJECTED', name: 'EGE Steam Ejector Flash', sub: '841 W/noz · 37.9 mL/m · 766 µm · fails deck (130 m²): steam condenses in brine', kwGw: 535.3, mcP50: null, whGw: 694 },
-        { id: 'crossflow_rayleigh', status: 'TIER 2', name: 'Crossflow Rayleigh Silicon MEMS', sub: '0.66 µW/pore · 0.87 µm · 85.4M pores · 0% feas (clog 4.9, clean-room fab, 10:1 RO)', kwGw: 8.6, mcP50: '9.5', whGw: 28 },
-        { id: 'cots_membrane_rayleigh', status: 'TIER 2', name: 'COTS Track-Etched Membrane', sub: '0.59 µW/pore · 0.82 µm · 162.6M pores · 0% feas (clog 4.9, 68 m² deck)', kwGw: 15.2, mcP50: null, whGw: 90 },
-        { id: 'flow_focusing', status: 'TIER 2', name: 'Aerodynamic Flow-Focusing (EFF)', sub: '0.11 W/tip · 55 µm + 7.2 kV · 2.90M tips · 0% feas (complexity 10/10)', kwGw: 47.9, mcP50: null, whGw: 0 }
+        { id: 'flash_delaval', status: 'ROBUST', name: '2-Stage NF Flash de Laval', sub: '158.7 W/noz · 100.1 mL/m · 220 µm metal · 12.7 MW cool/noz · 0 kW comp', kwGw: 12.53, mcKwGw: 13.68, whGw: 151, specs: ['286.6 °C / 8.14 MPa', '220 µm throat, AR 14.9', '158.7 W/noz', '151 kW_th/GW WH', '79.6% MC feas'] },
+        { id: 'warm_effervescent', status: 'ROBUST', name: 'Warm Effervescent (22 MPa)', sub: '223.9 W/noz · 23.9 mL/m · 150 µm metal · 3.5 MW cool/noz · 4-stage air', kwGw: 64.28, mcKwGw: 67.68, whGw: 61, specs: ['150.1 °C / 22.0 MPa', '150 µm orifice, GLR 0.61', '223.9 W/noz', '61 kW_th/GW WH', '88.2% MC feas'] },
+        { id: 'hot_ro_flash', status: 'MARG', name: 'Hot-RO Blend Flash (Zero NF)', sub: '335.1 W/noz · 215.8 mL/m · 257 µm metal · 14.7 MW cool/noz · no NF skid', kwGw: 22.73, mcKwGw: 23.66, whGw: 282, specs: ['315 °C RO, 6.9:1 blend', '257 µm throat', '335.1 W/noz', '282 kW_th/GW WH', '69.5% MC feas'] },
+        { id: 'hybrid_flash_effervescent', status: 'MARG', name: 'Air-Seeded Flash de Laval', sub: '336.4 W/noz · 114.6 mL/m · 519 µm Ti-Gr7 · 14.1 MW cool/noz · hot-O₂', kwGw: 23.85, mcKwGw: 26.17, whGw: 130, specs: ['241.5 °C / 3.9 MPa, GLR 0.19', '519 µm throat', '336.4 W/noz', '130 kW_th/GW WH', '39.5% MC feas'] },
+        { id: 'preheated_flow_blurring', status: 'REJECTED', name: 'Preheated CNC Flow-Blurring', sub: '1,184 W/noz · 85.3 mL/m · D=794/H=199 µm · fails deck (66 m²)', kwGw: 259.77, mcKwGw: null, whGw: 133, specs: ['124 °C / 4.8 MPa air', 'D=794 µm, H=199 µm', '1,184 W/noz', '133 kW_th/GW WH', '0% feas (66 m²)'] },
+        { id: 'steam_ejector_flash', status: 'REJECTED', name: 'EGE Steam Ejector Flash', sub: '841 W/noz · 37.9 mL/m · 766 µm · fails deck (130 m²): steam condenses', kwGw: 535.33, mcKwGw: null, whGw: 694, specs: ['1.8 MPa steam / 195 °C', '766 µm throat, GLR 0.83', '841 W/noz', '694 kW_th/GW WH', '0% feas (130 m²)'] },
+        { id: 'crossflow_rayleigh', status: 'TIER 2', name: 'Crossflow Rayleigh Silicon MEMS', sub: '0.66 µW/pore · 0.87 µm · 85.4M pores · clean-room fab, clog 4.9', kwGw: 8.56, mcKwGw: 9.49, whGw: 28, specs: ['46.6 °C / 8.0 MPa, 10:1 RO', '0.87 µm · 85.4M pores', '0.66 µW/pore', '28 kW_th/GW WH', '0% feas (MEMS)'] },
+        { id: 'cots_membrane_rayleigh', status: 'TIER 2', name: 'COTS Track-Etched Membrane', sub: '0.59 µW/pore · 0.82 µm · 162.6M pores · clog 4.9, 68 m² deck', kwGw: 15.23, mcKwGw: null, whGw: 90, specs: ['78 °C / 8.0 MPa, 7.4:1 RO', '0.82 µm · 162.6M pores', '0.59 µW/pore', '90 kW_th/GW WH', '0% feas (68 m²)'] },
+        { id: 'flow_focusing', status: 'TIER 2', name: 'Aerodynamic Flow-Focusing (EFF)', sub: '0.11 W/tip · 55 µm + 7.2 kV · 2.90M tips · complexity 10/10', kwGw: 47.93, mcKwGw: null, whGw: 0, specs: ['20 °C / 0.08 MPa + 7.2 kV', '55 µm · 2.90M tips', '0.11 W/tip', '0 kW_th/GW WH', '0% feas (comp 10)'] }
       ],
       diesel_2stroke_waste_heat: [
-        { id: 'flash_delaval', status: 'ROBUST', name: '2-Stage NF Flash de Laval + Trim', sub: '635.4 W/noz · 142.8 mL/m · 220 µm metal · 17.6 MW cool/noz · 87.2% MC feas · 84% WH + elec trim', kwGw: 36.1, mcP50: '39.2', whGw: 128 },
-        { id: 'warm_effervescent', status: 'ROBUST', name: 'Warm Effervescent (22 MPa)', sub: '223.9 W/noz · 23.9 mL/m · 150 µm metal · 3.5 MW cool/noz · 88.1% MC feas · low motor heat', kwGw: 64.3, mcP50: '67.7', whGw: 61 },
-        { id: 'hybrid_flash_effervescent', status: 'MARG', name: 'Air-Seeded Flash de Laval', sub: '272.3 W/noz · 91.8 mL/m · 472 µm Ti-Gr7 · 11.5 MW cool/noz · 40.5% MC feas · 240 °C (0 trim, R&D)', kwGw: 23.7, mcP50: '26.0', whGw: 127 },
-        { id: 'hot_ro_flash', status: 'MARG', name: 'Hot-RO Blend Flash (Zero NF)', sub: '1,418 W/noz · 187.3 mL/m · 225 µm metal · 14.8 MW cool/noz · 59.9% MC feas · needs 323 °C (>255 °C cap)', kwGw: 96.1, mcP50: '100.7', whGw: 164 },
-        { id: 'preheated_flow_blurring', status: 'REJECTED', name: 'Preheated CNC Flow-Blurring', sub: '1,184 W/noz · 85.3 mL/m · D=794/H=199 µm · fails deck (66 m²)', kwGw: 259.8, mcP50: null, whGw: 133 },
-        { id: 'steam_ejector_flash', status: 'REJECTED', name: 'EGE Steam Ejector Flash', sub: '1,136 W/noz · 37.9 mL/m · 766 µm · fails deck (130 m²)', kwGw: 712.3, mcP50: null, whGw: 489 },
-        { id: 'crossflow_rayleigh', status: 'TIER 2', name: 'Crossflow Rayleigh Silicon MEMS', sub: '0.66 µW/pore · 0.87 µm · 85.4M pores · 0% feas (clog 4.9, clean-room fab)', kwGw: 8.5, mcP50: '9.4', whGw: 28 },
-        { id: 'cots_membrane_rayleigh', status: 'TIER 2', name: 'COTS Track-Etched Membrane', sub: '0.59 µW/pore · 0.82 µm · 162.6M pores · 0% feas (clog 4.9, 68 m² deck)', kwGw: 15.2, mcP50: null, whGw: 89 },
-        { id: 'flow_focusing', status: 'TIER 2', name: 'Aerodynamic Flow-Focusing (EFF)', sub: '0.11 W/tip · 55 µm + 7.2 kV · 2.90M tips · 0% feas (complexity 10/10)', kwGw: 47.9, mcP50: null, whGw: 0 }
+        { id: 'flash_delaval', status: 'ROBUST', name: '2-Stage NF Flash de Laval + Trim', sub: '635.4 W/noz · 142.8 mL/m · 220 µm metal · 17.6 MW cool/noz · 84% WH + trim', kwGw: 36.12, mcKwGw: 39.17, whGw: 128, specs: ['282.0 °C / 10.25 MPa', '220 µm throat, AR 14.4', '635.4 W/noz', '128 kW_th/GW WH', '87.2% MC feas'] },
+        { id: 'warm_effervescent', status: 'ROBUST', name: 'Warm Effervescent (22 MPa)', sub: '223.9 W/noz · 23.9 mL/m · 150 µm metal · 3.5 MW cool/noz · low motor heat', kwGw: 64.28, mcKwGw: 67.66, whGw: 61, specs: ['150.1 °C / 22.0 MPa', '150 µm orifice, GLR 0.61', '223.9 W/noz', '61 kW_th/GW WH', '88.1% MC feas'] },
+        { id: 'hybrid_flash_effervescent', status: 'MARG', name: 'Air-Seeded Flash de Laval', sub: '272.3 W/noz · 91.8 mL/m · 472 µm Ti-Gr7 · 11.5 MW cool/noz · 240 °C (0 trim)', kwGw: 23.71, mcKwGw: 25.99, whGw: 127, specs: ['240.3 °C / 3.87 MPa, GLR 0.19', '472 µm throat, AR 10.6', '272.3 W/noz', '127 kW_th/GW WH', '40.5% MC feas'] },
+        { id: 'hot_ro_flash', status: 'MARG', name: 'Hot-RO Blend Flash (Zero NF)', sub: '1,418 W/noz · 187.3 mL/m · 225 µm metal · 14.8 MW cool/noz · needs 323 °C', kwGw: 96.08, mcKwGw: 100.67, whGw: 164, specs: ['323.5 °C RO, 4.6:1 blend', '225 µm throat', '1,418 W/noz', '164 kW_th/GW WH', '59.9% MC feas'] },
+        { id: 'preheated_flow_blurring', status: 'REJECTED', name: 'Preheated CNC Flow-Blurring', sub: '1,184 W/noz · 85.3 mL/m · D=794/H=199 µm · fails deck (66 m²)', kwGw: 259.77, mcKwGw: null, whGw: 133, specs: ['124 °C / 4.8 MPa air', 'D=794 µm, H=199 µm', '1,184 W/noz', '133 kW_th/GW WH', '0% feas (66 m²)'] },
+        { id: 'steam_ejector_flash', status: 'REJECTED', name: 'EGE Steam Ejector Flash', sub: '1,136 W/noz · 37.9 mL/m · 766 µm · fails deck (130 m²)', kwGw: 712.25, mcKwGw: null, whGw: 489, specs: ['1.8 MPa steam / 195 °C', '766 µm throat, GLR 0.83', '1,136 W/noz', '489 kW_th/GW WH', '0% feas (130 m²)'] },
+        { id: 'crossflow_rayleigh', status: 'TIER 2', name: 'Crossflow Rayleigh Silicon MEMS', sub: '0.66 µW/pore · 0.87 µm · 85.4M pores · clean-room fab, clog 4.9', kwGw: 8.51, mcKwGw: 9.44, whGw: 28, specs: ['46.6 °C / 8.0 MPa, 10:1 RO', '0.87 µm · 85.4M pores', '0.66 µW/pore', '28 kW_th/GW WH', '0% feas (MEMS)'] },
+        { id: 'cots_membrane_rayleigh', status: 'TIER 2', name: 'COTS Track-Etched Membrane', sub: '0.59 µW/pore · 0.82 µm · 162.6M pores · clog 4.9, 68 m² deck', kwGw: 15.15, mcKwGw: null, whGw: 89, specs: ['78 °C / 8.0 MPa, 7.4:1 RO', '0.82 µm · 162.6M pores', '0.59 µW/pore', '89 kW_th/GW WH', '0% feas (68 m²)'] },
+        { id: 'flow_focusing', status: 'TIER 2', name: 'Aerodynamic Flow-Focusing (EFF)', sub: '0.11 W/tip · 55 µm + 7.2 kV · 2.90M tips · complexity 10/10', kwGw: 47.93, mcKwGw: null, whGw: 0, specs: ['20 °C / 0.08 MPa + 7.2 kV', '55 µm · 2.90M tips', '0.11 W/tip', '0 kW_th/GW WH', '0% feas (comp 10)'] }
       ],
       electric_zero_heat: [
-        { id: 'warm_effervescent', status: 'ROBUST', name: 'Lorenz-HP Warm Effervescent', sub: '277.5 W/noz · 20.2 mL/m · 150 µm metal · 3.6 MW cool/noz · 89.4% MC feas · 99 °C CO₂ HP (no NF)', kwGw: 76.5, mcP50: '80.0', whGw: 0 },
-        { id: 'flash_delaval', status: 'ROBUST', name: '2-Stage NF Flash de Laval (Electric)', sub: '2,905 W/noz · 146.8 mL/m · 220 µm metal · 19.3 MW cool/noz · 84.4% MC feas · paid 287 °C heat', kwGw: 150.9, mcP50: '164.1', whGw: 0 },
-        { id: 'hybrid_flash_effervescent', status: 'MARG', name: 'Air-Seeded Flash (Electric)', sub: '2,162 W/noz · 119.0 mL/m · 531 µm Ti-Gr7 · 14.4 MW cool/noz · 39.8% MC feas · paid 241 °C heat', kwGw: 150.2, mcP50: '164.3', whGw: 0 },
-        { id: 'hot_ro_flash', status: 'MARG', name: 'Hot-RO Blend Flash (Electric)', sub: '4,207 W/noz · 210.2 mL/m · 241 µm metal · 16.1 MW cool/noz · 70.6% MC feas · paid 323 °C heat', kwGw: 262.2, mcP50: '275.1', whGw: 0 },
-        { id: 'preheated_flow_blurring', status: 'REJECTED', name: 'Preheated CNC Flow-Blurring', sub: '1,756 W/noz · 85.2 mL/m · D=794/H=199 µm · fails deck (66 m²)', kwGw: 403.9, mcP50: null, whGw: 0 },
-        { id: 'steam_ejector_flash', status: 'REJECTED', name: 'EGE Steam Ejector Flash', sub: '1,878 W/noz · 37.8 mL/m · 766 µm · fails deck (130 m²)', kwGw: 1226.5, mcP50: null, whGw: 0 },
-        { id: 'crossflow_rayleigh', status: 'TIER 2', name: 'Crossflow Rayleigh Silicon MEMS', sub: '0.73 µW/pore · 0.87 µm · 83.1M pores · 0% feas (6.8× zero-heat ceiling)', kwGw: 10.6, mcP50: '11.8', whGw: 0 },
-        { id: 'flow_focusing', status: 'TIER 2', name: 'Aerodynamic Flow-Focusing (EFF)', sub: '0.11 W/tip · 55 µm + 7.2 kV · 2.92M tips · 0% feas (complexity 10/10)', kwGw: 47.9, mcP50: null, whGw: 0 },
-        { id: 'cots_membrane_rayleigh', status: 'TIER 2', name: 'COTS Track-Etched Membrane', sub: '3.88 µW/pore · 0.82 µm · 162.6M pores · 0% feas (clog 4.9, 68 m² deck)', kwGw: 111.9, mcP50: null, whGw: 0 }
+        { id: 'warm_effervescent', status: 'ROBUST', name: 'Lorenz-HP Warm Effervescent', sub: '277.5 W/noz · 20.2 mL/m · 150 µm metal · 3.6 MW cool/noz · 99 °C CO₂ HP', kwGw: 76.52, mcKwGw: 79.95, whGw: 0, specs: ['98.8 °C CO₂ HP / 22 MPa', '150 µm orifice, GLR 0.84', '277.5 W/noz', '0 kW_th/GW WH', '89.4% MC feas'] },
+        { id: 'flash_delaval', status: 'ROBUST', name: '2-Stage NF Flash de Laval (Electric)', sub: '2,905 W/noz · 146.8 mL/m · 220 µm metal · 19.3 MW cool/noz · paid heat', kwGw: 150.91, mcKwGw: 164.08, whGw: 0, specs: ['286.6 °C elec / 10.9 MPa', '220 µm throat, AR 14.9', '2,905 W/noz', '0 kW_th/GW WH', '84.4% MC feas'] },
+        { id: 'hybrid_flash_effervescent', status: 'MARG', name: 'Air-Seeded Flash (Electric)', sub: '2,162 W/noz · 119.0 mL/m · 531 µm Ti-Gr7 · 14.4 MW cool/noz · paid heat', kwGw: 150.16, mcKwGw: 164.32, whGw: 0, specs: ['241.5 °C elec / 3.9 MPa', '531 µm throat, GLR 0.19', '2,162 W/noz', '0 kW_th/GW WH', '39.8% MC feas'] },
+        { id: 'hot_ro_flash', status: 'MARG', name: 'Hot-RO Blend Flash (Electric)', sub: '4,207 W/noz · 210.2 mL/m · 241 µm metal · 16.1 MW cool/noz · paid heat', kwGw: 262.18, mcKwGw: 275.08, whGw: 0, specs: ['322.7 °C RO, 5.0:1 blend', '241 µm throat', '4,207 W/noz', '0 kW_th/GW WH', '70.6% MC feas'] },
+        { id: 'preheated_flow_blurring', status: 'REJECTED', name: 'Preheated CNC Flow-Blurring', sub: '1,756 W/noz · 85.2 mL/m · D=794/H=199 µm · fails deck (66 m²)', kwGw: 403.91, mcKwGw: null, whGw: 0, specs: ['124 °C elec / 4.8 MPa air', 'D=794 µm, H=199 µm', '1,756 W/noz', '0 kW_th/GW WH', '0% feas (66 m²)'] },
+        { id: 'steam_ejector_flash', status: 'REJECTED', name: 'EGE Steam Ejector Flash', sub: '1,878 W/noz · 37.8 mL/m · 766 µm · fails deck (130 m²)', kwGw: 1226.51, mcKwGw: null, whGw: 0, specs: ['1.8 MPa elec boiler steam', '766 µm throat, GLR 0.83', '1,878 W/noz', '0 kW_th/GW WH', '0% feas (130 m²)'] },
+        { id: 'crossflow_rayleigh', status: 'TIER 2', name: 'Crossflow Rayleigh Silicon MEMS', sub: '0.73 µW/pore · 0.87 µm · 83.1M pores · 6.8× zero-heat ceiling', kwGw: 10.63, mcKwGw: 11.77, whGw: 0, specs: ['20 °C / 13.5 MPa, 10:1 RO', '0.87 µm · 83.1M pores', '0.73 µW/pore', '0 kW_th/GW WH', '0% feas (MEMS)'] },
+        { id: 'flow_focusing', status: 'TIER 2', name: 'Aerodynamic Flow-Focusing (EFF)', sub: '0.11 W/tip · 55 µm + 7.2 kV · 2.92M tips · complexity 10/10', kwGw: 47.91, mcKwGw: null, whGw: 0, specs: ['21 °C / 0.08 MPa + 7.2 kV', '55 µm · 2.92M tips', '0.11 W/tip', '0 kW_th/GW WH', '0% feas (comp 10)'] },
+        { id: 'cots_membrane_rayleigh', status: 'TIER 2', name: 'COTS Track-Etched Membrane', sub: '3.88 µW/pore · 0.82 µm · 162.6M pores · clog 4.9, 68 m² deck', kwGw: 111.87, mcKwGw: null, whGw: 0, specs: ['78 °C elec / 8.0 MPa, 7.4:1 RO', '0.82 µm · 162.6M pores', '3.88 µW/pore', '0 kW_th/GW WH', '0% feas (68 m²)'] }
       ]
     };
 
     let activeRegime = 'diesel_4stroke_waste_heat';
+    let openId = null;
+    let animReq = null;
+    let activeCanvas = null;
+    let activeCtx = null;
+    const cam = { yaw: -0.55, pitch: 0.24, ty: -0.55, tp: 0.24, drag: false, lx: 0, ly: 0 };
+    let animT = 0;
 
     function badgeClass(s) {
       if (s === 'ROBUST') return 'b-robust';
@@ -305,27 +419,324 @@
       return 'b-bench';
     }
 
+    function fmtGwPerKw(kwGw) {
+      const v = 1.0 / kwGw;
+      if (v >= 0.01) return `${v.toFixed(4)} GW/kW`;
+      return `${v.toFixed(5)} GW/kW`;
+    }
+
+    // ---- Lightweight Pure-Canvas 3D Cutaway Renderer ----
+    const TH0 = Math.PI * 0.20, TH1 = Math.PI * 1.48;
+    const PAL = {
+      metalOuter: '#3c4f69', metalInner: '#607796', metalCut: '#4e6380', border: '#223249',
+      water: '#38bdf8', waterHi: '#bae6fd', hot: '#f97316', hotHi: '#fed7aa',
+      gas: '#2dd4bf', amber: '#f59e0b', green: '#22c55e', coral: '#f97316', violet: '#a78bfa'
+    };
+
+    function proj(x, y, z, w, h) {
+      const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+      const x1 = x * cy + z * sy;
+      const z1 = -x * sy + z * cy;
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      const scale = 330 / Math.max(95, 430 - z2);
+      return { sx: w * 0.5 + x1 * scale, sy: h * 0.48 + y2 * scale, scale, z: z2 };
+    }
+
+    function shadeHex(hex, f) {
+      const r = Math.min(255, Math.max(0, Math.round(parseInt(hex.slice(1, 3), 16) * f)));
+      const g = Math.min(255, Math.max(0, Math.round(parseInt(hex.slice(3, 5), 16) * f)));
+      const b = Math.min(255, Math.max(0, Math.round(parseInt(hex.slice(5, 7), 16) * f)));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function drawShell(ctx, w, h, outerP, innerP, th0, th1, segs, colOut, colCut, alpha = 1) {
+      const quads = [];
+      const L = { x: 0.45, y: -0.55, z: 0.70 };
+      const addSurf = (prof, inv, col) => {
+        for (let i = 0; i < prof.length - 1; i++) {
+          const [r0, y0] = prof[i], [r1, y1] = prof[i + 1];
+          const dy = y1 - y0, dr = r1 - r0, len = Math.hypot(dy, dr) || 1;
+          const nr = (dy / len) * (inv ? -1 : 1), ny = (-dr / len) * (inv ? -1 : 1);
+          for (let j = 0; j < segs; j++) {
+            const a0 = th0 + (th1 - th0) * (j / segs);
+            const a1 = th0 + (th1 - th0) * ((j + 1) / segs);
+            const am = 0.5 * (a0 + a1);
+            const p00 = proj(r0 * Math.cos(a0), y0, r0 * Math.sin(a0), w, h);
+            const p10 = proj(r1 * Math.cos(a0), y1, r1 * Math.sin(a0), w, h);
+            const p11 = proj(r1 * Math.cos(a1), y1, r1 * Math.sin(a1), w, h);
+            const p01 = proj(r0 * Math.cos(a1), y0, r0 * Math.sin(a1), w, h);
+            const nx = nr * Math.cos(am), nz = nr * Math.sin(am);
+            const sh = Math.max(0.35, Math.min(1.15, 0.52 + 0.58 * (nx * L.x + ny * L.y + nz * L.z)));
+            quads.push({ pts: [p00, p10, p11, p01], z: 0.25 * (p00.z + p10.z + p11.z + p01.z), col, sh, isCut: false });
+          }
+        }
+      };
+      addSurf(outerP, false, colOut);
+      if (innerP) {
+        addSurf(innerP, true, colOut);
+        [th0, th1].forEach(ang => {
+          const pts = []; let zS = 0;
+          outerP.forEach(([r, y]) => { const p = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h); pts.push(p); zS += p.z; });
+          for (let i = innerP.length - 1; i >= 0; i--) { const [r, y] = innerP[i]; const p = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h); pts.push(p); zS += p.z; }
+          quads.push({ pts, z: zS / pts.length + 2, col: colCut, sh: 0.96, isCut: true });
+        });
+      }
+      quads.sort((a, b) => a.z - b.z);
+      ctx.globalAlpha = alpha;
+      quads.forEach(q => {
+        ctx.beginPath();
+        ctx.moveTo(q.pts[0].sx, q.pts[0].sy);
+        for (let k = 1; k < q.pts.length; k++) ctx.lineTo(q.pts[k].sx, q.pts[k].sy);
+        ctx.closePath();
+        ctx.fillStyle = shadeHex(q.col, q.sh);
+        ctx.fill();
+        if (q.isCut) { ctx.strokeStyle = PAL.border; ctx.lineWidth = 1; ctx.stroke(); }
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function drawNozzle3D(ctx, w, h, id, t) {
+      if (id === 'flash_delaval') {
+        const rT = 9, rE = 34;
+        drawShell(ctx, w, h, [[56, -120], [56, -34], [rT + 18, -2], [rE + 14, 74]], [[36, -120], [36, -34], [rT, -2], [rE, 74]], TH0, TH1, 18, PAL.metalOuter, PAL.metalCut);
+        drawShell(ctx, w, h, [[34, -120], [34, -34], [rT * 0.92, -2]], null, 0, Math.PI * 2, 14, PAL.hot, PAL.hotHi, 0.86);
+        for (let i = 0; i < 48; i++) {
+          const f = ((i / 48) + t * 0.95) % 1;
+          const y = -6 + f * 82;
+          const rMax = y < -2 ? rT * 0.85 : (rT + (rE - rT) * ((y + 2) / 76)) * 0.88;
+          const r = rMax * (((i * 17) % 10) / 10), ang = i * 2.399 + t * 2.0;
+          const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h);
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.5, (1.6 + f * 3.4) * pt.scale), 0, Math.PI * 2);
+          ctx.fillStyle = f < 0.35 ? PAL.amber : PAL.waterHi; ctx.globalAlpha = 0.85 - f * 0.4; ctx.fill();
+        }
+        for (let d = 0; d < 52; d++) {
+          const f = ((d / 52) + t * 0.9) % 1;
+          const y = 74 + f * 86, r = (rE + f * 34) * (((d * 23) % 11) / 11), ang = d * 2.399;
+          const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h);
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.2, (1.5 + (d % 4) * 0.4) * pt.scale), 0, Math.PI * 2);
+          ctx.fillStyle = d % 10 === 0 ? PAL.coral : PAL.green; ctx.globalAlpha = 0.9 - f * 0.6; ctx.fill();
+        }
+      } else if (id === 'warm_effervescent') {
+        drawShell(ctx, w, h, [[62, -120], [62, 10], [26, 26], [26, 36], [10, 36]], [[48, -120], [48, 6], [10, 24], [10, 36]], TH0, TH1, 16, PAL.metalOuter, PAL.metalCut);
+        drawShell(ctx, w, h, [[30, -120], [30, -10]], [[24, -120], [24, -10]], TH0, TH1, 14, PAL.metalInner, PAL.gas, 0.92);
+        drawShell(ctx, w, h, [[23, -120], [23, -5], [9.5, 22], [8.5, 36]], null, 0, Math.PI * 2, 14, PAL.hot, PAL.hotHi, 0.78);
+        for (let i = 0; i < 44; i++) {
+          const ph = ((i / 44) + t * 0.75) % 1, ang = i * 2.399 + t * 0.8;
+          let r, y;
+          if (ph < 0.24) { r = 44 - (ph / 0.24) * 26; y = -92 + (i % 7) * 11; }
+          else { const u = (ph - 0.24) / 0.76; y = -92 + (i % 7) * 11 + u * (128 - (i % 7) * 11); r = Math.max(5, 20 - Math.max(0, y + 5) * 0.45) * (0.2 + 0.7 * (((i * 13) % 10) / 10)); }
+          const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h);
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.5, 2.8 * pt.scale), 0, Math.PI * 2);
+          ctx.fillStyle = PAL.gas; ctx.globalAlpha = 0.85; ctx.fill();
+        }
+        for (let d = 0; d < 54; d++) {
+          const f = ((d / 54) + t * 0.82) % 1, y = 38 + f * 120, sp = (6 + f * 58) * (((d * 19) % 11) / 11), ang = d * 2.399;
+          const pt = proj(sp * Math.cos(ang), y, sp * Math.sin(ang), w, h);
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.2, (d % 9 === 0 ? 3.8 : 1.7) * pt.scale), 0, Math.PI * 2);
+          ctx.fillStyle = d % 9 === 0 ? PAL.coral : PAL.water; ctx.globalAlpha = 0.9 - f * 0.6; ctx.fill();
+        }
+      } else if (id === 'hybrid_flash_effervescent' || id === 'steam_ejector_flash') {
+        const isSteam = id === 'steam_ejector_flash';
+        const rT = isSteam ? 17 : 14, rE = 38;
+        drawShell(ctx, w, h, [[62, -120], [62, -30], [rT + 16, 4], [rE + 14, 76]], [[46, -120], [46, -32], [rT, 4], [rE, 76]], TH0, TH1, 18, PAL.metalOuter, PAL.metalCut);
+        drawShell(ctx, w, h, [[32, -114], [32, -38]], [[26, -114], [26, -38]], TH0, TH1, 14, PAL.metalInner, isSteam ? PAL.violet : PAL.gas, 0.94);
+        drawShell(ctx, w, h, [[25, -120], [25, -36], [rT * 0.92, 4]], null, 0, Math.PI * 2, 14, PAL.hot, PAL.hotHi, 0.80);
+        for (let i = 0; i < 42; i++) {
+          const ph = ((i / 42) + t * 0.68) % 1, ang = i * 2.399 + t * 1.1;
+          let r, y, col;
+          if (ph < 0.28) { r = 42 - (ph / 0.28) * 22; y = -100 + (i % 6) * 10; col = isSteam ? PAL.violet : PAL.gas; }
+          else { const u = (ph - 0.28) / 0.72; y = -100 + (i % 6) * 10 + u * 178; r = (y < 4 ? rT * 0.85 : (rT + (rE - rT) * Math.min(1, (y - 4) / 72)) * 0.85) * (0.15 + 0.75 * (((i * 17) % 10) / 10)); col = y < 4 ? (isSteam ? PAL.violet : PAL.gas) : PAL.amber; }
+          const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h);
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.5, 2.4 * pt.scale), 0, Math.PI * 2);
+          ctx.fillStyle = col; ctx.globalAlpha = 0.85; ctx.fill();
+        }
+        for (let d = 0; d < 48; d++) {
+          const f = ((d / 48) + t * 0.86) % 1, y = 76 + f * 84, r = (rE + f * 34) * (((d * 19) % 11) / 11), ang = d * 2.399;
+          const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h);
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.2, 1.8 * pt.scale), 0, Math.PI * 2);
+          ctx.fillStyle = isSteam ? PAL.coral : PAL.amber; ctx.globalAlpha = 0.9 - f * 0.6; ctx.fill();
+        }
+      } else if (id === 'hot_ro_flash') {
+        const rT = 11, rE = 34;
+        drawShell(ctx, w, h, [[60, -120], [60, -22], [rT + 16, 4], [rE + 14, 72]], [[44, -120], [44, -22], [rT, 4], [rE, 72]], TH0, TH1, 18, PAL.metalOuter, PAL.metalCut);
+        drawShell(ctx, w, h, [[28, -120], [28, -26], [rT * 0.9, -4]], null, 0, Math.PI * 2, 14, PAL.hot, PAL.hotHi, 0.86);
+        drawShell(ctx, w, h, [[34, -120], [34, -28]], [[29, -120], [29, -28]], TH0, TH1, 14, PAL.metalInner, PAL.water);
+        for (let i = 0; i < 20; i++) {
+          const f = ((i / 20) + t * 0.72) % 1, ang = i * 2.399;
+          const r = f < 0.45 ? 38 : 38 * (1 - (f - 0.45) / 0.55) + rT * 0.65 * ((f - 0.45) / 0.55);
+          const y = f < 0.45 ? -112 + (f / 0.45) * 86 : -26 + ((f - 0.45) / 0.55) * 30;
+          const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h);
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.8, 2.5 * pt.scale), 0, Math.PI * 2);
+          ctx.fillStyle = PAL.water; ctx.globalAlpha = 0.9; ctx.fill();
+        }
+        for (let d = 0; d < 52; d++) {
+          const f = ((d / 52) + t * 0.84) % 1, y = 4 + f * 150;
+          const rMax = y < 72 ? (rT + (rE - rT) * ((y - 4) / 68)) * 0.88 : (rE + (y - 72) * 0.4);
+          const r = rMax * (((d * 19) % 11) / 11), ang = d * 2.399 + t;
+          const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h);
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.3, 1.9 * pt.scale), 0, Math.PI * 2);
+          ctx.fillStyle = y < 44 ? PAL.amber : PAL.gas; ctx.globalAlpha = 0.9 - f * 0.58; ctx.fill();
+        }
+      } else if (id === 'crossflow_rayleigh' || id === 'cots_membrane_rayleigh') {
+        const isMem = id === 'cots_membrane_rayleigh';
+        drawShell(ctx, w, h, [[74, -100], [74, 10]], [[62, -100], [62, 10]], TH0, TH1, 18, PAL.metalOuter, PAL.metalCut);
+        drawShell(ctx, w, h, [[60, -96], [60, -4]], null, 0, Math.PI * 2, 14, PAL.water, PAL.waterHi, 0.58);
+        drawShell(ctx, w, h, [[66, -4], [66, 8]], [[0.5, -4], [0.5, 8]], 0, Math.PI * 2, 18, isMem ? PAL.violet : PAL.metalInner, PAL.metalCut, 0.95);
+        for (let s = 0; s < 4; s++) {
+          const ph = (t * 0.9 + s * 0.25) % 1;
+          const dp = proj(-50 + ph * 100, -24 - (s % 2) * 14, (s - 1.5) * 18, w, h);
+          ctx.beginPath(); ctx.arc(dp.sx, dp.sy, 2.5 * dp.scale, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.gas; ctx.globalAlpha = 0.9; ctx.fill();
+        }
+        for (let gx = -2; gx <= 2; gx++) {
+          for (let gz = -2; gz <= 2; gz++) {
+            if (Math.hypot(gx, gz) > 2.2) continue;
+            const px = gx * 18, pz = gz * 18;
+            const p0 = proj(px, 8, pz, w, h), p1 = proj(px, 52, pz, w, h);
+            ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy);
+            ctx.strokeStyle = PAL.waterHi; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.78; ctx.stroke();
+            for (let k = 0; k < 3; k++) {
+              const f = ((k / 3) + t * 0.75 + (gx + gz) * 0.11) % 1;
+              const pd = proj(px, 54 + f * 96, pz, w, h);
+              ctx.beginPath(); ctx.arc(pd.sx, pd.sy, Math.max(1.5, 2.2 * pd.scale), 0, Math.PI * 2);
+              ctx.fillStyle = isMem ? PAL.violet : PAL.water; ctx.globalAlpha = 0.9 - f * 0.55; ctx.fill();
+            }
+          }
+        }
+      } else {
+        // flow_focusing & preheated_flow_blurring
+        const isFB = id === 'preheated_flow_blurring';
+        const yOrif = 22, gap = isFB ? 10 : 24, yTip = yOrif - gap;
+        drawShell(ctx, w, h, [[70, -120], [70, -18], [30, yOrif + 4], [30, yOrif + 14], [16, yOrif + 14]], [[56, -120], [56, -22], [16, yOrif], [16, yOrif + 14]], TH0, TH1, 18, PAL.metalOuter, PAL.metalCut);
+        drawShell(ctx, w, h, [[19, -128], [19, yTip], [12, yTip]], [[12, -128], [12, yTip]], TH0, TH1, 14, PAL.metalInner, PAL.waterHi);
+        drawShell(ctx, w, h, [[11, -126], [11, yTip], [3.5, yOrif + 2], [2.5, yOrif + 50]], null, 0, Math.PI * 2, 14, isFB ? PAL.hot : PAL.water, PAL.waterHi, 0.86);
+        for (let i = 0; i < 8; i++) {
+          const ang = TH0 + 0.15 + ((TH1 - TH0 - 0.3) * i) / 7;
+          const ph = (t * 0.85 + i * 0.19) % 1;
+          const y = -105 + ph * 200;
+          const r = y < -18 ? 38 : (y < yOrif ? 38 * (1 - (y + 18) / (yOrif + 18)) + 11 : 11 + (y - yOrif) * 0.3);
+          const pt = proj(r * Math.cos(ang), y, r * Math.sin(ang), w, h);
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 2.2 * pt.scale, 0, Math.PI * 2);
+          ctx.fillStyle = PAL.gas; ctx.globalAlpha = 0.88; ctx.fill();
+        }
+        for (let d = 0; d < 36; d++) {
+          const f = ((d / 36) + t * 0.72) % 1;
+          const y = yOrif + (isFB ? 18 : 54) + f * 92;
+          const sp = isFB ? (8 + f * 44) * (((d * 17) % 10) / 10) : f * 2;
+          const pt = proj(sp * Math.cos(d * 2.399), y, sp * Math.sin(d * 2.399), w, h);
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, Math.max(1.6, (isFB && d % 6 === 0 ? 3.8 : 2.2) * pt.scale), 0, Math.PI * 2);
+          ctx.fillStyle = isFB ? PAL.amber : PAL.violet; ctx.globalAlpha = 0.9 - f * 0.55; ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function stopAnim() {
+      if (animReq) { cancelAnimationFrame(animReq); animReq = null; }
+      activeCanvas = null;
+      activeCtx = null;
+    }
+
+    function startAnim(canvasEl, id) {
+      stopAnim();
+      activeCanvas = canvasEl;
+      activeCtx = canvasEl.getContext('2d');
+      cam.yaw = cam.ty = -0.55;
+      cam.pitch = cam.tp = 0.24;
+
+      canvasEl.onpointerdown = e => { cam.drag = true; cam.lx = e.clientX; cam.ly = e.clientY; canvasEl.setPointerCapture(e.pointerId); };
+      canvasEl.onpointermove = e => {
+        if (!cam.drag) return;
+        cam.ty += (e.clientX - cam.lx) * 0.01;
+        cam.tp = Math.max(-1.0, Math.min(1.0, cam.tp + (e.clientY - cam.ly) * 0.009));
+        cam.lx = e.clientX; cam.ly = e.clientY;
+      };
+      canvasEl.onpointerup = () => { cam.drag = false; };
+
+      let last = performance.now();
+      function tick(ts) {
+        if (!activeCanvas || activeCanvas !== canvasEl) return;
+        animT += Math.min(0.05, (ts - last) / 1000);
+        last = ts;
+        cam.yaw += (cam.ty - cam.yaw) * 0.14;
+        cam.pitch += (cam.tp - cam.pitch) * 0.14;
+
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const rect = canvasEl.getBoundingClientRect();
+        const w = Math.max(100, Math.round(rect.width));
+        const h = Math.max(100, Math.round(rect.height));
+        if (canvasEl.width !== w * dpr || canvasEl.height !== h * dpr) {
+          canvasEl.width = w * dpr; canvasEl.height = h * dpr;
+        }
+        activeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        activeCtx.clearRect(0, 0, w, h);
+        drawNozzle3D(activeCtx, w, h, id, animT);
+        animReq = requestAnimationFrame(tick);
+      }
+      animReq = requestAnimationFrame(tick);
+    }
+
     function render() {
-      const rows = DATA[activeRegime] || DATA.diesel_4stroke_waste_heat;
-      document.getElementById('rankBody').innerHTML = rows.map(r => {
-        const mcTxt = r.mcP50 ? `MC P50: ${r.mcP50}` : 'infeasible';
-        const whTxt = r.whGw > 0 ? `${r.whGw} kW<sub>th</sub>/GW motor heat` : '0 kW<sub>th</sub>/GW motor heat';
+      stopAnim();
+      // Strictly sort descending by GW_cool / kW_el (higher cooling per kW at the top!)
+      const rows = [...(DATA[activeRegime] || DATA.diesel_4stroke_waste_heat)]
+        .sort((a, b) => (1.0 / b.kwGw) - (1.0 / a.kwGw));
+
+      const container = document.getElementById('rankList');
+      container.innerHTML = rows.map(r => {
+        const isOpen = r.id === openId;
+        const det = DETAILS[r.id];
+        const mcTxt = r.mcKwGw ? `MC P50: ${fmtGwPerKw(r.mcKwGw)}` : 'infeasible';
+        const whTxt = r.whGw > 0 ? `${r.whGw} kW<sub>th</sub>/GW motor heat` : '0 motor heat';
+        const refsHtml = det.refs.map(ref => `<li><a href="${ref.url}" target="_blank" rel="noopener">${ref.cite}</a></li>`).join('');
+        const specsHtml = r.specs.map(s => `<span class="spec-pill">${s}</span>`).join('');
         return `
-          <tr onclick="window.location.href='nozzles.html#${r.id}'">
-            <td>
-              <div class="m-head">
-                <span>${r.name}</span>
-                <span class="badge ${badgeClass(r.status)}">${r.status}</span>
+          <div class="item ${isOpen ? 'open' : ''}" data-id="${r.id}">
+            <div class="row-main">
+              <div>
+                <div class="m-head">
+                  <span>${r.name}</span>
+                  <span class="badge ${badgeClass(r.status)}">${r.status}</span>
+                </div>
+                <div class="m-sub">${r.sub}</div>
               </div>
-              <div class="m-sub">${r.sub}</div>
-            </td>
-            <td class="right-cell">
-              <div class="metric-main">${r.kwGw.toFixed(1)} kW<sub>el</sub>/GW <span class="go-arrow">3D &rarr;</span></div>
-              <div class="metric-sub">${mcTxt} &middot; ${whTxt}</div>
-            </td>
-          </tr>
+              <div class="right-cell">
+                <div class="metric-main">${fmtGwPerKw(r.kwGw)}<sub>el</sub> <span class="chev">&#9662;</span></div>
+                <div class="metric-sub">${mcTxt} &middot; ${whTxt}</div>
+              </div>
+            </div>
+            <div class="detail-panel">
+              <div class="canvas-box">
+                <canvas id="cv_${r.id}"></canvas>
+                <span class="drag-hint">Drag to rotate 3D</span>
+              </div>
+              <div class="detail-info">
+                <p class="detail-desc">${det.desc}</p>
+                <div class="spec-strip">${specsHtml}</div>
+                <div class="refs-box">
+                  <h3>Scientific References</h3>
+                  <ul class="refs-list">${refsHtml}</ul>
+                </div>
+              </div>
+            </div>
+          </div>
         `;
       }).join('');
+
+      container.querySelectorAll('.row-main').forEach(rowEl => {
+        rowEl.addEventListener('click', () => {
+          const id = rowEl.parentElement.dataset.id;
+          openId = (openId === id) ? null : id;
+          render();
+        });
+      });
+
+      if (openId) {
+        const cv = document.getElementById(`cv_${openId}`);
+        if (cv) startAnim(cv, openId);
+      }
     }
 
     document.querySelectorAll('.regime-btn').forEach(btn => {
@@ -334,13 +745,6 @@
         document.querySelectorAll('.regime-btn').forEach(b => b.classList.toggle('active', b === btn));
         render();
       });
-    });
-
-    document.getElementById('themeBtn').addEventListener('click', () => {
-      const html = document.documentElement;
-      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      html.setAttribute('data-theme', next);
-      document.getElementById('themeBtn').textContent = next === 'light' ? 'Dark' : 'Light';
     });
 
     render();
