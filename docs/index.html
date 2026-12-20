@@ -757,12 +757,12 @@
         const refsHtml = det.refs.map(ref => `<li><a href="${ref.url}" target="_blank" rel="noopener">${ref.cite}</a></li>`).join('');
         const specsHtml = r.specs.map(s => `<span class="spec-pill">${s}</span>`).join('');
         const isFlashSys = (r.id === 'hybrid_flash_effervescent' || r.id === 'flash_delaval');
-        const actionsHtml = `
-          <div class="btn-row">
-            ${isFlashSys ? `<a class="sys-link" href="air_seeded_system.html">System Energy &amp; Flow Design &rarr;</a>` : ''}
-            ${isFlashSys ? `<a class="sys-link secondary" href="air_seeded_system.html#bench-rig">Bench-Test Approach &rarr;</a>` : ''}
-            <button type="button" class="sys-link secondary copy-share-btn" data-id="${r.id}">Copy Share Link</button>
-          </div>`;
+        const actionsHtml = isFlashSys
+          ? `<div class="btn-row">
+              <a class="sys-link" href="air_seeded_system.html">System Energy &amp; Flow Design &rarr;</a>
+              <a class="sys-link secondary" href="air_seeded_system.html#bench-rig">Bench-Test Approach &rarr;</a>
+            </div>`
+          : '';
         return `
           <div class="item ${isOpen ? 'open' : ''}" data-id="${r.id}">
             <div class="row-main">
@@ -803,22 +803,6 @@
           openId = (openId === id) ? null : id;
           syncUrl();
           render();
-        });
-      });
-
-      container.querySelectorAll('.copy-share-btn').forEach(btn => {
-        btn.addEventListener('click', ev => {
-          ev.stopPropagation();
-          syncUrl();
-          const url = window.location.href;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).then(() => {
-              btn.textContent = 'Link Copied!';
-              setTimeout(() => { btn.textContent = 'Copy Share Link'; }, 1600);
-            }).catch(() => { prompt('Copy share link:', url); });
-          } else {
-            prompt('Copy share link:', url);
-          }
         });
       });
 
