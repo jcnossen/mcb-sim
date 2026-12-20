@@ -269,16 +269,16 @@
         <div id="kHeatSub" class="kpi-s">0 kW electric trim · &le;240.3 &deg;C</div>
       </div>
       <div class="kpi">
-        <div class="kpi-k">Brine &amp; Seed Air Flow</div>
+        <div class="kpi-k">Softened Seawater &amp; Air</div>
         <div id="kFlow" class="kpi-v">41.4 L/m · 8.1 kg/m</div>
-        <div id="kFlowSub" class="kpi-s">Raw intake 84.5 L/m (49% NF2)</div>
+        <div id="kFlowSub" class="kpi-s">Raw ocean intake 84.5 L/m (49% NF2)</div>
       </div>
     </div>
 
     <!-- Full SVG Shipboard Process Flow Diagram -->
     <div class="card">
       <h2>Shipboard Mass, Heat &amp; Electrical Flow Diagram (P&amp;ID)</h2>
-      <p class="card-sub">Color key: <strong style="color:#0284c7;">Blue</strong> = Seawater / NF Brine &middot; <strong style="color:#0f766e;">Teal</strong> = 4.12 MPa Seed Air &middot; <strong style="color:#c2410c;">Orange</strong> = 2-Stroke Engine Waste Heat Cascade &middot; <strong style="color:#6d28d9;">Purple</strong> = Electrical Shaft Power.</p>
+      <p class="card-sub">Color key: <strong style="color:#0284c7;">Blue</strong> = Ocean Seawater / NF-Softened Seawater &middot; <strong style="color:#0f766e;">Teal</strong> = 4.12 MPa Seed Air &middot; <strong style="color:#c2410c;">Orange</strong> = 2-Stroke Engine Waste Heat Cascade &middot; <strong style="color:#6d28d9;">Purple</strong> = Electrical Shaft Power.</p>
       <div class="pid-wrap">
         <svg viewBox="0 0 1060 440" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
           <defs>
@@ -349,13 +349,13 @@
           <text id="svgBrineFlow" x="417" y="242" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0284c7">41.4 L/m (2.65% NaCl)</text>
 
           <rect x="518" y="175" width="128" height="76" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
-          <text x="582" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">HP Brine Pump</text>
+          <text x="582" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">HP Feed Pump</text>
           <text x="582" y="213" text-anchor="middle" font-size="10.5" fill="#4b5563">3.87 MPa (1.15 P_sat)</text>
           <text id="svgPumpKw" x="582" y="232" text-anchor="middle" font-size="11" font-weight="700" fill="#6d28d9">3.6 kW_e</text>
 
           <!-- Flow from Pump up through HX cascade and into Nozzle -->
           <path d="M 582 175 L 582 128 L 360 128 L 360 92" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arrBlue)"/>
-          <text x="470" y="122" text-anchor="middle" font-size="10" fill="#0284c7">Cold 3.87 MPa NF Brine &rarr; Waste-Heat Cascade</text>
+          <text x="470" y="122" text-anchor="middle" font-size="10" fill="#0284c7">Cold 3.87 MPa Softened Seawater &rarr; Waste-Heat Cascade</text>
           <path d="M 732 90 L 732 173" fill="none" stroke="#c2410c" stroke-width="2.4" marker-end="url(#arrOrange)"/>
           <text x="780" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c2410c">240.3 &deg;C · 3.87 MPa</text>
           <text x="780" y="156" text-anchor="middle" font-size="10" fill="#4b5563">&Delta;T_sub = 8.1 K</text>
@@ -450,9 +450,87 @@
         </div>
         <p>Unlike pure effervescent (Harrison 2025) and pure flash de Laval (Medcraft 2025/2026), no published paper has yet measured <em>air-seeded subcritical saltwater flashing</em> at 240 &deg;C / 3.9 MPa / GLR 0.19. Because our model assigns an honest <strong>&plusmn;22% epistemic droplet-size uncertainty</strong> (vs. &plusmn;15% for anchored designs) AND complexity sits right at <strong>5.97 / 6.00</strong>, adverse draws push footprint over 50 m&sup2;.</p>
         <ul>
-          <li><strong>Why a 1-Nozzle Bench Test Decides Everything:</strong> Testing ONE 472 &mu;m Ti-Gr7 nozzle takes just <strong>91.8 mL/min brine, 0.30 g/s bottled air, and a 1.5 kW electric lab coil</strong>.</li>
+          <li><strong>Why a 1-Nozzle Bench Test Decides Everything:</strong> Testing ONE 472 &mu;m Ti-Gr7 nozzle takes just <strong>91.8 mL/min softened seawater, 0.30 g/s bottled air, and a 1.5 kW electric lab coil</strong>.</li>
           <li><strong>Go / No-Go Target:</strong> If SMPS + OPS + PDA measurements confirm <strong>d<sub>dry</sub> = 65&ndash;105 nm</strong>, <strong>GSD &le; 1.98</strong>, and coarse-tail volume &le; 5&times; usable mode (narrowing uncertainty to &le;&plusmn;15%), Air-Seeded Flash jumps straight to <strong>ROBUST #1 for all 2-stroke cargo fleets</strong>. If not, the exact same 2-stage NF + waste-heat skid seamlessly falls back to <strong>Pure 2-Stage NF Flash de Laval</strong> (220 &mu;m, 87.2% MC feasible).</li>
         </ul>
+      </div>
+    </div>
+
+    <!-- Single-Nozzle Bench Rig Diagram & Scientific References -->
+    <div class="card">
+      <h2>Single-Nozzle Physical Bench Rig (How We Collapse Uncertainty from &plusmn;22% to &plusmn;5%)</h2>
+      <p class="card-sub">Fits on a 4-meter laboratory optical table + exhaust hood. Uses <strong>softened ocean seawater</strong> (2.65% NaCl after 2-stage FilmTec SR90 NF removes Ca&sup2;&plus;/SO₄&sup2;&minus; hardness &mdash; slightly <em>less</em> salty than raw 3.5% seawater, not concentrated brine).</p>
+      <div class="pid-wrap" style="margin-bottom:14px;">
+        <svg viewBox="0 0 1040 230" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+          <defs>
+            <marker id="bArr" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#0284c7"/></marker>
+            <marker id="oArr" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#c2410c"/></marker>
+            <marker id="tArr" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#0f766e"/></marker>
+            <marker id="gArr" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#15803d"/></marker>
+          </defs>
+          <rect x="12" y="20" width="136" height="72" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="80" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#0c4a6e">50 L Feed Tank</text>
+          <text x="80" y="58" text-anchor="middle" font-size="10" fill="#4b5563">2-Stage SR90 NF SW</text>
+          <text x="80" y="74" text-anchor="middle" font-size="10" fill="#0284c7">pH 4.5, &lt;20 ppb O₂</text>
+
+          <rect x="172" y="20" width="140" height="72" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="242" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#111827">Lab Metering Pump</text>
+          <text x="242" y="58" text-anchor="middle" font-size="10" fill="#4b5563">ISCO 260D / CAT Lab</text>
+          <text x="242" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#0284c7">91.8 mL/m · 3.87 MPa</text>
+
+          <rect x="336" y="20" width="144" height="72" rx="8" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+          <text x="408" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#7c2d12">1.5 kW Lab Heater</text>
+          <text x="408" y="58" text-anchor="middle" font-size="10" fill="#9a3412">Inconel 625 Coil + PID</text>
+          <text x="408" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#c2410c">240.3 &plusmn; 0.5 &deg;C</text>
+
+          <rect x="336" y="132" width="144" height="72" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+          <text x="408" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="#134e4a">Bottled Air / N₂</text>
+          <text x="408" y="170" text-anchor="middle" font-size="10" fill="#4b5563">Tescom Reg + MFC</text>
+          <text x="408" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">0.30 g/s · 4.12 MPa</text>
+
+          <rect x="506" y="58" width="142" height="86" rx="9" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+          <text x="577" y="80" text-anchor="middle" font-size="11.5" font-weight="800" fill="#78350f">1&times; Test Cartridge</text>
+          <text x="577" y="96" text-anchor="middle" font-size="10" fill="#4b5563">Ti-Gr7 472 &mu;m Nozzle</text>
+          <text x="577" y="112" text-anchor="middle" font-size="10" fill="#4b5563">Inlet P / RTD taps</text>
+          <text x="577" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">50 kfps Shadowgraphy</text>
+
+          <rect x="676" y="20" width="170" height="106" rx="9" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+          <text x="761" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">4 m Dilution Tunnel</text>
+          <text x="761" y="59" text-anchor="middle" font-size="10" fill="#4b5563">HEPA 5&ndash;10 m/s crossflow</text>
+          <text x="761" y="75" text-anchor="middle" font-size="10" fill="#4b5563">100:1&ndash;5,000:1 dry dilution</text>
+          <text x="761" y="93" text-anchor="middle" font-size="10" font-weight="700" fill="#0284c7">PDA / Malvern Spraytec</text>
+          <text x="761" y="109" text-anchor="middle" font-size="9.8" fill="#4b5563">(Wet velocity + coarse tail)</text>
+
+          <rect x="676" y="146" width="170" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.3"/>
+          <text x="761" y="168" text-anchor="middle" font-size="10.8" font-weight="700" fill="#111827">Gravimetric Catch Sump</text>
+          <text x="761" y="186" text-anchor="middle" font-size="10" fill="#4b5563">Weighs fallout (&plusmn;10% closure)</text>
+
+          <rect x="872" y="20" width="156" height="184" rx="9" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+          <text x="950" y="44" text-anchor="middle" font-size="11.5" font-weight="800" fill="#14532d">Aerosol Metrology</text>
+          <text x="950" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">TSI 3938 SMPS</text>
+          <text x="950" y="83" text-anchor="middle" font-size="9.8" fill="#4b5563">10&ndash;500 nm dry d_dry &amp; GSD</text>
+          <text x="950" y="108" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">TSI OPS / APS</text>
+          <text x="950" y="123" text-anchor="middle" font-size="9.8" fill="#4b5563">0.3&ndash;10 &mu;m giant salt tail</text>
+          <text x="950" y="148" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">DMT CCN-100</text>
+          <text x="950" y="163" text-anchor="middle" font-size="9.8" fill="#4b5563">Direct cloud activation</text>
+          <text x="950" y="177" text-anchor="middle" font-size="9.8" fill="#4b5563">at S = 0.15%&ndash;0.40%</text>
+
+          <line x1="148" y1="56" x2="170" y2="56" stroke="#0284c7" stroke-width="2" marker-end="url(#bArr)"/>
+          <line x1="312" y1="56" x2="334" y2="56" stroke="#0284c7" stroke-width="2" marker-end="url(#bArr)"/>
+          <path d="M 480 56 L 494 56 L 494 86 L 504 86" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#oArr)"/>
+          <path d="M 480 168 L 494 168 L 494 122 L 504 122" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#tArr)"/>
+          <line x1="648" y1="90" x2="674" y2="90" stroke="#15803d" stroke-width="2.2" marker-end="url(#gArr)"/>
+          <line x1="761" y1="126" x2="761" y2="144" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <line x1="846" y1="73" x2="870" y2="73" stroke="#15803d" stroke-width="2.2" marker-end="url(#gArr)"/>
+        </svg>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">
+        <strong style="color:var(--text);">Key Scientific References:</strong>
+        <a href="https://doi.org/10.1016/j.jaerosci.2025.106677" target="_blank" rel="noopener" style="color:var(--accent);">Medcraft et al. (2025/2026)</a> (Flash de Laval) &middot;
+        <a href="https://doi.org/10.1039/D4EA00143E" target="_blank" rel="noopener" style="color:var(--accent);">Harrison et al. (2025)</a> (Effervescent baseline) &middot;
+        <a href="https://doi.org/10.1016/S0360-1285(00)00029-0" target="_blank" rel="noopener" style="color:var(--accent);">Sovani et al. (2001)</a> (Effervescent physics) &middot;
+        <a href="https://doi.org/10.1098/rsta.2014.0055" target="_blank" rel="noopener" style="color:var(--accent);">Cooper et al. (2014)</a> (Supercritical/effervescent MCB) &middot;
+        <a href="https://doi.org/10.1021/je60036a027" target="_blank" rel="noopener" style="color:var(--accent);">Marshall &amp; Slusher (1968)</a> (CaSO₄ seawater scaling).
       </div>
     </div>
   </div>
