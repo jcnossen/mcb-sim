@@ -40,9 +40,10 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 ![MCB 5-Factor Pareto Map](docs/pareto_waste_heat.svg)
 
-## Interactive Browser Explorer
+## Full-Page Interactive Simulator (GitHub Pages)
 
-Open [`docs/mcb_tradeoff_explorer.html`](docs/mcb_tradeoff_explorer.html) in any browser to interactively adjust all 5 energy levers, toggle free ship waste heat, switch Pareto axes, and run the constrained 5D hybrid optimizer live.
+* **Live Website:** https://jcnossen.github.io/mcb-sim/ (`docs/index.html`)
+* Features a sticky 5-lever control rail alongside a live animated ocean-to-stratocumulus plume cross-section, Köhler activation curve, 5D Pareto map, live in-browser Q-learning optimizer, and IMO 2020 fleet scaling.
 
 ## Repository Layout
 
@@ -50,10 +51,12 @@ Open [`docs/mcb_tradeoff_explorer.html`](docs/mcb_tradeoff_explorer.html) in any
 mcb-sim/
 ├── src/mcb_sim/
 │   ├── physics.py      # 5-factor atomization model & canonical presets
+│   ├── cloud.py        # MBL plume buoyancy, Köhler activation, Twomey albedo & fleet scaling
 │   ├── tradespace.py   # 5D sweep, Pareto frontier extraction, CSV & SVG export
 │   ├── qlearning.py    # Constrained 5-lever MDP + tabular Q-learning optimizer
 │   └── cli.py          # CLI commands (benchmarks, sweep, optimize)
 ├── docs/
+│   ├── index.html      # Full-page interactive MCB-Sim Workbench (GitHub Pages)
 │   └── mcb_tradeoff_explorer.html
 └── tests/
     └── test_physics_and_rl.py

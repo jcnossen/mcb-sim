@@ -7,12 +7,15 @@ from pathlib import Path
 from mcb_sim import (
     AtomizerParams,
     MCBTradeSpaceEnv,
+    MarineEnvironment,
     PRESETS,
     compute_pareto_frontier,
     evaluate_design,
     export_results_csv,
+    kohler_critical_dry_nm,
     run_qlearning_optimization,
     saturation_pressure_mpa,
+    simulate_plume_and_cloud,
     surface_tension,
     sweep_5d,
     write_pareto_svg,
@@ -97,6 +100,32 @@ class TestTradeSpaceAndQLearning(unittest.TestCase):
         summary = run_qlearning_optimization(env, start_params=PRESETS["effervescent_15mpa"], episodes=350, seed=11)
         self.assertTrue(env.is_feasible(summary.best_result))
         self.assertLess(summary.best_result.p_total_kw, 50.0)
+
+
+class TestCloudAndPlume(unittest.TestCase):
+    def test_kohler_critical_diameter_scales_inversely_with_supersaturation(self) -> None:
+        d_low = kohler_critical_dry_nm(0.10)
+        d_mid = kohler_critical_dry_nm(0.30)
+        d_high = kohler_critical_dry_nm(0.60)
+        self.assertGreater(d_low, d_mid)
+        self.assertGreater(d_mid, d_high)
+        self.assertGreater(d_mid, 25.0)
+        self.assertLess(d_mid, 85.0)
+
+    def test_stronger_updraft_increases_albedo_brightening(self) -> None:
+        atom = evaluate_design(PRESETS["effervescent_15mpa"])
+        weak = simulate_plume_and_cloud(atom, MarineEnvironment(updraft_ms=0.15))
+        strong = simulate_plume_and_cloud(atom, MarineEnvironment(updraft_ms=0.65))
+        self.assertGreater(strong.peak_supersat_pct, weak.peak_supersat_pct)
+        self.assertLess(strong.d_crit_dry_nm, weak.d_crit_dry_nm)
+        self.assertGreater(strong.delta_albedo, weak.delta_albedo)
+
+    def test_bubble_bursting_has_higher_climate_leverage_than_effervescent(self) -> None:
+        eff_c = simulate_plume_and_cloud(evaluate_design(PRESETS["effervescent_15mpa"]))
+        bub_c = simulate_plume_and_cloud(evaluate_design(PRESETS["bubble_burst_wind"]))
+        self.assertGreater(bub_c.climate_leverage_ratio, eff_c.climate_leverage_ratio * 10.0)
+        self.assertGreater(eff_c.sprayers_needed, 50.0)
+        self.assertLess(eff_c.sprayers_needed, 50000.0)
 
 
 if __name__ == "__main__":

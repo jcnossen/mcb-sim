@@ -22,6 +22,13 @@ from .qlearning import (
     OptimizationSummary,
     run_qlearning_optimization,
 )
+from .cloud import (
+    CloudPlumeResult,
+    IMO2020_FORCING_W_M2,
+    MarineEnvironment,
+    kohler_critical_dry_nm,
+    simulate_plume_and_cloud,
+)
 
 __all__ = [
     "AtomizerParams",
@@ -40,4 +47,9 @@ __all__ = [
     "QLearningAgent",
     "OptimizationSummary",
     "run_qlearning_optimization",
+    "MarineEnvironment",
+    "CloudPlumeResult",
+    "IMO2020_FORCING_W_M2",
+    "kohler_critical_dry_nm",
+    "simulate_plume_and_cloud",
 ]

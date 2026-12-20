@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCB-Sim — Marine Cloud Brightening 5-Factor Atomization &amp; Cloud Simulator</title>
+  <meta name="description" content="Interactive first-principles Marine Cloud Brightening (MCB) simulator coupling 5 atomizer energy levers to plume buoyancy, Köhler activation, Twomey cloud albedo, Pareto trade-offs, and live Q-learning optimization." />
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0a1019;
+      --surface: #101927;
+      --surface-alt: #152133;
+      --border: #223249;
+      --text: #edf2f7;
+      --muted: #8fa3bc;
+      --accent: #38bdf8;
+      --accent-fg: #072233;
+      --teal: #2dd4bf;
+      --amber: #f59e0b;
+      --coral: #f97316;
+      --crimson: #ef4444;
+      --green: #22c55e;
+      --sky-top: #0c1f35;
+      --sky-bot: #163352;
+      --sea-top: #0a2540;
+      --sea-bot: #061526;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    [data-theme="light"] {
+      --bg: #f4f7fa;
+      --surface: #ffffff;
+      --surface-alt: #eef3f8;
+      --border: #cfdbe6;
+      --text: #0f1c2e;
+      --muted: #4b617a;
+      --accent: #0284c7;
+      --accent-fg: #ffffff;
+      --teal: #0d9488;
+      --amber: #d97706;
+      --coral: #ea580c;
+      --crimson: #dc2626;
+      --green: #16a34a;
+      --sky-top: #cbe4f9;
+      --sky-bot: #e8f3fc;
+      --sea-top: #1d6f96;
+      --sea-bot: #0f4563;
+      --shadow: 0 6px 18px rgba(15, 28, 46, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand span {
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+
+    /* Main Split-Screen Workbench */
+    .workbench {
+      display: grid;
+      grid-template-columns: 332px minmax(0, 1fr);
+      gap: 16px;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px 18px 24px;
+      align-items: start;
+    }
+
+    /* Sticky Left Control Rail (always visible beside results) */
+    .control-rail {
+      position: sticky;
+      top: 58px;
+      max-height: calc(100vh - 72px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .rail-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .regime-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Preset Grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 5px 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .preset-btn:hover { border-color: var(--accent); }
+    .preset-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Sliders */
+    .lever-group {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .lever {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .lever-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .lever-top label { font-weight: 600; }
+    .lever-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .lever-hint {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    input[type="range"] {
+      width: 100%;
+      margin: 2px 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-row input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    details.env-box {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    details.env-box summary {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.env-box summary::after { content: "+"; font-family: monospace; font-size: 14px; }
+    details.env-box[open] summary::after { content: "−"; }
+    .env-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+    select {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      width: 100%;
+    }
+
+    /* Right Results Stage */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); }
+    .kpi-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 3px;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .panel-title { font-size: 14px; font-weight: 700; margin: 0; }
+    .panel-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+
+    .view-pane { display: none; flex-direction: column; gap: 14px; }
+    .view-pane.active { display: flex; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    /* Table & Trajectory */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .data-table th, .data-table td {
+      padding: 7px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table th { color: var(--muted); font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+    .rl-controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+    .rl-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+    .rl-field span { color: var(--muted); }
+    .rl-log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      max-height: 195px;
+      overflow-y: auto;
+      line-height: 1.55;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      .workbench {
+        grid-template-columns: 1fr;
+        padding: 10px 12px 20px;
+      }
+      .control-rail {
+        position: static;
+        max-height: none;
+        order: 2;
+      }
+      .stage { order: 1; }
+      .two-col, .rl-controls { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brand span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>MCB-Sim Workbench</h1>
+      <span>5-Factor Atomization &rarr; Plume Buoyancy &rarr; Köhler Activation &rarr; Twomey Albedo &rarr; Q-Learning</span>
+    </div>
+    <div class="top-actions">
+      <button id="themeBtn" class="btn" type="button" title="Switch light/dark theme">Light Mode</button>
+      <a class="btn" href="https://github.com/jcnossen/mcb-sim" target="_blank" rel="noopener">GitHub Repo</a>
+    </div>
+  </header>
+
+  <!-- Split Workbench -->
+  <main class="workbench">
+
+    <!-- LEFT: Sticky 5-Lever Control Rail -->
+    <aside class="control-rail" aria-label="Atomizer and atmosphere controls">
+      <div class="rail-head">
+        <span class="rail-title">5 Physical Energy Levers</span>
+        <span id="regimeTag" class="regime-tag">Effervescent</span>
+      </div>
+
+      <div id="presetGrid" class="preset-grid"></div>
+
+      <div class="lever-group">
+        <div class="lever">
+          <div class="lever-top">
+            <label for="sAirP">1. Air Compression</label>
+            <span id="vAirP" class="lever-val">15.0 MPa · 0 kW</span>
+          </div>
+          <input id="sAirP" type="range" min="0" max="20" step="0.1" value="15" />
+          <div class="lever-hint"><span>0.12 bubble sparge</span><span>15–20 effervescent</span></div>
+        </div>
+
+        <div class="lever">
+          <div class="lever-top">
+            <label for="sLiqP">2. Seawater Pressure</label>
+            <span id="vLiqP" class="lever-val">15.0 MPa · 0 kW</span>
+          </div>
+          <input id="sLiqP" type="range" min="0.1" max="50" step="0.1" value="15" />
+          <div class="lever-hint"><span>0.2 feed</span><span>24–50 Rayleigh MEMS</span></div>
+        </div>
+
+        <div class="lever">
+          <div class="lever-top">
+            <label for="sTemp">3. Seawater Heating</label>
+            <span id="vTemp" class="lever-val">20 °C · 0 kW</span>
+          </div>
+          <input id="sTemp" type="range" min="20" max="380" step="2" value="20" />
+          <div id="tempHint" class="lever-hint"><span>2-stroke ≤260°C · 4-stroke ≤380°C</span><span>374° supercrit</span></div>
+        </div>
+
+        <div class="lever">
+          <div class="lever-top">
+            <label for="sVolt">4. High Voltage (Electrospray)</label>
+            <span id="vVolt" class="lever-val">0.0 kV · 0 kW</span>
+          </div>
+          <input id="sVolt" type="range" min="0" max="15" step="0.2" value="0" />
+          <div class="lever-hint"><span>0 off</span><span>4–12 kV Taylor cone</span></div>
+        </div>
+
+        <div class="lever">
+          <div class="lever-top">
+            <label for="sWind">5. Relative Air / Rotor Speed</label>
+            <span id="vWind" class="lever-val">12 m/s · 0 kW</span>
+          </div>
+          <input id="sWind" type="range" min="5" max="500" step="5" value="12" />
+          <div id="rotorHint" class="lever-hint"><span>Natural ocean wind (12 m/s)</span><span>Tip P: 1.0 bar</span></div>
+        </div>
+      </div>
+
+      <label class="toggle-row">
+        <span><strong>Ship Engine Waste Heat = Free</strong><br><span style="color:var(--muted);font-size:11px;">95% thermal credit from exhaust/jacket heat</span></span>
+        <input id="wasteHeatToggle" type="checkbox" />
+      </label>
+
+      <details class="env-box" open>
+        <summary>Marine Boundary Layer &amp; Cooling Goal</summary>
+        <div class="env-inner">
+          <div class="lever">
+            <div class="lever-top">
+              <label for="sUpdraft">Cloud-Base Updraft (w)</label>
+              <span id="vUpdraft" class="lever-val">0.35 m/s</span>
+            </div>
+            <input id="sUpdraft" type="range" min="0.10" max="1.00" step="0.05" value="0.35" />
+          </div>
+          <div class="lever">
+            <div class="lever-top">
+              <label for="sRH">Ambient Humidity (RH)</label>
+              <span id="vRH" class="lever-val">80%</span>
+            </div>
+            <input id="sRH" type="range" min="60" max="95" step="1" value="80" />
+          </div>
+          <div class="lever">
+            <div class="lever-top">
+              <label for="sBgNd">Background Cloud Drops (N<sub>d0</sub>)</label>
+              <span id="vBgNd" class="lever-val">80 /cm³</span>
+            </div>
+            <input id="sBgNd" type="range" min="30" max="220" step="10" value="80" />
+          </div>
+          <div class="lever">
+            <div class="lever-top"><label for="targetForcing">Radiative Cooling Target</label></div>
+            <select id="targetForcing">
+              <option value="0.139" selected>IMO 2020 Sulfur Offset (−0.139 W/m²)</option>
+              <option value="0.50">Regional Hemispheric Cooling (−0.50 W/m²)</option>
+              <option value="3.70">Full 2×CO₂ Offset (−3.70 W/m²)</option>
+            </select>
+          </div>
+        </div>
+      </details>
+    </aside>
+
+    <!-- RIGHT: Always-Visible Results & Interactive Visualizations -->
+    <section class="stage" aria-label="Live simulation outputs">
+
+      <!-- KPI Strip -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Net Power / 10<sup>15</sup> CCN/s</div>
+          <div id="kpiPower" class="kpi-val">—</div>
+          <div id="kpiPowerSub" class="kpi-sub">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Dry Mode vs. Köhler d<sub>crit</sub></div>
+          <div id="kpiSize" class="kpi-val">—</div>
+          <div id="kpiSizeSub" class="kpi-sub">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Cloud &Delta;Albedo &amp; Leverage</div>
+          <div id="kpiAlbedo" class="kpi-val">—</div>
+          <div id="kpiAlbedoSub" class="kpi-sub">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Plume Loft &amp; Clog Risk</div>
+          <div id="kpiPlume" class="kpi-val">—</div>
+          <div id="kpiPlumeSub" class="kpi-sub">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Fleet for Target Cooling</div>
+          <div id="kpiFleet" class="kpi-val">—</div>
+          <div id="kpiFleetSub" class="kpi-sub">—</div>
+        </div>
+      </div>
+
+      <!-- View Switcher Tabs -->
+      <nav class="tab-bar" role="tablist">
+        <button class="tab-btn" role="tab" aria-selected="true" data-tab="plume">1. Live Plume &amp; Microphysics</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="pareto">2. 5D Pareto Trade-Off Map</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="rl">3. Live Q-Learning Optimizer</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="fleet">4. IMO 2020 &amp; Updraft Sensitivity</button>
+      </nav>
+
+      <!-- TAB 1: Live Animated Plume + Size Distribution + Power Breakdown -->
+      <div id="pane-plume" class="view-pane active">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Live Marine Boundary-Layer Plume &amp; Stratocumulus Cross-Section</h2>
+              <p id="plumeCaption" class="panel-sub">Real-time particle trajectories sampled from the active 5-lever droplet distribution.</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);">
+              <span><span class="dot" style="background:var(--teal);"></span>Activated CCN (&ge; d<sub>crit</sub>)</span>
+              <span><span class="dot" style="background:var(--muted);"></span>Unactivated (&lt; d<sub>crit</sub>)</span>
+              <span><span class="dot" style="background:var(--coral);"></span>Oversized Tail (&gt; 400 nm)</span>
+            </div>
+          </div>
+          <canvas id="plumeCanvas" style="height:260px;"></canvas>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3 class="panel-title">Dry Salt Distribution &amp; Köhler Activation Cutoff</h3>
+                <p id="distCaption" class="panel-sub">—</p>
+              </div>
+            </div>
+            <canvas id="distCanvas" style="height:215px;"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3 class="panel-title">Power Budget by Lever (kW / 10<sup>15</sup> CCN/s)</h3>
+                <p id="energyCaption" class="panel-sub">—</p>
+              </div>
+            </div>
+            <canvas id="energyCanvas" style="height:215px;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 5D Pareto Trade-Off Map -->
+      <div id="pane-pareto" class="view-pane">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">5D Trade-Off Space &amp; Pareto Frontier</h2>
+              <p class="panel-sub">Click any canonical regime dot to load it into the 5 sliders. Diamond tracks your live state.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:12px;color:var(--muted);">X-Axis:</span>
+              <select id="xAxisSelect" style="width:auto;">
+                <option value="clogRisk">Clogging &amp; Fouling Risk (0–10)</option>
+                <option value="complexity">Hardware Complexity (0–10)</option>
+                <option value="footprint">Deck Footprint (m², log)</option>
+                <option value="gsd">Droplet Size Spread (GSD)</option>
+                <option value="leverage">Climate Leverage COP (W<sub>cool</sub>/W<sub>in</sub>, log)</option>
+              </select>
+            </div>
+          </div>
+          <canvas id="paretoCanvas" style="height:370px;cursor:crosshair;"></canvas>
+          <div id="paretoLegend" class="legend-row"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Live Q-Learning RL Agent -->
+      <div id="pane-rl" class="view-pane">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">In-Browser Tabular Q-Learning Optimizer</h2>
+              <p class="panel-sub">Trains an &varepsilon;-greedy agent over the 5-lever MDP (2,400 states, 11 actions), then animates the greedy policy on your sliders.</p>
+            </div>
+          </div>
+          <div class="rl-controls">
+            <label class="rl-field">
+              <span>Max Clogging Risk (0–10)</span>
+              <select id="rlMaxClog">
+                <option value="10">10 (Any, incl. 0.5 µm MEMS)</option>
+                <option value="5" selected>5.0 (Orifice &ge; 50 µm)</option>
+                <option value="3">3.0 (Rugged &ge; 150 µm)</option>
+              </select>
+            </label>
+            <label class="rl-field">
+              <span>Max Complexity (0–10)</span>
+              <select id="rlMaxComp">
+                <option value="10">10 (Any)</option>
+                <option value="6" selected>6.0 (Practical Vessel)</option>
+                <option value="4">4.0 (Simple / Rugged)</option>
+              </select>
+            </label>
+            <label class="rl-field">
+              <span>Max Deck Footprint (m²)</span>
+              <select id="rlMaxArea">
+                <option value="150">150 m² (Large Cargo Deck)</option>
+                <option value="40" selected>40 m² (Compact Ship)</option>
+                <option value="18">18 m² (Small Boat)</option>
+              </select>
+            </label>
+            <button id="runRlBtn" class="btn btn-primary" type="button" style="justify-content:center;padding:8px 12px;">
+              Train &amp; Animate Rollout
+            </button>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <canvas id="rlCanvas" style="height:220px;"></canvas>
+            </div>
+            <div id="rlLog" class="rl-log">Click <strong>Train &amp; Animate Rollout</strong> to train 1,800 episodes of Q-learning starting from the 15 MPa Effervescent benchmark and watch the agent steer the 5 sliders to the constrained optimum.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: IMO 2020 & Fleet Scaling -->
+      <div id="pane-fleet" class="view-pane">
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Updraft Sensitivity: Albedo &Delta;A<sub>c</sub> &amp; Köhler d<sub>crit</sub></h2>
+                <p class="panel-sub">Shows how cloud brightening scales with marine updraft speed (w) for your current spray distribution.</p>
+              </div>
+            </div>
+            <canvas id="updraftCanvas" style="height:250px;"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Global Deployment Comparison (Current vs. Baselines)</h2>
+                <p id="fleetTableSub" class="panel-sub">—</p>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>System</th>
+                    <th>Power/Unit</th>
+                    <th>Leverage COP</th>
+                    <th>Units Needed</th>
+                    <th>Fleet MW</th>
+                    <th>Seawater</th>
+                  </tr>
+                </thead>
+                <tbody id="fleetTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. FIRST-PRINCIPLES 5-FACTOR ATOMIZATION + CLOUD/PLUME PHYSICS ENGINE
+    //    Mirrors src/mcb_sim/physics.py & src/mcb_sim/cloud.py
+    // =========================================================================
+    const SIGMA_20 = 0.0728;
+    const RHO_W = 1025;
+    const RHO_AIR_0 = 1.2;
+    const CP_W = 4000;
+    const DRY_RATIO = 0.245;
+    const TARGET_CCN = 1e15;
+    const KAPPA_NACL = 1.28;
+    const LATENT_VAP = 2.45e6;
+    const SOLAR_TOA = 340.0;
+    const ATM_TRANS = 0.70;
+    const EARTH_AREA = 5.10e14;
+
+    function erf(x) {
+      const sign = x >= 0 ? 1 : -1;
+      x = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * x);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return sign * y;
+    }
+
+    function lognormalCDF(d, cmd, gsd) {
+      const s = Math.max(0.05, Math.log(gsd));
+      const z = (Math.log(Math.max(1e-9, d)) - Math.log(Math.max(1e-9, cmd))) / (s * Math.SQRT2);
+      return 0.5 * (1 + erf(z));
+    }
+
+    function surfaceTension(T_C) {
+      if (T_C >= 374) return 0.0012;
+      const Tr = (T_C + 273.15) / 647.15;
+      const Tr0 = 293.15 / 647.15;
+      return Math.max(0.0012, SIGMA_20 * Math.pow(Math.max(0.001, (1 - Tr) / (1 - Tr0)), 1.256));
+    }
+
+    function satPressureMPa(T_C) {
+      if (T_C <= 100) return 0.1013;
+      const T_K = T_C + 273.15;
+      return Math.min(26, 0.1013 * Math.exp(13.55 * (1 - 373.15 / T_K)));
+    }
+
+    function kohlerCriticalDryNm(supersatPct) {
+      const sFrac = Math.max(1e-4, supersatPct / 100);
+      const A = 2.1e-9;
+      const dM = Math.pow((4 * A * A * A) / (27 * KAPPA_NACL * sFrac * sFrac), 1 / 3);
+      return Math.max(12, Math.min(500, dM * 1e9));
+    }
+
+    function evaluateDesign(params, freeWasteHeat) {
+      const airP = Math.max(0, params.airP);
+      const liqP = Math.max(0.05, params.liqP);
+      const tempC = Math.max(0, Math.min(400, params.tempC));
+      const voltKV = Math.max(0, params.voltKV);
+      const windV = Math.max(1, params.windV);
+
+      const sigma = surfaceTension(tempC);
+      const sigRatio = sigma / SIGMA_20;
+      const pSat = satPressureMPa(tempC);
+      const liqPEff = tempC > 102 ? Math.max(liqP, pSat * 1.12) : liqP;
+
+      const isBubble = (airP >= 0.02 && airP <= 0.4 && liqP <= 1.2 && tempC <= 80 && voltKV <= 1.5 && windV <= 35);
+      const mechanisms = [];
+
+      if (airP > 0.4) {
+        const dWetEff = 202 * Math.pow(15 / airP, 0.36) * Math.pow(sigRatio, 0.45);
+        const gsdEff = 2.01 - 0.16 * (1 - sigRatio);
+        mechanisms.push({
+          name: 'Effervescent',
+          dWet: Math.max(105, dWetEff),
+          gsd: Math.max(1.62, gsdEff),
+          orificeUm: 200,
+          tailMult: 7.4 * Math.pow(sigRatio, 0.4),
+          strength: Math.pow(airP / 4.5, 1.35)
+        });
+      }
+      if (isBubble) {
+        const dWetBub = 265 * Math.pow(sigRatio, 0.35) * Math.pow(Math.max(0.05, airP) / 0.12, -0.1);
+        mechanisms.push({
+          name: 'Bubble-Bursting + Wind',
+          dWet: Math.max(160, dWetBub),
+          gsd: 1.72,
+          orificeUm: 500,
+          tailMult: 1.85,
+          strength: 2.5
+        });
+      }
+      if (liqP >= 2.0 && airP <= 0.4 && tempC < 120 && voltKV < 1.5 && windV < 60) {
+        const dWetRay = 265 * Math.pow(20 / liqP, 0.70) * Math.pow(sigRatio, 0.45);
+        const orifRay = Math.max(0.5, (dWetRay / 1.89) / 1000 * 3.0);
+        mechanisms.push({
+          name: 'Rayleigh Micro-Jet',
+          dWet: Math.max(120, dWetRay),
+          gsd: 1.16,
+          orificeUm: orifRay,
+          tailMult: 1.08,
+          strength: 3.0
+        });
+      }
+      if (tempC >= 120) {
+        const superheat = Math.max(20, tempC - 100);
+        const dWetTh = 215 * Math.pow(274 / superheat, 0.85);
+        const gsdTh = 1.96 - 0.10 * Math.min(1, superheat / 274);
+        mechanisms.push({
+          name: tempC >= 350 ? 'Supercritical Flash' : 'Flash-Boiling (de Laval)',
+          dWet: Math.max(145, dWetTh),
+          gsd: gsdTh,
+          orificeUm: 180,
+          tailMult: tempC >= 350 ? 4.6 : 5.2,
+          strength: Math.pow(superheat / 105, 1.45)
+        });
+      }
+      if (voltKV >= 1.5) {
+        const dWetES = 225 * Math.pow(6 / voltKV, 1.05) * Math.pow(sigRatio, 0.45);
+        mechanisms.push({
+          name: 'Electrospray (Taylor Cone)',
+          dWet: Math.max(115, dWetES),
+          gsd: 1.30,
+          orificeUm: 35,
+          tailMult: 1.25,
+          strength: Math.pow(voltKV / 3.8, 1.4)
+        });
+      }
+      if (windV >= 40) {
+        const M = windV / 343;
+        const rhoLocal = RHO_AIR_0 * (1 + 0.45 * M * M) * (1 + 0.12 * airP);
+        const dWeberNm = (12 * sigma / (rhoLocal * windV * windV)) * 1e9;
+        const sheetFactor = Math.max(0.55, 1 - 0.015 * Math.min(30, liqPEff));
+        const dWetAero = Math.max(240, dWeberNm * 0.30 * sheetFactor);
+        mechanisms.push({
+          name: windV >= 280 ? 'Transonic/Supersonic Rotor' : 'High-Speed Air Shear',
+          dWet: dWetAero,
+          gsd: 2.12,
+          orificeUm: 250,
+          tailMult: 6.2,
+          strength: Math.pow(windV / 210, 1.8)
+        });
+      }
+      if (mechanisms.length === 0) {
+        const dWeberNm = (12 * sigma / (RHO_AIR_0 * windV * windV)) * 1e9;
+        mechanisms.push({
+          name: 'Passive Wind Shear',
+          dWet: Math.min(200000, dWeberNm * 0.5),
+          gsd: 2.2,
+          orificeUm: 500,
+          tailMult: 3.0,
+          strength: 1.0
+        });
+      }
+
+      mechanisms.sort((a, b) => a.dWet - b.dWet);
+      const totalStrength = mechanisms.reduce((s, m) => s + m.strength, 0);
+
+      let invD = 0, wGsd = 0, wTail = 0, wSum = 0;
+      mechanisms.forEach(m => {
+        const w = m.strength / Math.pow(m.dWet / mechanisms[0].dWet, 1.35);
+        invD += w / m.dWet;
+        wGsd += w * m.gsd;
+        wTail += w * m.tailMult;
+        wSum += w;
+      });
+      const activeStrong = mechanisms.filter(m => m.strength > 0.7).length;
+      const synergy = activeStrong >= 2 ? 0.88 : 1.0;
+
+      const dWetCMD = Math.max(95, (wSum / invD) * synergy);
+      const gsd = Math.max(1.14, Math.min(2.35, wGsd / wSum));
+      const tailMult = Math.max(1.02, wTail / wSum);
+      const dDryCMD = dWetCMD * DRY_RATIO;
+
+      let dominantName = mechanisms[0].name;
+      if (activeStrong >= 2) {
+        const top2 = [...mechanisms].sort((a, b) => (b.strength / b.dWet) - (a.strength / a.dWet)).slice(0, 2);
+        dominantName = `Hybrid: ${top2[0].name.split(' ')[0]} + ${top2[1].name.split(' ')[0]}`;
+      }
+
+      const f30_1000 = Math.max(0.0005, lognormalCDF(1000, dDryCMD, gsd) - lognormalCDF(30, dDryCMD, gsd));
+      const fGiant = Math.max(0, 1 - lognormalCDF(400, dDryCMD, gsd));
+      const usableFrac = Math.max(0.0005, f30_1000 * (1 - 0.65 * fGiant));
+
+      const totalDropsPerSec = TARGET_CCN / usableFrac;
+      const lnS = Math.log(gsd);
+      const vSingleMean = (Math.PI / 6) * Math.pow(dWetCMD * 1e-9, 3) * Math.exp(4.5 * lnS * lnS) * tailMult;
+      const Q_water = totalDropsPerSec * vSingleMean;
+      const mDotWater = Q_water * RHO_W;
+
+      let pAirKW = 0;
+      if (airP > 0.4) {
+        const glr = Math.min(1.15, 0.35 + 0.65 * (airP / 15));
+        const mDotAir = mDotWater * glr;
+        const pr = Math.max(1.05, airP / 0.1013);
+        const wSpec = 3.5 * 0.287 * 293 * (Math.pow(pr, 0.4 / 1.4) - 1);
+        pAirKW = (mDotAir * wSpec) / 0.72;
+      } else if (isBubble) {
+        const qAirSp = Q_water * 650;
+        pAirKW = Math.max(14, (qAirSp * (airP * 1e6)) / 0.65 / 1000);
+      }
+
+      let pLiqKW = (Q_water * (liqPEff * 1e6)) / 0.75 / 1000;
+      let minOrificeUm = 200;
+      if (isBubble) minOrificeUm = 500;
+      else if (airP <= 0.4 && tempC < 120 && voltKV < 1.5 && windV < 60 && liqP >= 2) {
+        minOrificeUm = mechanisms.find(m => m.name === 'Rayleigh Micro-Jet')?.orificeUm || 1.0;
+        pLiqKW += Q_water * 12000;
+      } else if (voltKV >= 1.5 && airP <= 0.4 && tempC < 120) minOrificeUm = 35;
+      else if (tempC >= 120 && airP <= 0.4) minOrificeUm = 180;
+      else {
+        const strongOrifs = mechanisms.filter(m => m.strength > 0.5).map(m => m.orificeUm);
+        minOrificeUm = strongOrifs.length ? Math.min(...strongOrifs) : mechanisms[0].orificeUm;
+      }
+
+      let pThermKW = 0;
+      if (tempC > 22) {
+        const deltaT = tempC - 20;
+        const critBoost = tempC > 280 ? 1 + 1.15 * ((tempC - 280) / 100) : 1.0;
+        pThermKW = (mDotWater * CP_W * deltaT * critBoost) / 1000;
+      }
+      const pThermCountedKW = freeWasteHeat ? pThermKW * 0.05 : pThermKW;
+
+      let pVoltKW = 0;
+      if (voltKV >= 1.5) {
+        const esShare = Math.min(1, (mechanisms.find(m => m.name.includes('Electrospray'))?.strength || 0.5) / totalStrength);
+        const tipsNeeded = (totalDropsPerSec / 1e9) * esShare;
+        const iPerTipA = 6.5e-6 * Math.pow(voltKV / 6, 1.3);
+        pVoltKW = (tipsNeeded * iPerTipA * (voltKV * 1000)) / 0.65 / 1000;
+        pVoltKW += 0.25 * pVoltKW + (voltKV > 8 ? (voltKV - 8) * 3.0 : 0);
+      }
+
+      let pAeroKW = 0;
+      let rotorEulerKW = 0;
+      let rotorDragKW = 0;
+      const rotorTipAirBar = windV > 60
+        ? Math.pow(1 + 0.78 * (windV * windV) / (1005 * 293), 3.5)
+        : 1.0 + (0.5 * RHO_AIR_0 * windV * windV) / 1e5;
+      const rotorCentrifLiqMPa = windV > 60 ? (0.5 * RHO_W * windV * windV) / 1e6 : 0;
+
+      if (windV <= 15) {
+        pAeroKW = isBubble ? 2.0 : 8.0;
+      } else if (windV <= 60) {
+        pAeroKW = 8 + 0.008 * Math.pow(windV - 10, 2.7);
+      } else {
+        const M = windV / 343;
+        const cd = M < 0.78 ? 0.018 : (M < 1.05 ? 0.018 + 0.12 * Math.pow((M - 0.78) / 0.27, 2) : 0.145);
+        const blades = Math.max(2, Math.min(16, Math.ceil(Q_water / 0.0005)));
+        const pPerBladeKW = (0.125 * RHO_AIR_0 * cd * 0.05 * 1.0 * Math.pow(windV, 3)) / 1000;
+        rotorDragKW = (blades * pPerBladeKW) / 0.85;
+        // Euler turbomachinery shaft work accelerating hub-fed air & water to tip speed U
+        const mDotAirRotor = Math.min(1.5, mDotWater * 0.6);
+        rotorEulerKW = ((mDotAirRotor + mDotWater) * windV * windV) / 0.78 / 1000;
+        pAeroKW = rotorDragKW + rotorEulerKW;
+        if (rotorCentrifLiqMPa >= liqPEff) pLiqKW *= 0.15;
+      }
+
+      const pTotalKW = pAirKW + pLiqKW + pThermCountedKW + pVoltKW + pAeroKW;
+      const pGrossKW = pAirKW + pLiqKW + pThermKW + pVoltKW + pAeroKW;
+
+      let clogRisk = minOrificeUm <= 1.5 ? 9.4 : minOrificeUm <= 10 ? 7.8 : minOrificeUm <= 50 ? 5.6 : minOrificeUm <= 150 ? 3.4 : minOrificeUm <= 250 ? 2.2 : 1.4;
+      if (tempC > 160) clogRisk += 1.4 * ((tempC - 160) / 220);
+      if (tempC > 320) clogRisk += 1.8;
+      clogRisk = Math.min(10, Math.max(0.5, clogRisk));
+
+      let complexity = 1.5;
+      if (airP > 1) complexity += 1.8 * Math.min(1, airP / 15);
+      if (liqPEff > 5) complexity += 1.2 * Math.min(1, liqPEff / 25);
+      if (tempC > 120) complexity += 2.6 * ((tempC - 100) / 280);
+      if (voltKV >= 1.5) complexity += 4.5 + 1.5 * (voltKV / 15);
+      if (windV > 120) complexity += 3.5 * Math.min(1.3, (windV - 100) / 300);
+      if (minOrificeUm < 5) complexity += 3.2;
+      if (isBubble) complexity = 2.6;
+      complexity = Math.min(10, Math.max(1, complexity));
+
+      let footprintM2 = 12;
+      if (isBubble) footprintM2 = 95 * Math.pow(0.12 / Math.max(0.03, airP), 0.4);
+      else if (voltKV >= 1.5 && airP <= 0.4 && tempC < 120) footprintM2 = 28;
+      else if (airP > 1) footprintM2 = 8 + 4 * ((Q_water * 60000) / 20);
+      else if (windV > 150) footprintM2 = 16 + 0.04 * (windV - 150);
+      else if (tempC >= 120) footprintM2 = 10 + 0.02 * pThermKW;
+      footprintM2 = Math.max(3, Math.min(400, footprintM2));
+
+      const usableVolFrac = Math.min(0.99, lognormalCDF(200, dDryCMD * Math.exp(3 * lnS * lnS), gsd) / tailMult);
+
+      return {
+        params: { airP, liqP, tempC, voltKV, windV },
+        dominantName, dWetCMD, dDryCMD, gsd, usableFrac, usableVolFrac,
+        Q_water_Lmin: Q_water * 60000, mDotWater, minOrificeUm, sigma,
+        pAirKW, pLiqKW, pThermKW, pThermCountedKW, pVoltKW, pAeroKW, pTotalKW, pGrossKW,
+        rotorEulerKW, rotorDragKW, rotorTipAirBar, rotorCentrifLiqMPa,
+        clogRisk, complexity, footprintM2
+      };
+    }
+
+    function simulateCloud(atom, env) {
+      const dilutionArea = Math.max(4, atom.footprintM2);
+      const dilutionVel = Math.max(4, Math.min(40, Math.max(8, atom.params.windV * 0.25)));
+      const nTotalRate = 1e15 / Math.max(0.01, atom.usableFrac);
+      const concIndex = (nTotalRate / 1e15) / ((dilutionArea / 12) * (dilutionVel / 10));
+      const coagSurvival = Math.max(0.35, Math.min(0.98, 1 / (1 + 0.14 * concIndex)));
+
+      const evapCoolingKW = (atom.mDotWater * LATENT_VAP) / 1000;
+      const rhFactor = Math.max(0.25, 1 - env.rh) / 0.20;
+      const buoyRatio = (evapCoolingKW * rhFactor) / (4500 * Math.max(0.3, env.updraft / 0.35) * Math.sqrt(dilutionArea / 12));
+      const buoyancyLoft = Math.max(0.20, Math.min(0.97, 1 / (1 + 0.35 * Math.pow(buoyRatio, 1.3))));
+
+      const giantFrac = Math.max(0, 1 - lognormalCDF(300, atom.dDryCMD, atom.gsd));
+      const vaporSink = 1 + 1.8 * giantFrac + 0.35 * (env.bgNd / 80);
+      const sMaxPct = Math.max(0.05, Math.min(0.85, 0.28 * Math.pow(env.updraft / 0.35, 0.72) / Math.sqrt(vaporSink)));
+
+      const dCritNm = kohlerCriticalDryNm(sMaxPct);
+      const fAboveCrit = Math.max(0, 1 - lognormalCDF(dCritNm, atom.dDryCMD, atom.gsd));
+      const fDrizzleSink = Math.max(0, 1 - lognormalCDF(600, atom.dDryCMD, atom.gsd));
+      const activationFrac = Math.max(0.01, Math.min(0.99, fAboveCrit * (1 - 0.7 * fDrizzleSink)));
+
+      const effCCN = 1e15 * coagSurvival * buoyancyLoft * activationFrac;
+      const plumeArea = 1.8e9;
+      const plumeVolCm3 = plumeArea * 500 * 1e6;
+      const deltaNd = (effCCN * 12 * 3600) / plumeVolCm3;
+      const ndPerturbed = env.bgNd + deltaNd / (1 + 0.0025 * deltaNd);
+
+      const ac = 0.45;
+      let deltaAlbedo = (ac * (1 - ac) / 3) * Math.log(Math.max(1, ndPerturbed / Math.max(10, env.bgNd)));
+      deltaAlbedo = Math.max(0, deltaAlbedo * (1 - 0.55 * fDrizzleSink));
+
+      const localForcing = SOLAR_TOA * ATM_TRANS * deltaAlbedo;
+      const coolingMW = (localForcing * plumeArea) / 1e6;
+      const leverage = (coolingMW * 1000) / Math.max(0.5, atom.pTotalKW);
+
+      const targetCoolingMW = (env.targetForcing * EARTH_AREA) / 1e6;
+      const sprayersNeeded = targetCoolingMW / Math.max(1e-3, coolingMW);
+      const fleetPowerMW = (sprayersNeeded * atom.pTotalKW) / 1000;
+      const fleetSeawaterM3s = (sprayersNeeded * atom.Q_water_Lmin) / 60000;
+
+      return {
+        coagSurvival, evapCoolingKW, buoyancyLoft, sMaxPct, dCritNm, activationFrac,
+        ndPerturbed, deltaAlbedo, coolingMW, leverage, sprayersNeeded, fleetPowerMW, fleetSeawaterM3s
+      };
+    }
+
+    const PRESETS = [
+      { id: 'eff', name: 'Effervescent 15 MPa', color: '#f97316', params: { airP: 15, liqP: 15, tempC: 20, voltKV: 0, windV: 12 } },
+      { id: 'bubble', name: 'Bubble-Burst + Wind', color: '#22c55e', params: { airP: 0.12, liqP: 0.2, tempC: 20, voltKV: 0, windV: 10 } },
+      { id: 'flash', name: 'Flash-Boil 250 °C', color: '#f59e0b', params: { airP: 0, liqP: 6, tempC: 250, voltKV: 0, windV: 12 } },
+      { id: 'hybrid', name: 'Warm + 4 MPa Hybrid', color: '#2dd4bf', params: { airP: 4, liqP: 4, tempC: 200, voltKV: 0, windV: 12 } },
+      { id: 'rayleigh', name: 'Rayleigh MEMS', color: '#38bdf8', params: { airP: 0, liqP: 24, tempC: 20, voltKV: 0, windV: 12 } },
+      { id: 'electro', name: 'Electrospray 6 kV', color: '#0ea5e9', params: { airP: 0, liqP: 0.4, tempC: 20, voltKV: 6, windV: 12 } },
+      { id: 'supercrit', name: 'Supercritical 374 °C', color: '#ef4444', params: { airP: 0, liqP: 25, tempC: 374, voltKV: 0, windV: 12 } },
+      { id: 'rotor', name: 'Mach 1.1 Rotor', color: '#fb923c', params: { airP: 0, liqP: 15, tempC: 20, voltKV: 0, windV: 380 } }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & HELPERS
+    // =========================================================================
+    const state = {
+      params: { ...PRESETS[0].params },
+      env: { updraft: 0.35, rh: 0.80, bgNd: 80, targetForcing: 0.139 },
+      freeWasteHeat: false,
+      activePreset: 'eff',
+      activeTab: 'plume',
+      xAxis: 'clogRisk',
+      rlHistory: null,
+      rlTimer: null
+    };
+
+    let currentAtom = null;
+    let currentCloud = null;
+    let paretoDots = [];
+
+    function css(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#38bdf8';
+    }
+    function fmtPower(kw) {
+      if (kw >= 10000) return `${(kw / 1000).toFixed(1)} MW`;
+      if (kw >= 1000) return `${(kw / 1000).toFixed(2)} MW`;
+      if (kw >= 100) return `${Math.round(kw)} kW`;
+      return `${kw.toFixed(1)} kW`;
+    }
+    function setupCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(220, Math.floor(rect.width));
+      const h = Math.max(160, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // =========================================================================
+    // 3. ANIMATED OCEAN-TO-CLOUD PLUME SIMULATION (TAB 1)
+    // =========================================================================
+    const particles = [];
+    const MAX_PARTICLES = 150;
+
+    function spawnParticle(w, h) {
+      if (!currentAtom || !currentCloud) return;
+      const lnS = Math.log(currentAtom.gsd);
+      // Box-Muller normal sample for lognormal dry diameter
+      const u1 = Math.max(1e-6, Math.random());
+      const u2 = Math.random();
+      const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+      const dDry = currentAtom.dDryCMD * Math.exp(z * lnS);
+      const isCoarse = dDry > 400;
+      const isActivated = !isCoarse && dDry >= currentCloud.dCritNm;
+      const launchX = 92 + (Math.random() - 0.5) * Math.min(70, Math.sqrt(currentAtom.footprintM2) * 4.5);
+      const launchY = h - 46;
+      const loftBias = currentCloud.buoyancyLoft;
+      particles.push({
+        x: launchX,
+        y: launchY,
+        vx: 0.7 + 0.08 * Math.min(35, currentAtom.params.windV) + Math.random() * 0.7,
+        vy: isCoarse ? (-0.5 - Math.random() * 0.6) : (-0.75 - Math.random() * 1.15) * (0.45 + 0.8 * loftBias),
+        dDry,
+        isCoarse,
+        isActivated,
+        age: 0,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function drawPlumeFrame(ts) {
+      if (state.activeTab === 'plume' && currentAtom && currentCloud) {
+        const canvas = document.getElementById('plumeCanvas');
+        const { ctx, w, h } = setupCanvas(canvas);
+        const skyTop = css('--sky-top');
+        const skyBot = css('--sky-bot');
+        const seaTop = css('--sea-top');
+        const seaBot = css('--sea-bot');
+        const teal = css('--teal');
+        const coral = css('--coral');
+        const muted = css('--muted');
+        const accent = css('--accent');
+        const amber = css('--amber');
+        const text = css('--text');
+
+        // Sky gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h - 34);
+        skyGrad.addColorStop(0, skyTop);
+        skyGrad.addColorStop(1, skyBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h - 34);
+
+        // Stratocumulus cloud deck (albedo visibly brightens from left unseeded -> right seeded!)
+        const cloudBottom = 76;
+        const deltaA = currentCloud.deltaAlbedo;
+        const brightBoost = Math.min(1, deltaA / 0.14);
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        for (let i = 0; i < 24; i++) {
+          const cx = (i / 23) * w;
+          const seedFrac = Math.max(0, Math.min(1, (cx - 110) / (w * 0.45)));
+          const localBoost = seedFrac * brightBoost;
+          const lum = isLight
+            ? Math.round(215 + 40 * localBoost)
+            : Math.round(78 + 150 * localBoost);
+          const alpha = 0.72 + 0.25 * localBoost;
+          ctx.fillStyle = `rgba(${lum}, ${Math.min(255, lum + 8)}, ${Math.min(255, lum + 16)}, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          const rad = 32 + 12 * Math.sin(i * 1.9 + ts * 0.0003);
+          ctx.arc(cx, cloudBottom - 16 + Math.sin(i * 1.3) * 6, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Cloud base dashed guide
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath();
+        ctx.moveTo(0, cloudBottom + 12);
+        ctx.lineTo(w, cloudBottom + 12);
+        ctx.stroke();
+        ctx.restore();
+
+        // Reflected sunlight arrows above cloud deck (length/opacity scales with deltaAlbedo)
+        const rayX = w * 0.68;
+        ctx.save();
+        ctx.strokeStyle = amber;
+        ctx.lineWidth = 2;
+        // Incoming sun
+        ctx.beginPath();
+        ctx.moveTo(rayX - 38, 6);
+        ctx.lineTo(rayX - 10, 34);
+        ctx.stroke();
+        // Reflected sun (stronger with higher deltaAlbedo)
+        ctx.lineWidth = 1.5 + 2.5 * brightBoost;
+        ctx.beginPath();
+        ctx.moveTo(rayX - 8, 34);
+        ctx.lineTo(rayX + 24, 6);
+        ctx.stroke();
+        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = amber;
+        ctx.fillText(`ΔA = +${(deltaA * 100).toFixed(1)}%`, rayX + 28, 22);
+        ctx.restore();
+
+        // Ocean surface
+        const seaGrad = ctx.createLinearGradient(0, h - 34, 0, h);
+        seaGrad.addColorStop(0, seaTop);
+        seaGrad.addColorStop(1, seaBot);
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, h - 34, w, 34);
+
+        // Ship hull & sprayer deck
+        const shipX = 56, shipY = h - 34;
+        ctx.fillStyle = isLight ? '#2b3e54' : '#334863';
+        ctx.beginPath();
+        ctx.moveTo(shipX - 18, shipY - 12);
+        ctx.lineTo(shipX + 58, shipY - 12);
+        ctx.lineTo(shipX + 48, shipY + 3);
+        ctx.lineTo(shipX - 10, shipY + 3);
+        ctx.closePath();
+        ctx.fill();
+        // Bridge + sprayer housing
+        ctx.fillStyle = isLight ? '#475f7b' : '#506a8a';
+        ctx.fillRect(shipX - 8, shipY - 24, 18, 12);
+        ctx.fillStyle = accent;
+        ctx.fillRect(shipX + 24, shipY - 20, 14, 8);
+
+        // Spawn & step particles
+        for (let k = 0; k < 3; k++) {
+          if (particles.length < MAX_PARTICLES) spawnParticle(w, h);
+        }
+        const updraftPull = state.env.updraft * 1.45;
+        const loftFactor = currentCloud.buoyancyLoft;
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.age += 1;
+          // Turbulent eddy wobble
+          const eddy = Math.sin(p.age * 0.08 + p.phase) * 0.35;
+          if (p.isCoarse) {
+            // Heavy oversized droplet settles back toward ocean & cools plume
+            p.vy += 0.032;
+          } else {
+            // Fine salt crystals follow MBL updrafts minus any evaporative negative buoyancy
+            const targetVy = -(0.35 + updraftPull * loftFactor);
+            p.vy += (targetVy - p.vy) * 0.03 + eddy * 0.08;
+            if (loftFactor < 0.55 && p.x < w * 0.45) {
+              p.vy += 0.018 * (0.55 - loftFactor); // cold-pool sagging
+            }
+          }
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Draw particle
+          if (p.y < cloudBottom + 14 && p.isActivated) {
+            // Swollen activated cloud droplet inside stratocumulus
+            ctx.fillStyle = '#ffffff';
+            ctx.globalAlpha = 0.85;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = p.isCoarse ? coral : (p.isActivated ? teal : muted);
+            ctx.globalAlpha = p.isCoarse ? 0.85 : 0.78;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.isCoarse ? 2.8 : 1.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          if (p.x > w + 10 || p.y < 14 || p.y > h - 32 || p.age > 340) {
+            particles.splice(i, 1);
+          }
+        }
+
+        // HUD annotations on canvas
+        ctx.font = '11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = text;
+        ctx.fillText(`Cloud base ~500 m | w = ${state.env.updraft.toFixed(2)} m/s | S_max = ${currentCloud.sMaxPct.toFixed(2)}% | d_crit = ${Math.round(currentCloud.dCritNm)} nm`, 12, 18);
+        ctx.fillText(`Coag. survival ${(currentCloud.coagSurvival * 100).toFixed(0)}% · Buoyancy loft ${(currentCloud.buoyancyLoft * 100).toFixed(0)}% · Evap load ${fmtPower(currentCloud.evapCoolingKW)}`, 12, h - 12);
+      }
+      requestAnimationFrame(drawPlumeFrame);
+    }
+
+    // =========================================================================
+    // 4. STATIC CHARTS (Distribution, Energy, Pareto, RL Curve, Updraft Sweep)
+    // =========================================================================
+    function drawDist(atom, cloud) {
+      const { ctx, w, h } = setupCanvas(document.getElementById('distCanvas'));
+      const border = css('--border'), muted = css('--muted'), accent = css('--accent'), coral = css('--coral'), teal = css('--teal'), amber = css('--amber');
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 34, r: 16, t: 20, b: 32 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const logMin = Math.log10(10), logMax = Math.log10(2000);
+      const mapX = d => pad.l + ((Math.log10(Math.max(10, Math.min(2000, d))) - logMin) / (logMax - logMin)) * pw;
+
+      // Activation zone shading (>= d_crit up to 400 nm)
+      const xCrit = mapX(cloud.dCritNm);
+      const x400 = mapX(400);
+      ctx.fillStyle = teal;
+      ctx.globalAlpha = 0.13;
+      ctx.fillRect(xCrit, pad.t, Math.max(0, x400 - xCrit), ph);
+      ctx.globalAlpha = 1;
+
+      // X ticks
+      ctx.strokeStyle = border;
+      ctx.fillStyle = muted;
+      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      [10, 30, 100, 300, 1000].forEach(d => {
+        const x = mapX(d);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(d >= 1000 ? '1 µm' : `${d}`, x, pad.t + ph + 6);
+      });
+
+      // Köhler d_crit line
+      ctx.save();
+      ctx.strokeStyle = amber;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(xCrit, pad.t); ctx.lineTo(xCrit, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = amber;
+      ctx.textAlign = xCrit > pad.l + pw * 0.65 ? 'right' : 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(`d_crit=${Math.round(cloud.dCritNm)}nm`, xCrit + (xCrit > pad.l + pw * 0.65 ? -4 : 4), pad.t + 2);
+      ctx.restore();
+
+      const lnS = Math.log(atom.gsd);
+      const cmd = atom.dDryCMD;
+      const vmd = cmd * Math.exp(3 * lnS * lnS);
+      const N = 110;
+      const numPts = [], volPts = [];
+      for (let i = 0; i <= N; i++) {
+        const d = Math.pow(10, logMin + (i / N) * (logMax - logMin));
+        numPts.push({ d, v: Math.exp(-0.5 * Math.pow((Math.log(d) - Math.log(cmd)) / lnS, 2)) });
+        volPts.push({ d, v: Math.exp(-0.5 * Math.pow((Math.log(d) - Math.log(vmd)) / lnS, 2)) });
+      }
+
+      // Volume curve (dashed)
+      ctx.save();
+      ctx.strokeStyle = coral; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      volPts.forEach((p, i) => {
+        const x = mapX(p.d), y = pad.t + ph - p.v * ph * 0.82;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Count curve (solid)
+      ctx.strokeStyle = accent; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      numPts.forEach((p, i) => {
+        const x = mapX(p.d), y = pad.t + ph - p.v * ph * 0.82;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillStyle = accent; ctx.fillText('— Count', pad.l + 2, h - 2);
+      ctx.fillStyle = coral; ctx.fillText('-- Mass/Vol', pad.l + 60, h - 2);
+      ctx.fillStyle = teal; ctx.fillText('■ Activates', pad.l + 132, h - 2);
+
+      document.getElementById('distCaption').textContent =
+        `Dry CMD ${Math.round(atom.dDryCMD)} nm (GSD ${atom.gsd.toFixed(2)}) · Activated ${(cloud.activationFrac * 100).toFixed(0)}% · Vol <200 nm: ${(atom.usableVolFrac * 100).toFixed(1)}%`;
+    }
+
+    function drawEnergy(atom) {
+      const { ctx, w, h } = setupCanvas(document.getElementById('energyCanvas'));
+      const text = css('--text'), muted = css('--muted'), border = css('--border');
+      ctx.clearRect(0, 0, w, h);
+
+      const items = [
+        { label: 'Air Compression', kw: atom.pAirKW, color: css('--accent') },
+        { label: 'Seawater Pump', kw: atom.pLiqKW, color: css('--teal') },
+        { label: state.freeWasteHeat ? 'Thermal (5% net)' : 'Thermal Heat', kw: atom.pThermCountedKW, color: css('--amber') },
+        { label: 'High Voltage', kw: atom.pVoltKW, color: '#0ea5e9' },
+        { label: 'Aero / Rotor / Fan', kw: atom.pAeroKW, color: css('--coral') }
+      ];
+      const maxKW = Math.max(15, ...items.map(i => i.kw));
+      const pad = { l: 112, r: 64, t: 8, b: 10 };
+      const bw = w - pad.l - pad.r;
+      const rowH = (h - pad.t - pad.b) / items.length;
+
+      items.forEach((it, idx) => {
+        const by = pad.t + idx * rowH + rowH * 0.22;
+        const bh = Math.min(20, rowH * 0.54);
+        ctx.font = '11.5px system-ui, sans-serif';
+        ctx.fillStyle = text; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(it.label, pad.l - 8, by + bh / 2);
+
+        ctx.fillStyle = border; ctx.globalAlpha = 0.4;
+        ctx.fillRect(pad.l, by, bw, bh); ctx.globalAlpha = 1;
+
+        ctx.fillStyle = it.color;
+        ctx.fillRect(pad.l, by, it.kw > 0.05 ? Math.max(3, (it.kw / maxKW) * bw) : 0, bh);
+
+        ctx.font = '11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = muted; ctx.textAlign = 'left';
+        ctx.fillText(it.kw < 0.1 ? '0 kW' : fmtPower(it.kw), pad.l + bw + 6, by + bh / 2);
+      });
+
+      const effPct = (0.73 / Math.max(0.73, atom.pTotalKW)) * 100;
+      document.getElementById('energyCaption').textContent =
+        `Total ${fmtPower(atom.pTotalKW)} · Seawater ${atom.Q_water_Lmin.toFixed(1)} L/min · Efficiency ${effPct < 0.1 ? effPct.toFixed(2) : effPct.toFixed(1)}% vs. 0.73 kW floor`;
+    }
+
+    function drawPareto(atom, cloud) {
+      const canvas = document.getElementById('paretoCanvas');
+      const { ctx, w, h } = setupCanvas(canvas);
+      const text = css('--text'), muted = css('--muted'), border = css('--border'), accent = css('--accent'), green = css('--green'), amber = css('--amber');
+      ctx.clearRect(0, 0, w, h);
+
+      const metas = {
+        clogRisk: { label: 'Clogging & Fouling Risk (0 = rugged, 10 = clogs fast)', min: 0.5, max: 10, ticks: [1, 2, 4, 6, 8, 10], fmt: v => v.toFixed(0), get: (a) => a.clogRisk, lowerBetter: true },
+        complexity: { label: 'Hardware Complexity (0 = simple, 10 = extreme)', min: 0.5, max: 10, ticks: [1, 2, 4, 6, 8, 10], fmt: v => v.toFixed(0), get: (a) => a.complexity, lowerBetter: true },
+        footprint: { label: 'Deck Footprint (m² per 10¹⁵ CCN/s, log)', min: 0.4, max: 2.5, ticks: [0.477, 1, 1.477, 2, 2.3], fmt: v => `${Math.round(Math.pow(10, v))} m²`, get: (a) => Math.log10(Math.max(1, a.footprintM2)), lowerBetter: true },
+        gsd: { label: 'Droplet Size Spread — GSD (1.1 = narrow, 2.2 = broad)', min: 1.05, max: 2.35, ticks: [1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.3], fmt: v => v.toFixed(1), get: (a) => a.gsd, lowerBetter: true },
+        leverage: { label: 'Climate Leverage Ratio (W solar cooled / W power, log — right is better)', min: 2.5, max: 6.2, ticks: [3, 4, 5, 6], fmt: v => `10^${v}`, get: (a, c) => Math.log10(Math.max(100, c.leverage)), lowerBetter: false }
+      };
+      const meta = metas[state.xAxis];
+      const pad = { l: 64, r: 24, t: 20, b: 44 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const yMinLog = -0.3, yMaxLog = 3.7;
+      const mapX = v => pad.l + ((Math.max(meta.min, Math.min(meta.max, v)) - meta.min) / (meta.max - meta.min)) * pw;
+      const mapY = kw => pad.t + ph - ((Math.max(yMinLog, Math.min(yMaxLog, Math.log10(Math.max(0.4, kw)))) - yMinLog) / (yMaxLog - yMinLog)) * ph;
+
+      ctx.strokeStyle = border; ctx.fillStyle = muted;
+      ctx.font = '11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      [1, 10, 100, 1000, 5000].forEach(kw => {
+        const y = mapY(kw);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(kw >= 1000 ? `${kw / 1000} MW` : `${kw} kW`, pad.l - 8, y);
+      });
+      meta.ticks.forEach(t => {
+        const x = mapX(t);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(meta.fmt(t), x, pad.t + ph + 7);
+      });
+
+      // Floor & boat budget lines
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+      const yFloor = mapY(0.73);
+      ctx.strokeStyle = green; ctx.beginPath(); ctx.moveTo(pad.l, yFloor); ctx.lineTo(pad.l + pw, yFloor); ctx.stroke();
+      ctx.fillStyle = green; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      ctx.fillText('Thermodynamic floor (~0.73 kW)', pad.l + pw - 4, yFloor - 3);
+
+      const yBoat = mapY(200);
+      ctx.strokeStyle = amber; ctx.beginPath(); ctx.moveTo(pad.l, yBoat); ctx.lineTo(pad.l + pw, yBoat); ctx.stroke();
+      ctx.fillStyle = amber; ctx.fillText('Modest boat power (200 kW)', pad.l + pw - 4, yBoat - 3);
+      ctx.restore();
+
+      const pts = PRESETS.map(p => {
+        const a = evaluateDesign(p.params, state.freeWasteHeat);
+        const c = simulateCloud(a, state.env);
+        return { id: p.id, name: p.name, color: p.color, xVal: meta.get(a, c), yVal: a.pTotalKW };
+      });
+      const curPt = { id: 'current', name: 'Current', color: accent, xVal: meta.get(atom, cloud), yVal: atom.pTotalKW };
+
+      // Pareto curve
+      const sorted = [...pts, curPt].sort((a, b) => meta.lowerBetter ? (a.xVal - b.xVal) : (b.xVal - a.xVal));
+      const pareto = [];
+      let bestY = Infinity;
+      sorted.forEach(p => { if (p.yVal < bestY) { pareto.push(p); bestY = p.yVal; } });
+      if (pareto.length >= 2) {
+        ctx.save(); ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        pareto.forEach((p, i) => {
+          const x = mapX(p.xVal), y = mapY(p.yVal);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke(); ctx.restore();
+      }
+
+      paretoDots = [];
+      pts.forEach(p => {
+        const x = mapX(p.xVal), y = mapY(p.yVal);
+        paretoDots.push({ x, y, id: p.id });
+        ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = p.color; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = text; ctx.stroke();
+
+        ctx.font = '11.5px system-ui, sans-serif'; ctx.fillStyle = text;
+        const rightSide = x > pad.l + pw * 0.72;
+        ctx.textAlign = rightSide ? 'right' : 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.name, x + (rightSide ? -10 : 10), y + (y < pad.t + 26 ? 12 : -4));
+      });
+
+      // Live selection diamond
+      const cx = mapX(curPt.xVal), cy = mapY(curPt.yVal);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+      ctx.fillStyle = accent; ctx.globalAlpha = 0.22; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 8); ctx.lineTo(cx + 8, cy); ctx.lineTo(cx, cy + 8); ctx.lineTo(cx - 8, cy); ctx.closePath();
+      ctx.fillStyle = accent; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = text; ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = muted; ctx.font = '12px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(meta.label, pad.l + pw / 2, h - 4);
+      ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('Net Power (kW / 10¹⁵ CCN/s)', 0, 0); ctx.restore();
+
+      document.getElementById('paretoLegend').innerHTML =
+        `<span><span class="dot" style="background:${accent};border-radius:0;transform:rotate(45deg);"></span><strong>Your 5-Slider State</strong> (${fmtPower(atom.pTotalKW)})</span>` +
+        `<span>Dashed line = Pareto Frontier</span>` +
+        `<span>${state.freeWasteHeat ? 'Ship waste heat = 95% free' : 'Full thermal cost counted'}</span>`;
+    }
+
+    function drawUpdraftSweep(atom) {
+      const { ctx, w, h } = setupCanvas(document.getElementById('updraftCanvas'));
+      const border = css('--border'), muted = css('--muted'), accent = css('--accent'), amber = css('--amber'), text = css('--text');
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 50, r: 50, t: 22, b: 36 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const ws = [];
+      for (let i = 0; i <= 36; i++) ws.push(0.10 + (i / 36) * 0.90);
+      const data = ws.map(u => {
+        const c = simulateCloud(atom, { ...state.env, updraft: u });
+        return { u, dA: c.deltaAlbedo * 100, dCrit: c.dCritNm };
+      });
+      const maxDA = Math.max(8, ...data.map(d => d.dA) ) * 1.1;
+      const maxDC = Math.max(120, ...data.map(d => d.dCrit)) * 1.05;
+      const mapX = u => pad.l + ((u - 0.1) / 0.9) * pw;
+      const mapY1 = v => pad.t + ph - (v / maxDA) * ph;
+      const mapY2 = v => pad.t + ph - (v / maxDC) * ph;
+
+      ctx.strokeStyle = border; ctx.fillStyle = muted;
+      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      [0.2, 0.4, 0.6, 0.8, 1.0].forEach(u => {
+        const x = mapX(u);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(`${u.toFixed(1)}`, x, pad.t + ph + 6);
+      });
+      for (let k = 0; k <= 4; k++) {
+        const y = pad.t + (k / 4) * ph;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = accent;
+        ctx.fillText(`+${((1 - k / 4) * maxDA).toFixed(1)}%`, pad.l - 6, y);
+        ctx.textAlign = 'left'; ctx.fillStyle = amber;
+        ctx.fillText(`${Math.round((1 - k / 4) * maxDC)}nm`, pad.l + pw + 6, y);
+      }
+
+      // Current updraft marker
+      const xCur = mapX(state.env.updraft);
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = text; ctx.globalAlpha = 0.5;
+      ctx.beginPath(); ctx.moveTo(xCur, pad.t); ctx.lineTo(xCur, pad.t + ph); ctx.stroke();
+      ctx.restore();
+
+      // delta Albedo curve
+      ctx.strokeStyle = accent; ctx.lineWidth = 2.4; ctx.beginPath();
+      data.forEach((d, i) => { const x = mapX(d.u), y = mapY1(d.dA); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.stroke();
+
+      // d_crit curve
+      ctx.strokeStyle = amber; ctx.lineWidth = 2; ctx.setLineDash([5, 3]); ctx.beginPath();
+      data.forEach((d, i) => { const x = mapX(d.u), y = mapY2(d.dCrit); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.stroke(); ctx.setLineDash([]);
+
+      ctx.font = '11.5px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillStyle = muted; ctx.fillText('Cloud-Base Updraft Speed w (m/s)', pad.l + pw / 2, h - 2);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillStyle = accent; ctx.fillText('— ΔAlbedo (%)', pad.l + 6, 4);
+      ctx.fillStyle = amber; ctx.fillText('-- Köhler d_crit (nm)', pad.l + 106, 4);
+    }
+
+    function updateFleetTable(atom, cloud) {
+      const targetName = document.getElementById('targetForcing').selectedOptions[0].text;
+      document.getElementById('fleetTableSub').textContent = `Target: ${targetName} (1e15 CCN/s units)`;
+      const rows = [
+        { name: '★ Your 5-Slider Design', a: atom, c: cloud, hi: true },
+        ...PRESETS.slice(0, 6).map(p => {
+          const a = evaluateDesign(p.params, state.freeWasteHeat);
+          return { name: p.name, a, c: simulateCloud(a, state.env), hi: false };
+        })
+      ];
+      document.getElementById('fleetTableBody').innerHTML = rows.map(r => `
+        <tr style="${r.hi ? 'background:var(--surface-alt);font-weight:700;' : ''}">
+          <td>${r.name}</td>
+          <td class="mono">${fmtPower(r.a.pTotalKW)}</td>
+          <td class="mono">${Math.round(r.c.leverage).toLocaleString()}×</td>
+          <td class="mono">${Math.round(r.c.sprayersNeeded).toLocaleString()}</td>
+          <td class="mono">${r.c.fleetPowerMW >= 1000 ? (r.c.fleetPowerMW / 1000).toFixed(2) + ' GW' : Math.round(r.c.fleetPowerMW).toLocaleString() + ' MW'}</td>
+          <td class="mono">${r.c.fleetSeawaterM3s.toFixed(1)} m³/s</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 5. LIVE IN-BROWSER TABULAR Q-LEARNING OPTIMIZER (TAB 3)
+    // =========================================================================
+    function drawRlCurve(history) {
+      const { ctx, w, h } = setupCanvas(document.getElementById('rlCanvas'));
+      const border = css('--border'), muted = css('--muted'), accent = css('--accent'), teal = css('--teal');
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 58, r: 16, t: 18, b: 32 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+      if (!history || !history.length) {
+        ctx.fillStyle = muted; ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('Run Q-Learning to plot training convergence (Best Power vs. Episode)', w / 2, h / 2);
+        return;
+      }
+
+      const maxP = Math.max(550, ...history);
+      const minP = Math.max(5, Math.min(...history) * 0.8);
+      const logMin = Math.log10(minP), logMax = Math.log10(maxP);
+      const mapX = i => pad.l + (i / (history.length - 1)) * pw;
+      const mapY = kw => pad.t + ph - ((Math.log10(Math.max(minP, kw)) - logMin) / (logMax - logMin)) * ph;
+
+      ctx.strokeStyle = border; ctx.fillStyle = muted;
+      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      [10, 30, 100, 300, 500].filter(v => v >= minP * 0.9 && v <= maxP * 1.1).forEach(kw => {
+        const y = mapY(kw);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(`${kw} kW`, pad.l - 6, y);
+      });
+
+      ctx.strokeStyle = teal; ctx.lineWidth = 2.4; ctx.beginPath();
+      history.forEach((kw, i) => {
+        const x = mapX(i), y = mapY(kw);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = muted; ctx.font = '11.5px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(`Q-Learning Training Episodes (1 .. ${history.length})`, pad.l + pw / 2, h - 2);
+      ctx.fillStyle = accent; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(`Best Discovered: ${fmtPower(history[history.length - 1])}`, pad.l + 6, 3);
+    }
+
+    function runLiveQLearning() {
+      if (state.rlTimer) { clearInterval(state.rlTimer); state.rlTimer = null; }
+      const maxClog = Number(document.getElementById('rlMaxClog').value);
+      const maxComp = Number(document.getElementById('rlMaxComp').value);
+      const maxArea = Number(document.getElementById('rlMaxArea').value);
+
+      const grids = [
+        [0, 0.12, 1.5, 4.0, 8.0, 15.0],
+        [0.2, 2.0, 6.0, 15.0, 24.0],
+        [20, 140, 200, 250, 320],
+        [0, 3.0, 6.0, 10.0],
+        [10, 12, 180, 340]
+      ];
+      const cache = new Map();
+      const keyOf = s => s.join(',');
+
+      function evalS(s) {
+        const k = keyOf(s);
+        if (cache.has(k)) return cache.get(k);
+        const p = { airP: grids[0][s[0]], liqP: grids[1][s[1]], tempC: grids[2][s[2]], voltKV: grids[3][s[3]], windV: grids[4][s[4]] };
+        const r = evaluateDesign(p, state.freeWasteHeat);
+        let pen = 0;
+        if (r.clogRisk > maxClog) pen += 2.0 * (r.clogRisk - maxClog);
+        if (r.complexity > maxComp) pen += 2.0 * (r.complexity - maxComp);
+        if (r.footprintM2 > maxArea) pen += 1.8 * Math.log10(r.footprintM2 / Math.max(1, maxArea));
+        if (r.dDryCMD < 25) pen += 0.1 * (25 - r.dDryCMD);
+        if (r.dDryCMD > 180) pen += 2.5 * Math.log10(r.dDryCMD / 180);
+        const rew = (4.0 - Math.log10(Math.max(0.5, r.pTotalKW))) - pen;
+        const val = { r, rew };
+        cache.set(k, val);
+        return val;
+      }
+
+      const Q = new Map();
+      const getQ = s => {
+        const k = keyOf(s);
+        if (!Q.has(k)) Q.set(k, new Array(11).fill(0));
+        return Q.get(k);
+      };
+      const stepS = (s, a) => {
+        if (a === 10) return s;
+        const ns = [...s];
+        const ax = Math.floor(a / 2);
+        const d = a % 2 === 0 ? 1 : -1;
+        ns[ax] = Math.max(0, Math.min(grids[ax].length - 1, ns[ax] + d));
+        return ns;
+      };
+
+      const startS = [5, 3, 0, 0, 1]; // 15 MPa Effervescent
+      let best = evalS(startS);
+      const episodes = 1800;
+      const history = [];
+
+      for (let ep = 0; ep < episodes; ep++) {
+        const eps = 0.90 * Math.pow(0.05 / 0.90, ep / (episodes - 1));
+        let s = ep % 3 === 0 ? [...startS] : grids.map(g => Math.floor(Math.random() * g.length));
+        for (let t = 0; t < 24; t++) {
+          const qv = getQ(s);
+          let a;
+          if (Math.random() < eps) a = Math.floor(Math.random() * 11);
+          else {
+            const mq = Math.max(...qv);
+            a = qv.findIndex(v => v >= mq - 1e-12);
+          }
+          const ns = stepS(s, a);
+          const ev = evalS(ns);
+          const nextMax = Math.max(...getQ(ns));
+          qv[a] += 0.35 * (ev.rew + 0.92 * nextMax - qv[a]);
+          if (ev.rew > best.rew) best = ev;
+          s = ns;
+        }
+        history.push(best.r.pTotalKW);
+      }
+
+      // Greedy rollout from 15 MPa Effervescent
+      const traj = [evalS(startS).r];
+      let s = [...startS];
+      const seen = new Set([keyOf(s)]);
+      for (let step = 0; step < 18; step++) {
+        const qv = getQ(s);
+        const mq = Math.max(...qv);
+        const a = qv.findIndex(v => v >= mq - 1e-12);
+        const ns = stepS(s, a);
+        const nk = keyOf(ns);
+        if (seen.has(nk)) break;
+        seen.add(nk);
+        traj.push(evalS(ns).r);
+        s = ns;
+      }
+      if (best.r.pTotalKW < traj[traj.length - 1].pTotalKW) {
+        traj.push(best.r);
+      }
+
+      state.rlHistory = history;
+      drawRlCurve(history);
+
+      const logEl = document.getElementById('rlLog');
+      logEl.innerHTML = `<div><strong>Trained ${episodes} episodes</strong> (constraints: clog &le; ${maxClog}, comp &le; ${maxComp}, area &le; ${maxArea} m²)</div>`;
+
+      let idx = 0;
+      state.rlTimer = setInterval(() => {
+        const item = traj[idx];
+        state.params = { ...item.params };
+        state.activePreset = null;
+        syncSliders();
+        renderAll();
+        logEl.innerHTML += `<div>Step ${idx}: <strong>${fmtPower(item.pTotalKW)}</strong> | ${item.dominantName} (air=${item.params.airP} MPa, liq=${item.params.liqP} MPa, T=${item.params.tempC}°C, V=${item.params.voltKV}kV, v=${item.params.windV}m/s)</div>`;
+        logEl.scrollTop = logEl.scrollHeight;
+        idx++;
+        if (idx >= traj.length) {
+          clearInterval(state.rlTimer);
+          state.rlTimer = null;
+        }
+      }, 360);
+    }
+
+    // =========================================================================
+    // 6. UI WIRING & RENDER ORCHESTRATION
+    // =========================================================================
+    function buildPresets() {
+      const grid = document.getElementById('presetGrid');
+      grid.innerHTML = '';
+      PRESETS.forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `preset-btn ${state.activePreset === p.id ? 'active' : ''}`;
+        b.textContent = p.name;
+        b.onclick = () => {
+          if (state.rlTimer) { clearInterval(state.rlTimer); state.rlTimer = null; }
+          state.params = { ...p.params };
+          state.activePreset = p.id;
+          syncSliders();
+          renderAll();
+        };
+        grid.appendChild(b);
+      });
+    }
+
+    function syncSliders() {
+      document.getElementById('sAirP').value = state.params.airP;
+      document.getElementById('sLiqP').value = state.params.liqP;
+      document.getElementById('sTemp').value = state.params.tempC;
+      document.getElementById('sVolt').value = state.params.voltKV;
+      document.getElementById('sWind').value = state.params.windV;
+      document.getElementById('vAirP').textContent = `${Number(state.params.airP).toFixed(1)} MPa`;
+      document.getElementById('vLiqP').textContent = `${Number(state.params.liqP).toFixed(1)} MPa`;
+      document.getElementById('vTemp').textContent = `${Math.round(state.params.tempC)} °C`;
+      document.getElementById('vVolt').textContent = `${Number(state.params.voltKV).toFixed(1)} kV`;
+      document.getElementById('vWind').textContent = `${Math.round(state.params.windV)} m/s`;
+      document.getElementById('vUpdraft').textContent = `${state.env.updraft.toFixed(2)} m/s`;
+      document.getElementById('vRH').textContent = `${Math.round(state.env.rh * 100)}%`;
+      document.getElementById('vBgNd').textContent = `${Math.round(state.env.bgNd)} /cm³`;
+      document.querySelectorAll('.preset-btn').forEach((b, i) => b.classList.toggle('active', PRESETS[i].id === state.activePreset));
+    }
+
+    function renderAll() {
+      currentAtom = evaluateDesign(state.params, state.freeWasteHeat);
+      currentCloud = simulateCloud(currentAtom, state.env);
+
+      // Update each of the 5 sliders with BOTH physical unit and live power required
+      const pTag = kw => kw < 0.1 ? '0 kW' : fmtPower(kw);
+      document.getElementById('vAirP').textContent = `${Number(state.params.airP).toFixed(1)} MPa · ${pTag(currentAtom.pAirKW)}`;
+      document.getElementById('vLiqP').textContent = `${Number(state.params.liqP).toFixed(1)} MPa · ${pTag(currentAtom.pLiqKW)}`;
+      document.getElementById('vTemp').textContent = state.freeWasteHeat && currentAtom.pThermKW > 0.5
+        ? `${Math.round(state.params.tempC)} °C · ${pTag(currentAtom.pThermCountedKW)} net`
+        : `${Math.round(state.params.tempC)} °C · ${pTag(currentAtom.pThermCountedKW)}`;
+      document.getElementById('vVolt').textContent = `${Number(state.params.voltKV).toFixed(1)} kV · ${pTag(currentAtom.pVoltKW)}`;
+      document.getElementById('vWind').textContent = `${Math.round(state.params.windV)} m/s · ${pTag(currentAtom.pAeroKW)}`;
+
+      const t = state.params.tempC;
+      document.getElementById('tempHint').innerHTML =
+        t <= 85 ? `<span>Fits jacket water (≤90°C)</span><span>${pTag(currentAtom.pThermKW)} thermal</span>` :
+        t <= 260 ? `<span>Fits 2-stroke exhaust (≤260°C)</span><span>${pTag(currentAtom.pThermKW)} thermal</span>` :
+        t <= 360 ? `<span>Needs 4-stroke exhaust (≤380°C)</span><span>${pTag(currentAtom.pThermKW)} thermal</span>` :
+        `<span style="color:var(--amber);">Exceeds diesel exhaust (&gt;360°C)</span><span>${pTag(currentAtom.pThermKW)} thermal</span>`;
+
+      const v = state.params.windV;
+      document.getElementById('rotorHint').innerHTML =
+        v <= 15 ? `<span>Natural wind · blower ${pTag(currentAtom.pAeroKW)}</span><span>Ram: ${(0.5 * RHO_AIR_0 * v * v / 100).toFixed(1)} mbar</span>` :
+        v <= 60 ? `<span>Ducted fan (${v} m/s)</span><span>ΔP: ${(0.5 * RHO_AIR_0 * v * v / 1000).toFixed(2)} kPa</span>` :
+        `<span>Tip: ${currentAtom.rotorTipAirBar.toFixed(2)} bar air · ${currentAtom.rotorCentrifLiqMPa.toFixed(0)} MPa H₂O</span><span>Drag ${pTag(currentAtom.rotorDragKW)} + Euler ${pTag(currentAtom.rotorEulerKW)}</span>`;
+
+      document.getElementById('regimeTag').textContent = currentAtom.dominantName;
+      document.getElementById('kpiPower').textContent = fmtPower(currentAtom.pTotalKW);
+      document.getElementById('kpiPowerSub').textContent = `${currentAtom.Q_water_Lmin.toFixed(1)} L/min seawater · ${Math.round(currentAtom.footprintM2)} m²`;
+
+      document.getElementById('kpiSize').textContent = `${Math.round(currentAtom.dDryCMD)} / ${Math.round(currentCloud.dCritNm)} nm`;
+      document.getElementById('kpiSizeSub').textContent = `GSD ${currentAtom.gsd.toFixed(2)} · Activates ${(currentCloud.activationFrac * 100).toFixed(0)}%`;
+
+      document.getElementById('kpiAlbedo').textContent = `+${(currentCloud.deltaAlbedo * 100).toFixed(1)}% · ${Math.round(currentCloud.leverage).toLocaleString()}×`;
+      document.getElementById('kpiAlbedoSub').textContent = `N_d: ${state.env.bgNd} → ${Math.round(currentCloud.ndPerturbed)} /cm³`;
+
+      document.getElementById('kpiPlume').textContent = `${Math.round(currentCloud.buoyancyLoft * 100)}% · ${currentAtom.clogRisk.toFixed(1)}/10`;
+      document.getElementById('kpiPlumeSub').textContent = `Orifice ${currentAtom.minOrificeUm < 10 ? currentAtom.minOrificeUm.toFixed(1) : Math.round(currentAtom.minOrificeUm)} µm · Coag ${(currentCloud.coagSurvival * 100).toFixed(0)}%`;
+
+      document.getElementById('kpiFleet').textContent = `${Math.round(currentCloud.sprayersNeeded).toLocaleString()} units`;
+      document.getElementById('kpiFleetSub').textContent = `${currentCloud.fleetPowerMW >= 1000 ? (currentCloud.fleetPowerMW / 1000).toFixed(2) + ' GW' : Math.round(currentCloud.fleetPowerMW) + ' MW'} · ${currentCloud.fleetSeawaterM3s.toFixed(1)} m³/s`;
+
+      if (state.activeTab === 'plume') {
+        drawDist(currentAtom, currentCloud);
+        drawEnergy(currentAtom);
+      } else if (state.activeTab === 'pareto') {
+        drawPareto(currentAtom, currentCloud);
+      } else if (state.activeTab === 'rl') {
+        drawRlCurve(state.rlHistory);
+      } else if (state.activeTab === 'fleet') {
+        drawUpdraftSweep(currentAtom);
+        updateFleetTable(currentAtom, currentCloud);
+      }
+    }
+
+    // Bind 5 Lever Sliders
+    [
+      ['sAirP', 'airP'], ['sLiqP', 'liqP'], ['sTemp', 'tempC'], ['sVolt', 'voltKV'], ['sWind', 'windV']
+    ].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('input', ev => {
+        if (state.rlTimer) { clearInterval(state.rlTimer); state.rlTimer = null; }
+        state.params[key] = Number(ev.target.value);
+        state.activePreset = null;
+        syncSliders();
+        renderAll();
+      });
+    });
+
+    // Bind Environment Sliders
+    document.getElementById('sUpdraft').addEventListener('input', ev => { state.env.updraft = Number(ev.target.value); syncSliders(); renderAll(); });
+    document.getElementById('sRH').addEventListener('input', ev => { state.env.rh = Number(ev.target.value) / 100; syncSliders(); renderAll(); });
+    document.getElementById('sBgNd').addEventListener('input', ev => { state.env.bgNd = Number(ev.target.value); syncSliders(); renderAll(); });
+    document.getElementById('targetForcing').addEventListener('change', ev => { state.env.targetForcing = Number(ev.target.value); renderAll(); });
+    document.getElementById('wasteHeatToggle').addEventListener('change', ev => { state.freeWasteHeat = ev.target.checked; renderAll(); });
+    document.getElementById('xAxisSelect').addEventListener('change', ev => { state.xAxis = ev.target.value; renderAll(); });
+    document.getElementById('runRlBtn').addEventListener('click', runLiveQLearning);
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.getAttribute('data-tab');
+        state.activeTab = t;
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+        document.querySelectorAll('.view-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${t}`));
+        renderAll();
+      });
+    });
+
+    // Click Pareto dots
+    document.getElementById('paretoCanvas').addEventListener('click', ev => {
+      const rect = ev.target.getBoundingClientRect();
+      const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+      const hit = paretoDots.find(d => Math.hypot(d.x - mx, d.y - my) < 16);
+      if (hit) {
+        const p = PRESETS.find(pr => pr.id === hit.id);
+        if (p) {
+          state.params = { ...p.params };
+          state.activePreset = p.id;
+          syncSliders();
+          renderAll();
+        }
+      }
+    });
+
+    // Theme toggle
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeBtn').textContent = next === 'light' ? 'Dark Mode' : 'Light Mode';
+      renderAll();
+    });
+
+    window.addEventListener('resize', renderAll);
+
+    // Init
+    buildPresets();
+    syncSliders();
+    renderAll();
+    requestAnimationFrame(drawPlumeFrame);
+  </script>
+</body>
+</html>
