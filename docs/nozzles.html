@@ -1957,8 +1957,8 @@
       document.getElementById('capBody').textContent = r.capBody;
       document.getElementById('kpiScenarioTag').textContent = r.scenarioTag;
 
-      document.getElementById('kpiKwGw').textContent = `${m.cop.toLocaleString()}× · ${r.kwPerGw.toFixed(1)} kW/GW`;
-      document.getElementById('kpiKwGwSub').textContent = `Motor heat: ${m.whPerGw.toFixed(0)} kW_th/GW · MC P50 ${r.mcP50.toFixed(1)}`;
+      document.getElementById('kpiKwGw').textContent = `${r.kwPerGw.toFixed(1)} kW_el/GW`;
+      document.getElementById('kpiKwGwSub').textContent = `MC P50 ${r.mcP50.toFixed(1)} · Motor heat ${m.whPerGw.toFixed(0)} kW_th/GW`;
       document.getElementById('kpiDrop').textContent = `${fmtWNoz(m.wPerNoz)}/noz · ${fmtCoolNoz(m.coolMwPerNoz)}`;
       document.getElementById('kpiDropSub').textContent = `Motor heat ${fmtWNoz(m.whPerNoz)}/noz · Feas ${r.feasPct.toFixed(1)}%`;
       document.getElementById('kpiOrif').textContent = r.orifText;
@@ -2002,8 +2002,8 @@
               <div class="m-sub">${fmtWNoz(m.wPerNoz)}/noz &middot; ${flowNozTxt}/noz &middot; ${fmtCoolNoz(m.coolMwPerNoz)} cool/noz &middot; ${r.orifText} &mdash; ${n.bestRole}</div>
             </td>
             <td class="c-right">
-              <div class="c-cop">${m.cop.toLocaleString()}&times;</div>
-              <div class="c-sub"><strong>${r.kwPerGw.toFixed(1)} kW<sub>el</sub>/GW</strong> &middot; ${whTxt}</div>
+              <div class="c-cop">${r.kwPerGw.toFixed(1)} kW<sub>el</sub>/GW</div>
+              <div class="c-sub">${whTxt} &middot; ${fmtWNoz(m.wPerNoz)}/noz</div>
             </td>
           </tr>
         `;

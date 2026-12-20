@@ -3,48 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MCB-Sim — Marine Cloud Brightening 7-Lever Atomization &amp; Cloud Simulator</title>
-  <meta name="description" content="Interactive first-principles Marine Cloud Brightening (MCB) simulator coupling 7 non-CAD atomizer energy levers to plume buoyancy, Köhler activation, Twomey cloud albedo, Pareto trade-offs, and 6D optimization." />
+  <title>MCB-Sim — Marine Cloud Brightening Nozzle Rankings</title>
   <style>
     :root, [data-theme="dark"] {
       --bg: #0a1019;
-      --surface: #101927;
-      --surface-alt: #152133;
+      --surface: #111b2a;
+      --surface-hover: #172438;
       --border: #223249;
-      --text: #edf2f7;
+      --text: #eef3f9;
       --muted: #8fa3bc;
       --accent: #38bdf8;
       --accent-fg: #072233;
-      --teal: #2dd4bf;
-      --amber: #f59e0b;
-      --coral: #f97316;
-      --crimson: #ef4444;
       --green: #22c55e;
-      --sky-top: #0c1f35;
-      --sky-bot: #163352;
-      --sea-top: #0a2540;
-      --sea-bot: #061526;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --amber: #f59e0b;
+      --red: #ef4444;
     }
     [data-theme="light"] {
       --bg: #f4f7fa;
       --surface: #ffffff;
-      --surface-alt: #eef3f8;
+      --surface-hover: #eef3f8;
       --border: #cfdbe6;
       --text: #0f1c2e;
       --muted: #4b617a;
       --accent: #0284c7;
       --accent-fg: #ffffff;
-      --teal: #0d9488;
-      --amber: #d97706;
-      --coral: #ea580c;
-      --crimson: #dc2626;
       --green: #16a34a;
-      --sky-top: #cbe4f9;
-      --sky-bot: #e8f3fc;
-      --sea-top: #1d6f96;
-      --sea-bot: #0f4563;
-      --shadow: 0 6px 18px rgba(15, 28, 46, 0.08);
+      --amber: #d97706;
+      --red: #dc2626;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -53,2910 +38,312 @@
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       font-size: 14px;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Navigation Bar */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 18px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
     }
-    .brand {
+
+    header {
       display: flex;
       align-items: baseline;
-      gap: 10px;
-      min-width: 0;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
     }
-    .brand h1 {
+    header h1 {
       margin: 0;
-      font-size: 16px;
+      font-size: 20px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      white-space: nowrap;
     }
-    .brand span {
-      font-size: 12px;
+    header p {
+      margin: 4px 0 0;
+      font-size: 13px;
       color: var(--muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
-    .top-actions {
+    .header-links {
       display: flex;
-      align-items: center;
       gap: 8px;
-      flex-shrink: 0;
+      align-items: center;
     }
     .btn {
       appearance: none;
       border: 1px solid var(--border);
-      background: var(--surface-alt);
+      background: var(--surface);
       color: var(--text);
       border-radius: 7px;
       padding: 6px 11px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
       text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
     .btn:hover { border-color: var(--accent); }
-    .btn-primary {
-      background: var(--accent);
-      color: var(--accent-fg);
-      border-color: var(--accent);
-    }
-    .btn-primary:hover { opacity: 0.9; }
 
-    /* Main Split-Screen Workbench */
-    .workbench {
-      display: grid;
-      grid-template-columns: 332px minmax(0, 1fr);
-      gap: 16px;
-      max-width: 1520px;
-      margin: 0 auto;
-      padding: 14px 18px 24px;
-      align-items: start;
-    }
-
-    /* Sticky Left Control Rail (always visible beside results) */
-    .control-rail {
-      position: sticky;
-      top: 58px;
-      max-height: calc(100vh - 72px);
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-    }
-    .rail-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    .rail-title {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .regime-tag {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      max-width: 160px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    /* Preset Grid */
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 5px;
-    }
-    .preset-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      border-radius: 6px;
-      padding: 5px 7px;
-      font-size: 11.5px;
-      font-weight: 500;
-      text-align: left;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: border-color 0.12s, background 0.12s;
-    }
-    .preset-btn:hover { border-color: var(--accent); }
-    .preset-btn.active {
-      background: var(--accent);
-      color: var(--accent-fg);
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-
-    /* Sliders */
-    .lever-group {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-    .lever {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .lever-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      font-size: 12px;
-    }
-    .lever-top label { font-weight: 600; }
-    .lever-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-    .lever-hint {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    input[type="range"] {
-      width: 100%;
-      margin: 2px 0;
-      accent-color: var(--accent);
-      cursor: pointer;
-      height: 5px;
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .toggle-row input {
-      accent-color: var(--accent);
-      width: 15px;
-      height: 15px;
-      cursor: pointer;
-    }
-
-    details.env-box {
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-    }
-    details.env-box summary {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    details.env-box summary::after { content: "+"; font-family: monospace; font-size: 14px; }
-    details.env-box[open] summary::after { content: "−"; }
-    .env-inner {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      margin-top: 10px;
-    }
-    select {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 5px 8px;
-      font-size: 12px;
-      width: 100%;
-    }
-
-    /* Right Results Stage */
-    .stage {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
-
-    /* KPI Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .kpi {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .kpi-label { font-size: 11.5px; color: var(--muted); }
-    .kpi-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 18px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      margin-top: 3px;
-      letter-spacing: -0.02em;
-    }
-    .kpi-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Tabs */
-    .tab-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      border-radius: 8px;
-      padding: 7px 13px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.14s, color 0.14s, border-color 0.14s;
-    }
-    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
-    .tab-btn[aria-selected="true"] {
-      background: var(--accent);
-      color: var(--accent-fg);
-      border-color: var(--accent);
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-    }
-    .panel-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .panel-title { font-size: 14px; font-weight: 700; margin: 0; }
-    .panel-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
-
-    .view-pane { display: none; flex-direction: column; gap: 14px; }
-    .view-pane.active { display: flex; }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      border-radius: 8px;
-    }
-
-    /* Table & Trajectory */
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    .data-table th, .data-table td {
-      padding: 7px 8px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-    .data-table th { color: var(--muted); font-weight: 600; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
-
-    .rl-controls {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      align-items: end;
-      margin-bottom: 12px;
-    }
-    .rl-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
-    .rl-field span { color: var(--muted); }
-    .rl-log {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      max-height: 195px;
-      overflow-y: auto;
-      line-height: 1.55;
-    }
-
-    .legend-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-    .dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      margin-right: 5px;
-      vertical-align: middle;
-    }
-
-    /* Critic-Verified Winners View */
-    .regime-switcher {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .regime-pill {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--muted);
-      border-radius: 8px;
-      padding: 8px 13px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color 0.15s, color 0.15s, background 0.15s;
-    }
-    .regime-pill:hover { border-color: var(--accent); color: var(--text); }
-    .regime-pill.active {
-      background: var(--accent);
-      color: var(--accent-fg);
-      border-color: var(--accent);
-    }
-    .winner-hero {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 14px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--green);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-    .winner-hero h3 { margin: 4px 0 6px; font-size: 17px; letter-spacing: -0.01em; }
-    .winner-hero p { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; }
-    .winner-metrics {
+    .regime-bar {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
+      margin-bottom: 18px;
     }
-    .wm-box {
+    .regime-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .regime-btn:hover { border-color: var(--accent); }
+    .regime-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+    .regime-btn strong { display: block; font-size: 13.5px; }
+    .regime-btn span { display: block; font-size: 11.5px; opacity: 0.8; margin-top: 2px; }
+
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border-radius: 12px;
+      overflow: hidden;
     }
-    .wm-box .wm-k { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-    .wm-box .wm-v { font-size: 15px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .wm-box .wm-s { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    th.right { text-align: right; }
+    tbody tr {
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-hover); }
+    td {
+      padding: 13px 16px;
+      vertical-align: middle;
+    }
+    .m-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .m-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .right-cell {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .metric-main {
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .go-arrow {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-left: 6px;
+    }
+
     .badge {
       display: inline-block;
       padding: 2px 7px;
       border-radius: 999px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.03em;
       text-transform: uppercase;
-      vertical-align: middle;
+      letter-spacing: 0.03em;
     }
-    .badge-robust { background: rgba(34, 197, 94, 0.16); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.4); }
-    .badge-marg { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.4); }
-    .badge-bench { background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
-    .badge-t1 { background: rgba(45, 212, 191, 0.15); color: var(--teal); border: 1px solid rgba(45, 212, 191, 0.35); }
-    .mems-gap-note {
-      margin-top: 10px;
-      padding: 10px 12px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 8px;
-      font-size: 12.5px;
-      color: var(--text);
-    }
-    .comp-2col tbody tr { cursor: pointer; transition: background 0.14s; }
-    .comp-2col tbody tr:hover { background: var(--surface-alt); }
-    .comp-2col td { padding: 10px 12px; vertical-align: middle; }
-    .comp-2col .m-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .comp-2col .m-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
-    .comp-2col .c-right { text-align: right; white-space: nowrap; }
-    .comp-2col .c-cop { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
-    .comp-2col .c-sub { font-size: 11.2px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .comp-2col .c-go { font-size: 11px; color: var(--accent); font-weight: 600; margin-left: 6px; }
-    @media (max-width: 900px) {
-      .winner-hero { grid-template-columns: 1fr; }
-      .winner-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .b-robust { background: rgba(34, 197, 94, 0.16); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.4); }
+    .b-marg { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .b-rej { background: rgba(239, 68, 68, 0.14); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+    .b-bench { background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    .foot-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    /* Responsive Breakpoints */
-    @media (max-width: 1120px) {
-      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media (max-width: 900px) {
-      .workbench {
-        grid-template-columns: 1fr;
-        padding: 10px 12px 20px;
-      }
-      .control-rail {
-        position: static;
-        max-height: none;
-        order: 2;
-      }
-      .stage { order: 1; }
-      .two-col, .rl-controls { grid-template-columns: 1fr; }
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .brand span { display: none; }
+    @media (max-width: 680px) {
+      .regime-bar { grid-template-columns: 1fr; }
+      td, th { padding: 10px 12px; }
+      .metric-main { font-size: 15px; }
     }
   </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Marine Cloud Brightening — Nozzle Efficiency Ranking</h1>
+        <p>Ranked by electrical power per gigawatt of atmospheric solar cooling (<strong>kW<sub>el</sub> / GW</strong>, lower is better). Click any method to open its 3D cutaway model.</p>
+      </div>
+      <div class="header-links">
+        <a class="btn" href="nozzles.html">3D Models</a>
+        <a class="btn" href="https://github.com/jcnossen/mcb-sim/blob/main/docs/BENCH_BLUEPRINT.md" target="_blank" rel="noopener">Blueprint</a>
+        <button id="themeBtn" class="btn" type="button">Light</button>
+      </div>
+    </header>
 
-  <!-- Top Navigation -->
-  <header class="topbar">
-    <div class="brand">
-      <h1>MCB-Sim Workbench</h1>
-      <span>Critic-Verified 40-Bin CUDA GPU Optimization &bull; 7-Lever Atomization &rarr; Plume Lofting &rarr; Köhler Activation &rarr; Twomey Albedo</span>
+    <div class="regime-bar" role="tablist">
+      <button type="button" class="regime-btn active" data-regime="diesel_4stroke_waste_heat">
+        <strong>4-Stroke Diesel</strong>
+        <span>Exhaust heat &le;365 °C (ferries / aux gensets)</span>
+      </button>
+      <button type="button" class="regime-btn" data-regime="diesel_2stroke_waste_heat">
+        <strong>2-Stroke Diesel (HFO)</strong>
+        <span>Exhaust heat &le;255 °C (big cargo / container ships)</span>
+      </button>
+      <button type="button" class="regime-btn" data-regime="electric_zero_heat">
+        <strong>Electric / Wind</strong>
+        <span>Zero engine waste heat (100% electrical)</span>
+      </button>
     </div>
-    <div class="top-actions">
-      <a class="btn btn-primary" href="nozzles.html">3D Nozzle Gallery</a>
-      <a class="btn" href="https://github.com/jcnossen/mcb-sim/blob/main/docs/BENCH_BLUEPRINT.md" target="_blank" rel="noopener">Bench Blueprint</a>
-      <button id="themeBtn" class="btn" type="button" title="Switch light/dark theme">Light Mode</button>
-      <a class="btn" href="https://github.com/jcnossen/mcb-sim" target="_blank" rel="noopener">GitHub Repo</a>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Method &amp; Single-Nozzle Details</th>
+            <th class="right">kW<sub>el</sub> / GW Cooling &middot; Motor Heat Taken</th>
+          </tr>
+        </thead>
+        <tbody id="rankBody"></tbody>
+      </table>
     </div>
-  </header>
 
-  <!-- Split Workbench -->
-  <main class="workbench">
-
-    <!-- LEFT: Sticky 7-Lever Control Rail -->
-    <aside class="control-rail" aria-label="Atomizer and atmosphere controls">
-      <div class="rail-head">
-        <span class="rail-title">7 Non-CAD Energy Levers</span>
-        <span id="regimeTag" class="regime-tag">Effervescent</span>
-      </div>
-
-      <div id="presetGrid" class="preset-grid"></div>
-
-      <div class="lever-group">
-        <div class="lever">
-          <div class="lever-top">
-            <label for="sAirP">1. Gas / Air Pressure</label>
-            <span id="vAirP" class="lever-val">15.0 MPa · 0 kW</span>
-          </div>
-          <input id="sAirP" type="range" min="0" max="20" step="0.1" value="15" />
-          <div class="lever-hint"><span>0.05 sparge</span><span>1.2 steam · 15–20 efferv.</span></div>
-        </div>
-
-        <div class="lever">
-          <div class="lever-top">
-            <label for="sGlr">2. Gas-to-Liquid Ratio (GLR)</label>
-            <span id="vGlr" class="lever-val">1.00 kg/kg</span>
-          </div>
-          <input id="sGlr" type="range" min="0" max="2.0" step="0.05" value="1.0" />
-          <div id="glrHint" class="lever-hint"><span>0 off</span><span>0.3–1.0 sweet spot</span></div>
-        </div>
-
-        <div class="lever">
-          <div class="lever-top">
-            <label for="sLiqP">3. Seawater Pressure</label>
-            <span id="vLiqP" class="lever-val">15.0 MPa · 0 kW</span>
-          </div>
-          <input id="sLiqP" type="range" min="0.1" max="50" step="0.1" value="15" />
-          <div id="liqHint" class="lever-hint"><span>0.2 feed</span><span>24–50 Rayleigh MEMS</span></div>
-        </div>
-
-        <div class="lever">
-          <div class="lever-top">
-            <label for="sTemp">4. Seawater Heating</label>
-            <span id="vTemp" class="lever-val">20 °C · 0 kW</span>
-          </div>
-          <input id="sTemp" type="range" min="20" max="380" step="2" value="20" />
-          <div id="tempHint" class="lever-hint"><span>2-stroke ≤255°C · 4-stroke ≤365°C</span><span>374° supercrit</span></div>
-        </div>
-
-        <div class="lever">
-          <div class="lever-top">
-            <label for="sVolt">5. High Voltage (Electrospray)</label>
-            <span id="vVolt" class="lever-val">0.0 kV · 0 kW</span>
-          </div>
-          <input id="sVolt" type="range" min="0" max="15" step="0.2" value="0" />
-          <div class="lever-hint"><span>0 off</span><span>3.5–12 kV Taylor cone</span></div>
-        </div>
-
-        <div class="lever">
-          <div class="lever-top">
-            <label for="sWind">6. Relative Air / Rotor Speed</label>
-            <span id="vWind" class="lever-val">12 m/s · 0 kW</span>
-          </div>
-          <input id="sWind" type="range" min="5" max="500" step="5" value="12" />
-          <div id="rotorHint" class="lever-hint"><span>Natural ocean wind (12 m/s)</span><span>P0: 1.0 bar</span></div>
-        </div>
-
-        <div class="lever">
-          <div class="lever-top">
-            <label for="sUltra">7. Ultrasonic Frequency</label>
-            <span id="vUltra" class="lever-val">0 MHz · 0 kW</span>
-          </div>
-          <input id="sUltra" type="range" min="0" max="100" step="1" value="0" />
-          <div class="lever-hint"><span>0 off · Lang's eq</span><span>~90 MHz for 200 nm</span></div>
-        </div>
-      </div>
-
-      <div class="env-box" style="padding:10px 11px;display:flex;flex-direction:column;gap:8px;">
-        <div class="lever">
-          <div class="lever-top">
-            <label for="engineMode">Ship Engine Waste-Heat Source</label>
-            <span id="vEngineCap" class="lever-val">≤255 °C</span>
-          </div>
-          <select id="engineMode">
-            <option value="2stroke" selected>2-Stroke Cargo Diesel (exhaust ≤270 °C)</option>
-            <option value="4stroke">4-Stroke Vessel/Ferry (exhaust ≤380 °C)</option>
-            <option value="none">Paid Heat (No Engine Waste-Heat Credit)</option>
-          </select>
-        </div>
-        <div class="lever" id="enginePowerRow">
-          <div class="lever-top">
-            <label for="sEngMW">Engine Shaft Power (P<sub>eng</sub>)</label>
-            <span id="vEngMW" class="lever-val">5.0 MW</span>
-          </div>
-          <input id="sEngMW" type="range" min="0.5" max="25.0" step="0.5" value="5.0" />
-          <div class="lever-hint"><span>0.5 MW boat</span><span>5 MW ferry</span><span>15–25 MW cargo</span></div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:4px;border-top:1px solid var(--border);font-size:11.5px;">
-          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;" title="Removes Ca2+/SO4^2- to prevent CaSO4 scale above 110 C (+2.2 MPa NF pump)">
-            <input id="chkSoftened" type="checkbox" checked />
-            <span>NF Softening</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;" title="Enclosed shaped centrifugal rotor (exact Rothalpy W_exit < U, disk windage)">
-            <input id="chkShrouded" type="checkbox" />
-            <span>Shrouded Rotor</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;" title="Replace air compressor with engine waste-heat economizer steam (~1.2 MPa)">
-            <input id="chkSteam" type="checkbox" />
-            <span>Waste-Heat Steam</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;" title="Co-inject spray into remaining post-economizer exhaust stack for buoyancy">
-            <input id="chkExhaustLoft" type="checkbox" />
-            <span>Exhaust Lofting</span>
-          </label>
-        </div>
-      </div>
-
-      <details class="env-box">
-        <summary>Marine Boundary Layer &amp; Cooling Goal</summary>
-        <div class="env-inner">
-          <div class="lever">
-            <div class="lever-top">
-              <label for="sUpdraft">Cloud-Base Updraft (w)</label>
-              <span id="vUpdraft" class="lever-val">0.35 m/s</span>
-            </div>
-            <input id="sUpdraft" type="range" min="0.10" max="1.00" step="0.05" value="0.35" />
-          </div>
-          <div class="lever">
-            <div class="lever-top">
-              <label for="sRH">Ambient Humidity (RH)</label>
-              <span id="vRH" class="lever-val">80%</span>
-            </div>
-            <input id="sRH" type="range" min="60" max="95" step="1" value="80" />
-          </div>
-          <div class="lever">
-            <div class="lever-top">
-              <label for="sBgNd">Background Cloud Drops (N<sub>d0</sub>)</label>
-              <span id="vBgNd" class="lever-val">80 /cm³</span>
-            </div>
-            <input id="sBgNd" type="range" min="30" max="220" step="10" value="80" />
-          </div>
-          <div class="lever">
-            <div class="lever-top"><label for="targetForcing">Radiative Cooling Target</label></div>
-            <select id="targetForcing">
-              <option value="0.139" selected>IMO 2020 Sulfur Offset (−0.139 W/m²)</option>
-              <option value="0.50">Regional Hemispheric Cooling (−0.50 W/m²)</option>
-              <option value="3.70">Full 2×CO₂ Offset (−3.70 W/m²)</option>
-            </select>
-          </div>
-        </div>
-      </details>
-    </aside>
-
-    <!-- RIGHT: Always-Visible Results & Interactive Visualizations -->
-    <section class="stage" aria-label="Live simulation outputs">
-
-      <!-- KPI Strip -->
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label">Net Power / 10<sup>15</sup> CCN/s</div>
-          <div id="kpiPower" class="kpi-val">—</div>
-          <div id="kpiPowerSub" class="kpi-sub">—</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Dry Mode vs. Köhler d<sub>crit</sub></div>
-          <div id="kpiSize" class="kpi-val">—</div>
-          <div id="kpiSizeSub" class="kpi-sub">—</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Cloud &Delta;Albedo &amp; Leverage</div>
-          <div id="kpiAlbedo" class="kpi-val">—</div>
-          <div id="kpiAlbedoSub" class="kpi-sub">—</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Plume Loft &amp; Clog Risk</div>
-          <div id="kpiPlume" class="kpi-val">—</div>
-          <div id="kpiPlumeSub" class="kpi-sub">—</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Fleet for Target Cooling</div>
-          <div id="kpiFleet" class="kpi-val">—</div>
-          <div id="kpiFleetSub" class="kpi-sub">—</div>
-        </div>
-      </div>
-
-      <!-- View Switcher Tabs -->
-      <nav class="tab-bar" role="tablist">
-        <button class="tab-btn" role="tab" aria-selected="true" data-tab="winners">1. Critic-Verified Winners (40-Bin GPU)</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="plume">2. Live Plume &amp; Microphysics</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="pareto">3. 6D Pareto Trade-Off Map</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="rl">4. 6D Gradient &amp; Q-Learning</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="fleet">5. IMO 2020 &amp; Updraft Sensitivity</button>
-      </nav>
-
-      <!-- TAB 1: Critic-Verified 40-Bin CUDA GPU Winners & Benchmarks -->
-      <div id="pane-winners" class="view-pane active">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2 class="panel-title">Critic-Verified Global Optimization Winners &mdash; Tier 1 Shop-Buildable Metal vs. Tier 2 Exotic Benchmarks</h2>
-              <p class="panel-sub">5-iteration multidisciplinary audit (<strong>VERDICT: SIMULATION_OPTIMUM_REACHED</strong>) &middot; 40-bin Smoluchowski coagulation + Köhler cloud activation + 10,000-sample independent joint CUDA GPU Monte Carlo &middot; Normalized to 10<sup>15</sup> usable CCN/s (deck &le;50 m², clog &le;4.5, complexity &le;6.0).</p>
-            </div>
-            <div style="display:flex;gap:8px;flex-shrink:0;">
-              <a class="btn btn-primary" href="nozzles.html">Explore 3D Cutaways</a>
-              <a class="btn" href="https://github.com/jcnossen/mcb-sim/blob/main/docs/BENCH_BLUEPRINT.md" target="_blank" rel="noopener">CAD &amp; Bench Protocol</a>
-            </div>
-          </div>
-
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
-            <div id="regimeSwitcher" class="regime-switcher" style="margin-bottom:0;">
-              <button type="button" class="regime-pill active" data-regime="diesel_4stroke_waste_heat">4-Stroke Diesel (&le;365 °C Exhaust)</button>
-              <button type="button" class="regime-pill" data-regime="diesel_2stroke_waste_heat">2-Stroke Diesel (&le;255 °C Exhaust)</button>
-              <button type="button" class="regime-pill" data-regime="electric_zero_heat">Electric / Wind (Zero Waste Heat)</button>
-            </div>
-            <span style="font-size:12px;color:var(--muted);">Click any method row to open its interactive 3D cutaway nozzle</span>
-          </div>
-
-          <div id="winnerHero" class="winner-hero"></div>
-
-          <div style="overflow-x:auto;">
-            <table class="data-table comp-2col">
-              <thead>
-                <tr>
-                  <th>Method &amp; Single-Nozzle Details (Click any row for 3D model)</th>
-                  <th style="text-align:right;">Cooling Factor (W<sub>cool</sub> / W<sub>el</sub>) &middot; kW<sub>el</sub>/GW &middot; Motor Heat Taken</th>
-                </tr>
-              </thead>
-              <tbody id="winnersTableBody"></tbody>
-            </table>
-          </div>
-
-          <div id="memsGapNote" class="mems-gap-note"></div>
-        </div>
-      </div>
-
-      <!-- TAB 2: Live Animated Plume + Size Distribution + Power Breakdown -->
-      <div id="pane-plume" class="view-pane">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2 class="panel-title">Live Marine Boundary-Layer Plume &amp; Stratocumulus Cross-Section</h2>
-              <p id="plumeCaption" class="panel-sub">Real-time particle trajectories sampled from the active 5-lever droplet distribution.</p>
-            </div>
-            <div style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);">
-              <span><span class="dot" style="background:var(--teal);"></span>Activated CCN (&ge; d<sub>crit</sub>)</span>
-              <span><span class="dot" style="background:var(--muted);"></span>Unactivated (&lt; d<sub>crit</sub>)</span>
-              <span><span class="dot" style="background:var(--coral);"></span>Oversized Tail (&gt; 400 nm)</span>
-            </div>
-          </div>
-          <canvas id="plumeCanvas" style="height:260px;"></canvas>
-        </div>
-
-        <div class="two-col">
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h3 class="panel-title">Dry Salt Distribution &amp; Köhler Activation Cutoff</h3>
-                <p id="distCaption" class="panel-sub">—</p>
-              </div>
-            </div>
-            <canvas id="distCanvas" style="height:215px;"></canvas>
-          </div>
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h3 class="panel-title">Power Budget by Lever (kW / 10<sup>15</sup> CCN/s)</h3>
-                <p id="energyCaption" class="panel-sub">—</p>
-              </div>
-            </div>
-            <canvas id="energyCanvas" style="height:215px;"></canvas>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h3 class="panel-title">Ship Engine Waste-Heat Availability vs. Temperature (% of Motor Shaft Power)</h3>
-              <p id="engineHeatCaption" class="panel-sub">—</p>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--muted);">
-              <span><span class="dot" style="background:#f97316;"></span>Exhaust Gas</span>
-              <span><span class="dot" style="background:#38bdf8;"></span>Charge-Air</span>
-              <span><span class="dot" style="background:#2dd4bf;"></span>Jacket Water</span>
-              <span><span class="dot" style="background:#22c55e;"></span>Lube Oil</span>
-              <span><strong style="color:var(--text);">--</strong> Cascaded Cap (20°C&rarr;T)</span>
-            </div>
-          </div>
-          <canvas id="engineHeatCanvas" style="height:230px;cursor:crosshair;"></canvas>
-        </div>
-      </div>
-
-      <!-- TAB 2: 6D Pareto Trade-Off Map -->
-      <div id="pane-pareto" class="view-pane">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2 class="panel-title">6D Trade-Off Space &amp; Pareto Frontier</h2>
-              <p class="panel-sub">Click any canonical regime dot to load it into the 7 sliders &amp; marine toggles. Diamond tracks your live state.</p>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-size:12px;color:var(--muted);">X-Axis:</span>
-              <select id="xAxisSelect" style="width:auto;">
-                <option value="clogRisk">Clogging &amp; Fouling Risk (0–10)</option>
-                <option value="complexity">Hardware Complexity (0–10)</option>
-                <option value="footprint">Deck Footprint (m², log)</option>
-                <option value="gsd">Droplet Size Spread (GSD)</option>
-                <option value="leverage">Climate Leverage COP (W<sub>cool</sub>/W<sub>in</sub>, log)</option>
-              </select>
-            </div>
-          </div>
-          <canvas id="paretoCanvas" style="height:370px;cursor:crosshair;"></canvas>
-          <div id="paretoLegend" class="legend-row"></div>
-        </div>
-      </div>
-
-      <!-- TAB 3: Live Q-Learning RL Agent -->
-      <div id="pane-rl" class="view-pane">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2 class="panel-title">In-Browser 6D Optimizers: Projected Gradient Descent &amp; Q-Learning</h2>
-              <p class="panel-sub">Strictly feasible 6D optimization over (P<sub>gas</sub>, GLR, P<sub>liq</sub>, T, V, v<sub>air</sub>) using your active engine, NF softening, rotor shroud, steam, and lofting settings.</p>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-size:12px;color:var(--muted);">Objective:</span>
-              <select id="rlObjective" style="width:auto;">
-                <option value="power" selected>Minimize Net Power (kW)</option>
-                <option value="leverage">Maximize Climate Leverage (COP)</option>
-              </select>
-            </div>
-          </div>
-          <div class="rl-controls">
-            <label class="rl-field">
-              <span>Max Clogging &amp; Scale Risk</span>
-              <select id="rlMaxClog">
-                <option value="10">10 (Any, incl. 0.5 µm MEMS)</option>
-                <option value="4.5" selected>4.5 (Practical Marine)</option>
-                <option value="3.2">3.2 (Rugged &ge; 150 µm)</option>
-              </select>
-            </label>
-            <label class="rl-field">
-              <span>Max Complexity (0–10)</span>
-              <select id="rlMaxComp">
-                <option value="10">10 (Any)</option>
-                <option value="6" selected>6.0 (Practical Vessel)</option>
-                <option value="4.5">4.5 (Simple / No HV)</option>
-              </select>
-            </label>
-            <label class="rl-field">
-              <span>Max Deck Footprint (m²)</span>
-              <select id="rlMaxArea">
-                <option value="150">150 m² (Large Cargo Deck)</option>
-                <option value="45" selected>45 m² (Compact Ship)</option>
-                <option value="22">22 m² (Small Boat)</option>
-              </select>
-            </label>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button id="runGdBtn" class="btn btn-primary" type="button" style="flex:1;justify-content:center;padding:8px 10px;">
-                6D Gradient Descent
-              </button>
-              <button id="runRlBtn" class="btn" type="button" style="flex:1;justify-content:center;padding:8px 10px;">
-                6D Q-Learning
-              </button>
-            </div>
-          </div>
-
-          <div class="two-col">
-            <div>
-              <canvas id="rlCanvas" style="height:220px;"></canvas>
-            </div>
-            <div id="rlLog" class="rl-log">Click <strong>6D Gradient Descent</strong> (multi-start continuous, strict feasibility) or <strong>6D Q-Learning</strong> to find the optimal operating point and animate the sliders.</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 4: IMO 2020 & Fleet Scaling -->
-      <div id="pane-fleet" class="view-pane">
-        <div class="two-col">
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h2 class="panel-title">Updraft Sensitivity: Albedo &Delta;A<sub>c</sub> &amp; Köhler d<sub>crit</sub></h2>
-                <p class="panel-sub">Shows how cloud brightening scales with marine updraft speed (w) for your current spray distribution.</p>
-              </div>
-            </div>
-            <canvas id="updraftCanvas" style="height:250px;"></canvas>
-          </div>
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h2 class="panel-title">Global Deployment Comparison (Current vs. Baselines)</h2>
-                <p id="fleetTableSub" class="panel-sub">—</p>
-              </div>
-            </div>
-            <div style="overflow-x:auto;">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>System</th>
-                    <th>Power/Unit</th>
-                    <th>Leverage COP</th>
-                    <th>Units Needed</th>
-                    <th>Fleet MW</th>
-                    <th>Seawater</th>
-                  </tr>
-                </thead>
-                <tbody id="fleetTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </section>
-  </main>
+    <div class="foot-note">
+      <span>Critic-verified 40-bin CUDA GPU optimization (10,000 Monte Carlo samples; clog &le;4.5, complexity &le;6.0, deck &le;50 m²).</span>
+      <span>ROBUST = shop-buildable CNC/3D-printed metal (&ge;80% MC feasible) &middot; MARG = needs bench R&amp;D &middot; TIER 2 = clean-room/membrane ceiling (0% feasible).</span>
+    </div>
+  </div>
 
   <script>
-    // =========================================================================
-    // 1. CRITIC-APPROVED 7-LEVER ATOMIZATION + 1ST-LAW CLOUD/PLUME ENGINE
-    //    Exact 1:1 mirror of src/mcb_sim/physics.py & src/mcb_sim/cloud.py
-    // =========================================================================
-    const SIGMA_20 = 0.0728;
-    const RHO_W = 1025;
-    const RHO_AIR_0 = 1.2;
-    const DRY_RATIO = 0.250;
-    const TARGET_CCN = 1e15;
-    const THERMO_FLOOR_KW = 0.0092; // True monodisperse 1e15 @ 200 nm wet (0.25 L/m)
-    const REF_20LPM_KW = 0.73;      // 20 L/min @ 200 nm wet reference surface energy
-    const KAPPA_NACL = 1.28;
-    const LATENT_VAP = 2.45e6;
-    const SOLAR_TOA = 340.0;
-    const ATM_TRANS = 0.70;
-    const EARTH_AREA = 5.10e14;
-
-    function erf(x) {
-      const sign = x >= 0 ? 1 : -1;
-      x = Math.abs(x);
-      const t = 1 / (1 + 0.3275911 * x);
-      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
-      return sign * y;
-    }
-
-    function smoothstep(x, e0, e1) {
-      if (e1 <= e0) return x >= e1 ? 1 : 0;
-      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-      return t * t * (3 - 2 * t);
-    }
-
-    function lognormalCDF(d, cmd, gsd) {
-      const s = Math.max(0.05, Math.log(gsd));
-      const z = (Math.log(Math.max(1e-9, d)) - Math.log(Math.max(1e-9, cmd))) / (s * Math.SQRT2);
-      return 0.5 * (1 + erf(z));
-    }
-
-    function surfaceTension(T_C) {
-      if (T_C >= 373.5) return 0.0015;
-      const Tc = 647.096;
-      const Tk = Math.max(273.15, T_C + 273.15);
-      const tau = Math.max(0, (Tc - Tk) / Tc);
-      const sigW = 0.2358 * Math.pow(tau, 1.256) * (1 - 0.625 * tau);
-      return Math.max(0.0015, sigW * (SIGMA_20 / 0.07274));
-    }
-
-    function satPressureMPa(T_C) {
-      if (T_C <= 100) return 0.101325;
-      const Tc = 647.096, Pc = 22.064, Tk = T_C + 273.15;
-      if (Tk >= Tc) return Math.min(30, Pc + 0.25 * (Tk - Tc));
-      const tau = 1 - Tk / Tc;
-      const ex = (Tc / Tk) * (
-        -7.85951783 * tau + 1.84408259 * Math.pow(tau, 1.5) - 11.7866497 * Math.pow(tau, 3)
-        + 22.6807411 * Math.pow(tau, 3.5) - 15.9618719 * Math.pow(tau, 4) + 1.80122502 * Math.pow(tau, 7.5)
-      );
-      return Pc * Math.exp(ex);
-    }
-
-    function seawaterEnthalpyKjKg(tempC) {
-      if (tempC <= 20) return 0;
-      let h = 4.0 * (tempC - 20);
-      if (tempC > 180) h += 0.0045 * Math.pow(tempC - 180, 2);
-      if (tempC > 290) h += 0.048 * Math.pow(tempC - 290, 2);
-      return h;
-    }
-
-    function multistageCompressorKjKg(pMPa, etaIso = 0.72) {
-      const pr = Math.max(1.01, pMPa / 0.1013);
-      if (pr <= 1.02) return 0;
-      const nStages = Math.max(1, Math.min(4, 1 + Math.log(pr) / Math.log(4.5)));
-      const prStage = Math.pow(pr, 1 / nStages);
-      const wIsen = nStages * 3.5 * 0.287 * 293 * (Math.pow(prStage, 0.4 / 1.4) - 1);
-      return wIsen / etaIso;
-    }
-
-    function kohlerCriticalDryNm(supersatPct) {
-      const sFrac = Math.max(1e-4, supersatPct / 100);
-      const A = 2.1e-9;
-      const dM = Math.pow((4 * A * A * A) / (27 * KAPPA_NACL * sFrac * sFrac), 1 / 3);
-      return Math.max(12, Math.min(500, dM * 1e9));
-    }
-
-    const ENGINE_PROFILES = {
-      '2stroke': {
-        name: '2-Stroke Slow-Speed Cargo Diesel',
-        shortName: '2-Stroke Cargo',
-        pinchC: 15,
-        hxEff: 0.80,
-        streams: [
-          { key: 'exhaust', label: 'Exhaust Gas', tMax: 270, tMin: 115, frac: 0.28, color: '#f97316' },
-          { key: 'charge_air', label: 'Charge-Air Cooler', tMax: 185, tMin: 45, frac: 0.30, color: '#38bdf8' },
-          { key: 'jacket', label: 'Jacket Water', tMax: 90, tMin: 72, frac: 0.16, color: '#2dd4bf' },
-          { key: 'lube_oil', label: 'Lube Oil', tMax: 62, tMin: 45, frac: 0.08, color: '#22c55e' }
-        ]
-      },
-      '4stroke': {
-        name: '4-Stroke Medium-Speed Vessel Diesel',
-        shortName: '4-Stroke Vessel',
-        pinchC: 15,
-        hxEff: 0.80,
-        streams: [
-          { key: 'exhaust', label: 'Exhaust Gas', tMax: 380, tMin: 120, frac: 0.40, color: '#f97316' },
-          { key: 'charge_air', label: 'Charge-Air Cooler', tMax: 195, tMin: 50, frac: 0.28, color: '#38bdf8' },
-          { key: 'jacket', label: 'Jacket Water', tMax: 92, tMin: 75, frac: 0.22, color: '#2dd4bf' },
-          { key: 'lube_oil', label: 'Lube Oil', tMax: 65, tMin: 48, frac: 0.10, color: '#22c55e' }
-        ]
-      }
+    const DATA = {
+      diesel_4stroke_waste_heat: [
+        { id: 'flash_delaval', status: 'ROBUST', name: '2-Stage NF Flash de Laval', sub: '158.7 W/noz · 100.1 mL/m · 220 µm metal · 12.7 MW cool/noz · 79.6% MC feas · 0 kW compressor', kwGw: 12.5, mcP50: '13.7', whGw: 151 },
+        { id: 'warm_effervescent', status: 'ROBUST', name: 'Warm Effervescent (22 MPa)', sub: '223.9 W/noz · 23.9 mL/m · 150 µm metal · 3.5 MW cool/noz · 88.2% MC feas · 4-stage air comp', kwGw: 64.3, mcP50: '67.7', whGw: 61 },
+        { id: 'hot_ro_flash', status: 'MARG', name: 'Hot-RO Blend Flash (Zero NF)', sub: '335.1 W/noz · 215.8 mL/m · 257 µm metal · 14.7 MW cool/noz · 69.5% MC feas · lowest complexity', kwGw: 22.7, mcP50: '23.7', whGw: 282 },
+        { id: 'hybrid_flash_effervescent', status: 'MARG', name: 'Air-Seeded Flash de Laval', sub: '336.4 W/noz · 114.6 mL/m · 519 µm Ti-Gr7 · 14.1 MW cool/noz · 39.5% MC feas · hot-O₂ corrosion', kwGw: 23.9, mcP50: '26.2', whGw: 130 },
+        { id: 'preheated_flow_blurring', status: 'REJECTED', name: 'Preheated CNC Flow-Blurring', sub: '1,184 W/noz · 85.3 mL/m · D=794/H=199 µm · fails deck (66 m²) & >1 MW air', kwGw: 259.8, mcP50: null, whGw: 133 },
+        { id: 'steam_ejector_flash', status: 'REJECTED', name: 'EGE Steam Ejector Flash', sub: '841 W/noz · 37.9 mL/m · 766 µm · fails deck (130 m²): steam condenses in brine', kwGw: 535.3, mcP50: null, whGw: 694 },
+        { id: 'crossflow_rayleigh', status: 'TIER 2', name: 'Crossflow Rayleigh Silicon MEMS', sub: '0.66 µW/pore · 0.87 µm · 85.4M pores · 0% feas (clog 4.9, clean-room fab, 10:1 RO)', kwGw: 8.6, mcP50: '9.5', whGw: 28 },
+        { id: 'cots_membrane_rayleigh', status: 'TIER 2', name: 'COTS Track-Etched Membrane', sub: '0.59 µW/pore · 0.82 µm · 162.6M pores · 0% feas (clog 4.9, 68 m² deck)', kwGw: 15.2, mcP50: null, whGw: 90 },
+        { id: 'flow_focusing', status: 'TIER 2', name: 'Aerodynamic Flow-Focusing (EFF)', sub: '0.11 W/tip · 55 µm + 7.2 kV · 2.90M tips · 0% feas (complexity 10/10)', kwGw: 47.9, mcP50: null, whGw: 0 }
+      ],
+      diesel_2stroke_waste_heat: [
+        { id: 'flash_delaval', status: 'ROBUST', name: '2-Stage NF Flash de Laval + Trim', sub: '635.4 W/noz · 142.8 mL/m · 220 µm metal · 17.6 MW cool/noz · 87.2% MC feas · 84% WH + elec trim', kwGw: 36.1, mcP50: '39.2', whGw: 128 },
+        { id: 'warm_effervescent', status: 'ROBUST', name: 'Warm Effervescent (22 MPa)', sub: '223.9 W/noz · 23.9 mL/m · 150 µm metal · 3.5 MW cool/noz · 88.1% MC feas · low motor heat', kwGw: 64.3, mcP50: '67.7', whGw: 61 },
+        { id: 'hybrid_flash_effervescent', status: 'MARG', name: 'Air-Seeded Flash de Laval', sub: '272.3 W/noz · 91.8 mL/m · 472 µm Ti-Gr7 · 11.5 MW cool/noz · 40.5% MC feas · 240 °C (0 trim, R&D)', kwGw: 23.7, mcP50: '26.0', whGw: 127 },
+        { id: 'hot_ro_flash', status: 'MARG', name: 'Hot-RO Blend Flash (Zero NF)', sub: '1,418 W/noz · 187.3 mL/m · 225 µm metal · 14.8 MW cool/noz · 59.9% MC feas · needs 323 °C (>255 °C cap)', kwGw: 96.1, mcP50: '100.7', whGw: 164 },
+        { id: 'preheated_flow_blurring', status: 'REJECTED', name: 'Preheated CNC Flow-Blurring', sub: '1,184 W/noz · 85.3 mL/m · D=794/H=199 µm · fails deck (66 m²)', kwGw: 259.8, mcP50: null, whGw: 133 },
+        { id: 'steam_ejector_flash', status: 'REJECTED', name: 'EGE Steam Ejector Flash', sub: '1,136 W/noz · 37.9 mL/m · 766 µm · fails deck (130 m²)', kwGw: 712.3, mcP50: null, whGw: 489 },
+        { id: 'crossflow_rayleigh', status: 'TIER 2', name: 'Crossflow Rayleigh Silicon MEMS', sub: '0.66 µW/pore · 0.87 µm · 85.4M pores · 0% feas (clog 4.9, clean-room fab)', kwGw: 8.5, mcP50: '9.4', whGw: 28 },
+        { id: 'cots_membrane_rayleigh', status: 'TIER 2', name: 'COTS Track-Etched Membrane', sub: '0.59 µW/pore · 0.82 µm · 162.6M pores · 0% feas (clog 4.9, 68 m² deck)', kwGw: 15.2, mcP50: null, whGw: 89 },
+        { id: 'flow_focusing', status: 'TIER 2', name: 'Aerodynamic Flow-Focusing (EFF)', sub: '0.11 W/tip · 55 µm + 7.2 kV · 2.90M tips · 0% feas (complexity 10/10)', kwGw: 47.9, mcP50: null, whGw: 0 }
+      ],
+      electric_zero_heat: [
+        { id: 'warm_effervescent', status: 'ROBUST', name: 'Lorenz-HP Warm Effervescent', sub: '277.5 W/noz · 20.2 mL/m · 150 µm metal · 3.6 MW cool/noz · 89.4% MC feas · 99 °C CO₂ HP (no NF)', kwGw: 76.5, mcP50: '80.0', whGw: 0 },
+        { id: 'flash_delaval', status: 'ROBUST', name: '2-Stage NF Flash de Laval (Electric)', sub: '2,905 W/noz · 146.8 mL/m · 220 µm metal · 19.3 MW cool/noz · 84.4% MC feas · paid 287 °C heat', kwGw: 150.9, mcP50: '164.1', whGw: 0 },
+        { id: 'hybrid_flash_effervescent', status: 'MARG', name: 'Air-Seeded Flash (Electric)', sub: '2,162 W/noz · 119.0 mL/m · 531 µm Ti-Gr7 · 14.4 MW cool/noz · 39.8% MC feas · paid 241 °C heat', kwGw: 150.2, mcP50: '164.3', whGw: 0 },
+        { id: 'hot_ro_flash', status: 'MARG', name: 'Hot-RO Blend Flash (Electric)', sub: '4,207 W/noz · 210.2 mL/m · 241 µm metal · 16.1 MW cool/noz · 70.6% MC feas · paid 323 °C heat', kwGw: 262.2, mcP50: '275.1', whGw: 0 },
+        { id: 'preheated_flow_blurring', status: 'REJECTED', name: 'Preheated CNC Flow-Blurring', sub: '1,756 W/noz · 85.2 mL/m · D=794/H=199 µm · fails deck (66 m²)', kwGw: 403.9, mcP50: null, whGw: 0 },
+        { id: 'steam_ejector_flash', status: 'REJECTED', name: 'EGE Steam Ejector Flash', sub: '1,878 W/noz · 37.8 mL/m · 766 µm · fails deck (130 m²)', kwGw: 1226.5, mcP50: null, whGw: 0 },
+        { id: 'crossflow_rayleigh', status: 'TIER 2', name: 'Crossflow Rayleigh Silicon MEMS', sub: '0.73 µW/pore · 0.87 µm · 83.1M pores · 0% feas (6.8× zero-heat ceiling)', kwGw: 10.6, mcP50: '11.8', whGw: 0 },
+        { id: 'flow_focusing', status: 'TIER 2', name: 'Aerodynamic Flow-Focusing (EFF)', sub: '0.11 W/tip · 55 µm + 7.2 kV · 2.92M tips · 0% feas (complexity 10/10)', kwGw: 47.9, mcP50: null, whGw: 0 },
+        { id: 'cots_membrane_rayleigh', status: 'TIER 2', name: 'COTS Track-Etched Membrane', sub: '3.88 µW/pore · 0.82 µm · 162.6M pores · 0% feas (clog 4.9, 68 m² deck)', kwGw: 111.9, mcP50: null, whGw: 0 }
+      ]
     };
 
-    function engineHeatAvailability(engineType, tempC) {
-      const prof = ENGINE_PROFILES[engineType] || ENGINE_PROFILES['2stroke'];
-      const out = { exhaust: 0, charge_air: 0, jacket: 0, lube_oil: 0, total: 0 };
-      prof.streams.forEach(s => {
-        const share = Math.max(0, Math.min(1, (s.tMax - (tempC + prof.pinchC)) / (s.tMax - s.tMin)));
-        out[s.key] = s.frac * share;
-        out.total += out[s.key];
-      });
-      return out;
+    let activeRegime = 'diesel_4stroke_waste_heat';
+
+    function badgeClass(s) {
+      if (s === 'ROBUST') return 'b-robust';
+      if (s === 'MARG') return 'b-marg';
+      if (s === 'REJECTED') return 'b-rej';
+      return 'b-bench';
     }
 
-    const _cascTables = {};
-    function ensureCascadedTable(engineType) {
-      if (_cascTables[engineType]) return _cascTables[engineType];
-      const prof = ENGINE_PROFILES[engineType] || ENGINE_PROFILES['2stroke'];
-      const tCap = prof.streams[0].tMax - prof.pinchC;
-      const avail20 = engineHeatAvailability(engineType, 20).total;
-      const table = [];
-      for (let t = 0; t <= 404; t++) {
-        let val = 0;
-        if (t <= 20) val = avail20 * prof.hxEff;
-        else if (t < tCap) {
-          const hTarget = seawaterEnthalpyKjKg(t);
-          let pinchLim = avail20;
-          for (let i = 1; i < 20; i++) {
-            const tStar = 20 + (t - 20) * (i / 20);
-            const fAbove = (hTarget - seawaterEnthalpyKjKg(tStar)) / hTarget;
-            if (fAbove > 0.01) {
-              pinchLim = Math.min(pinchLim, engineHeatAvailability(engineType, tStar).total / fAbove);
-            }
-          }
-          const margin = Math.max(0, tCap - t);
-          val = prof.hxEff * pinchLim * (margin / (margin + 20));
-        }
-        table.push(val);
-      }
-      _cascTables[engineType] = table;
-      return table;
-    }
-
-    function engineCascadedCapFrac(engineType, tempC) {
-      const table = ensureCascadedTable(engineType);
-      const tc = Math.max(0, Math.min(403, tempC));
-      const i0 = Math.floor(tc);
-      const f = tc - i0;
-      return table[i0] * (1 - f) + table[i0 + 1] * f;
-    }
-
-    function computeWasteHeatCoverage(engineCfg, tempC, waterDemandKW, steamDemandKW = 0, steamTempC = 185) {
-      const mode = engineCfg?.mode || 'none';
-      const powerMW = engineCfg?.powerMW ?? 5.0;
-      const refType = mode === 'none' ? '2stroke' : mode;
-      const prof = ENGINE_PROFILES[refType];
-      const tCap = prof.streams[0].tMax - prof.pinchC;
-      const pEngKW = Math.max(0, powerMW) * 1000;
-      const exhaustTotalKW = pEngKW * prof.streams[0].frac;
-      const availPct = engineHeatAvailability(refType, tempC).total * 100;
-      const totalDemandKW = waterDemandKW + steamDemandKW;
-
-      if (mode === 'none' || totalDemandKW <= 0 || pEngKW <= 0) {
-        return { freeKW: 0, netPaidKW: totalDemandKW, preheatC: 20, availPct, exhaustTotalKW, exhaustUsedKW: 0 };
-      }
-
-      let freeSteamKW = 0, exhaustUsedKW = 0;
-      if (steamDemandKW > 0 && steamTempC < tCap) {
-        const steamAvailKW = pEngKW * engineHeatAvailability(mode, steamTempC).exhaust * prof.hxEff;
-        freeSteamKW = Math.min(steamDemandKW, steamAvailKW);
-        exhaustUsedKW += freeSteamKW;
-      }
-
-      let bestFreeWaterKW = 0, bestTPre = 20;
-      const tCaCeil = 160;
-      const hCa = seawaterEnthalpyKjKg(tCaCeil);
-      if (waterDemandKW > 0 && tempC > 22) {
-        const tHi = Math.min(tempC, tCap);
-        const hTot = seawaterEnthalpyKjKg(tempC);
-        if (tHi > 20 && hTot > 0) {
-          for (let i = 1; i <= 24; i++) {
-            const tPre = 20 + (tHi - 20) * (i / 24);
-            let capKW = pEngKW * engineCascadedCapFrac(mode, tPre);
-            if (freeSteamKW > 0 && tPre > tCaCeil) {
-              const hPre = seawaterEnthalpyKjKg(tPre);
-              const fAboveCa = Math.max(1e-6, (hPre - hCa) / hPre);
-              const hiExhAvail = pEngKW * engineHeatAvailability(mode, tCaCeil).exhaust * prof.hxEff;
-              const hiExhRem = Math.max(0, hiExhAvail - freeSteamKW);
-              capKW = Math.min(capKW, hiExhRem / fAboveCa);
-            }
-            const reqKW = waterDemandKW * (seawaterEnthalpyKjKg(tPre) / hTot);
-            const got = Math.min(capKW, reqKW);
-            if (got > bestFreeWaterKW) { bestFreeWaterKW = got; bestTPre = tPre; }
-          }
-        }
-        if (bestTPre > tCaCeil && hTot > 0) {
-          const hPreBest = seawaterEnthalpyKjKg(bestTPre);
-          const exhFracWater = Math.max(0, (hPreBest - hCa) / Math.max(1, hPreBest));
-          exhaustUsedKW = Math.min(exhaustTotalKW, exhaustUsedKW + bestFreeWaterKW * exhFracWater);
-        }
-      }
-
-      const totalFreeKW = freeSteamKW + bestFreeWaterKW;
-      const netPaidKW = (totalDemandKW - totalFreeKW) + 0.05 * totalFreeKW;
-      return { freeKW: totalFreeKW, netPaidKW, preheatC: bestTPre, availPct, exhaustTotalKW, exhaustUsedKW };
-    }
-
-    function evaluateDesign(params, opts) {
-      const engineCfg = opts?.engine || { mode: '2stroke', powerMW: 5.0 };
-      const softened = opts?.softened ?? true;
-      const shrouded = opts?.shrouded ?? false;
-      const steamAssisted = opts?.steamAssisted ?? false;
-
-      const airP = Math.max(0, params.airP);
-      const liqP = Math.max(0.05, params.liqP);
-      const tempC = Math.max(0, Math.min(400, params.tempC));
-      const voltKV = Math.max(0, params.voltKV);
-      const windV = Math.max(1, params.windV);
-      const glr = Math.max(0, Math.min(2.5, params.glr ?? 0.70));
-      const ultraMHz = Math.max(0, Math.min(120, params.ultraMHz ?? 0.0));
-
-      const sigma = surfaceTension(tempC);
-      const sigRatio = sigma / SIGMA_20;
-      const pSat = satPressureMPa(tempC);
-      const liqPEff = tempC > 102 ? Math.max(liqP, pSat * 1.12) : liqP;
-
-      // Exact Rothalpy Rotating Nozzle Physics (relative enthalpy rises by ONLY U^2 / (2 cp) -> W_exit < U)
-      const rotorBlend = smoothstep(windV, 50, 80);
-      let rotorTipAirBar, rotorExitVelMs, rhoExitAir, rotorCentrifLiqMPa;
-      if (windV > 50) {
-        const t0Rel = 293 + (windV * windV) / (2 * 1005);
-        rotorTipAirBar = Math.pow(1 + 0.78 * (windV * windV) / (2 * 1005 * 293), 3.5);
-        const prInv = Math.pow(1 / Math.max(1.0001, rotorTipAirBar), 0.4 / 1.4);
-        const wExitRel = Math.sqrt(Math.max(0, 2 * 0.90 * 1005 * t0Rel * (1 - prInv)));
-        const tExitK = Math.max(250, t0Rel - (wExitRel * wExitRel) / (2 * 1005));
-        rhoExitAir = RHO_AIR_0 * (293 / tExitK);
-        rotorExitVelMs = windV * (1 - rotorBlend) + wExitRel * rotorBlend;
-        rotorCentrifLiqMPa = (0.5 * RHO_W * windV * windV / 1e6) * rotorBlend;
-      } else {
-        rotorTipAirBar = 1.0 + (0.5 * RHO_AIR_0 * windV * windV) / 1e5;
-        rotorExitVelMs = windV;
-        rhoExitAir = RHO_AIR_0;
-        rotorCentrifLiqMPa = 0;
-      }
-      const liqPTip = Math.max(liqPEff, rotorCentrifLiqMPa);
-
-      const isBubble = (airP >= 0.01 && airP <= 0.45 && glr >= 0.10 && liqP <= 1.5 && tempC <= 85 && voltKV < 2.0 && windV <= 35 && ultraMHz < 0.5 && !steamAssisted);
-      const mechanisms = [];
-
-      // Lever 1 + 6: Twin-Fluid Effervescent (Air or Waste-Heat Steam, saturating Sovani GLR)
-      const pGasEff = steamAssisted ? Math.min(airP, 1.8) : airP;
-      let effGate = 0;
-      if (pGasEff > 0.35 && glr >= 0.02) {
-        const glrS = Math.max(0.02, glr);
-        effGate = smoothstep(pGasEff, 0.35, 0.70) * smoothstep(glrS, 0.02, 0.08);
-        const glrFactor = Math.pow((1 + 0.35 / glrS) / 1.35, 0.42);
-        const steamBonus = steamAssisted ? 0.86 : 1.0;
-        const dWetEff = 202 * Math.pow(15 / pGasEff, 0.36) * glrFactor * Math.pow(sigRatio, 0.45) * steamBonus;
-        const gsdEff = 2.01 + 0.14 * Math.max(0, 0.35 - glrS) - 0.06 * Math.min(1, Math.max(0, glrS - 0.8)) - 0.14 * (1 - sigRatio);
-        const tailEff = 8.4 * Math.pow(sigRatio, 0.35) * Math.pow((1 + 0.15 / glrS) / 1.15, 0.25);
-        mechanisms.push({
-          name: steamAssisted ? 'Waste-Heat Steam Twin-Fluid' : 'Effervescent',
-          dWet: Math.max(105, dWetEff),
-          gsd: Math.max(1.62, Math.min(2.30, gsdEff)),
-          orificeUm: 200,
-          tailMult: tailEff,
-          strength: Math.pow(pGasEff / 4.5, 1.35) * Math.pow(glrS / 0.70, 0.45) * effGate
-        });
-      }
-
-      let rBubbleM = 0.0014;
-      if (isBubble) {
-        rBubbleM = Math.max(0.0009, Math.min(0.0022, 0.0014 * Math.pow(0.12 / Math.max(0.02, airP), 0.12)));
-        const dWetBub = 255 * Math.pow(sigRatio, 0.35) * Math.pow(rBubbleM / 0.0014, 0.25);
-        mechanisms.push({
-          name: 'Bubble-Bursting + Wind',
-          dWet: Math.max(170, dWetBub),
-          gsd: 1.72,
-          orificeUm: 500,
-          tailMult: 1.85,
-          strength: 2.5
-        });
-      }
-
-      const rayGate = smoothstep(liqP, 1.5, 4.0)
-        * (1 - smoothstep(pGasEff, 0.35, 1.0) * smoothstep(glr, 0.02, 0.08))
-        * (1 - smoothstep(tempC, 105, 145))
-        * (1 - smoothstep(voltKV, 2.5, 4.0))
-        * (1 - smoothstep(windV, 45, 80));
-      if (rayGate > 0.02) {
-        const dWetRay = 265 * Math.pow(20 / Math.max(1, liqP), 0.70) * Math.pow(sigRatio, 0.45);
-        const orifRay = Math.max(0.5, (dWetRay / 1.89) / 1000 * 3.0);
-        mechanisms.push({
-          name: 'Rayleigh Micro-Jet',
-          dWet: Math.max(120, dWetRay),
-          gsd: 1.16,
-          orificeUm: orifRay,
-          tailMult: 1.08,
-          strength: 3.0 * rayGate
-        });
-      }
-
-      if (tempC > 105) {
-        const superheat = Math.max(5, tempC - 100);
-        const thGate = smoothstep(tempC, 105, 130);
-        const dWetTh = 215 * Math.pow(274 / superheat, 0.85);
-        const gsdTh = 1.96 - 0.10 * Math.min(1, superheat / 274);
-        mechanisms.push({
-          name: tempC >= 355 ? 'Supercritical Flash' : 'Flash-Boiling (de Laval)',
-          dWet: Math.max(145, dWetTh),
-          gsd: gsdTh,
-          orificeUm: 180,
-          tailMult: tempC >= 355 ? 4.6 : 5.2,
-          strength: Math.pow(superheat / 105, 1.45) * thGate
-        });
-      }
-
-      if (voltKV > 2.0) {
-        const esGate = smoothstep(voltKV, 2.0, 4.0);
-        const dWetES = 225 * Math.pow(6 / Math.max(2, voltKV), 1.05) * Math.pow(sigRatio, 0.45);
-        mechanisms.push({
-          name: 'Electrospray (Taylor Cone)',
-          dWet: Math.max(115, dWetES),
-          gsd: 1.30,
-          orificeUm: 35,
-          tailMult: 1.25,
-          strength: Math.pow(voltKV / 3.8, 1.4) * esGate
-        });
-      }
-
-      if (windV > 35) {
-        const aeroGate = smoothstep(windV, 35, 65);
-        const vShear = shrouded ? rotorExitVelMs : windV;
-        const dWeberNm = (12 * sigma / (rhoExitAir * Math.pow(Math.max(10, vShear), 2))) * 1e9;
-        const sheetFactor = Math.max(0.48, 1 - 0.010 * Math.min(52, liqPTip));
-        const dWetAero = Math.max(260, dWeberNm * 0.30 * sheetFactor);
-        const rName = (shrouded && windV > 60) ? 'Shrouded Shaped Rotor' : (windV >= 280 ? 'Transonic/Supersonic Rotor' : 'High-Speed Air Shear');
-        mechanisms.push({
-          name: rName,
-          dWet: dWetAero,
-          gsd: shrouded ? 2.06 : 2.14,
-          orificeUm: 250,
-          tailMult: shrouded ? 6.2 : 6.6,
-          strength: Math.pow(vShear / 210, 1.8) * aeroGate
-        });
-      }
-
-      if (ultraMHz > 0.2) {
-        const usGate = smoothstep(ultraMHz, 0.2, 1.0);
-        const fHz = ultraMHz * 1e6;
-        const dLangNm = 0.34 * Math.pow((8 * Math.PI * sigma) / (RHO_W * fHz * fHz), 1 / 3) * 1e9;
-        mechanisms.push({
-          name: 'Ultrasonic Capillary-Wave',
-          dWet: Math.max(140, dLangNm),
-          gsd: 1.32,
-          orificeUm: 300,
-          tailMult: 1.30,
-          strength: 2.2 * usGate
-        });
-      }
-
-      if (mechanisms.length === 0) {
-        const dWeberNm = (12 * sigma / (RHO_AIR_0 * windV * windV)) * 1e9;
-        mechanisms.push({
-          name: 'Passive Wind Shear',
-          dWet: Math.min(200000, dWeberNm * 0.5),
-          gsd: 2.2,
-          orificeUm: 500,
-          tailMult: 3.0,
-          strength: 1.0
-        });
-      }
-
-      mechanisms.sort((a, b) => a.dWet - b.dWet);
-      const weights = [];
-      let invD = 0, wGsd = 0, wTail = 0, wSum = 0, wEs = 0, wUs = 0, wRayInv = 0, logOrifInvSum = 0;
-      mechanisms.forEach(m => {
-        const w = Math.max(1e-9, m.strength) / Math.pow(m.dWet / mechanisms[0].dWet, 1.35);
-        const wInv = w / m.dWet;
-        weights.push(w);
-        invD += wInv;
-        logOrifInvSum += wInv * Math.log10(Math.max(0.4, m.orificeUm));
-        wGsd += w * m.gsd;
-        wTail += w * m.tailMult;
-        wSum += w;
-        if (m.name.includes('Electrospray')) wEs += w;
-        else if (m.name.includes('Ultrasonic')) wUs += w;
-        else if (m.name.includes('Rayleigh')) wRayInv += wInv;
-      });
-
-      const normW = weights.map(w => w / wSum).sort((a, b) => b - a);
-      let synergy = 1.0;
-      if (normW.length >= 2) {
-        const s1 = normW[0], s2 = normW[1];
-        synergy = 1.0 - 0.10 * ((4 * s1 * s2) / Math.max(1e-9, (s1 + s2) * (s1 + s2))) * Math.min(1, s1 + s2);
-      }
-
-      const dWetCMD = Math.max(95, (wSum / invD) * synergy);
-      const gsd = Math.max(1.14, Math.min(2.35, wGsd / wSum));
-      const tailMult = Math.max(1.02, wTail / wSum);
-      const dDryCMD = dWetCMD * DRY_RATIO;
-
-      const ranked = mechanisms.map((m, i) => ({ w: weights[i], m })).sort((a, b) => b.w - a.w);
-      const dominantName = (ranked.length >= 2 && (ranked[1].w / wSum) >= 0.22)
-        ? `Hybrid: ${ranked[0].m.name.split(' ')[0]} + ${ranked[1].m.name.split(' ')[0]}`
-        : ranked[0].m.name;
-
-      const usableFrac = Math.max(0.0005, lognormalCDF(1000, dDryCMD, gsd) - lognormalCDF(30, dDryCMD, gsd));
-      const shroudSurvival = shrouded ? (1 - 0.25 * rotorBlend) : 1.0;
-      const totalDropsPerSec = (TARGET_CCN / usableFrac) / shroudSurvival;
-      const lnS = Math.log(gsd);
-      const vSingleMean = (Math.PI / 6) * Math.pow(dWetCMD * 1e-9, 3) * Math.exp(4.5 * lnS * lnS) * tailMult;
-      const Q_water = totalDropsPerSec * vSingleMean;
-      const mDotWater = Q_water * RHO_W;
-
-      // 1. Twin-Fluid Gas (Multi-Stage Intercooled Air OR Waste-Heat Steam OR Lhuissier-Villermaux Bubble Conservation)
-      let pAirKW = 0, steamThermDemandKW = 0, steamTempC = 185, mDotAir = 0, bubbleAreaM2 = 0;
-      if (pGasEff > 0.35 && glr >= 0.02) {
-        mDotAir = mDotWater * glr;
-        if (steamAssisted) {
-          steamTempC = 100 + 80 * Math.min(1.2, Math.pow(pGasEff / 1.0, 0.32));
-          steamThermDemandKW = mDotAir * 2700;
-          pAirKW = 0;
-        } else {
-          pAirKW = mDotAir * multistageCompressorKjKg(pGasEff, 0.72);
-        }
-      } else if (isBubble) {
-        const nFilmPerBubble = 180 * Math.pow(rBubbleM / 0.0015, 1.5);
-        const nBubblesS = totalDropsPerSec / nFilmPerBubble;
-        const vBubble = (4 / 3) * Math.PI * Math.pow(rBubbleM, 3);
-        const qAirM3s = nBubblesS * vBubble;
-        mDotAir = qAirM3s * RHO_AIR_0;
-        const dpSpargePa = Math.max(3000, airP * 1e6);
-        pAirKW = (qAirM3s * dpSpargePa) / 0.65 / 1000;
-        bubbleAreaM2 = nBubblesS * Math.PI * rBubbleM * rBubbleM * 0.08;
-      }
-
-      // 2. Seawater Pump + Smooth NF Softening + Breakup-Weighted Orifice & Rayleigh Ultrafiltration
-      const liqPExtPump = Math.max(0.15, liqPEff - rotorCentrifLiqMPa);
-      let pLiqKW = (Q_water * (liqPExtPump * 1e6)) / 0.75 / 1000;
-      const nfBlend = softened
-        ? ((steamAssisted && steamThermDemandKW > 0) ? 1.0 : smoothstep(tempC, 75, 95))
-        : 0.0;
-      const pNfKW = ((Q_water * 2.2e6) / 0.72 / 1000) * nfBlend;
-      pLiqKW += pNfKW;
-
-      const minOrificeUm = Math.pow(10, logOrifInvSum / Math.max(1e-12, invD));
-      const rayBreakupShare = wRayInv / Math.max(1e-12, invD);
-      pLiqKW += Q_water * 12000 * rayBreakupShare;
-
-      // 3. Thermal Heating + Optional Waste-Heat Steam (2nd-Law Engine Cascade)
-      const pThermWaterKW = tempC > 21 ? mDotWater * seawaterEnthalpyKjKg(tempC) : 0;
-      const pThermKW = pThermWaterKW + steamThermDemandKW;
-      const whCov = computeWasteHeatCoverage(engineCfg, tempC, pThermWaterKW, steamThermDemandKW, steamTempC);
-      const pThermFreeKW = whCov.freeKW;
-      const pThermCountedKW = whCov.netPaidKW;
-      const enginePreheatC = whCov.preheatC;
-      const engineHeatAvailPct = whCov.availPct;
-      const exhaustRemKW = Math.max(0, whCov.exhaustTotalKW - whCov.exhaustUsedKW);
-
-      // 4. Electrospray (Per-tip Q/N_tips scaling, corona onset + bipolar neutralizer + pitch area)
-      let pVoltKW = 0, esAreaM2 = 0;
-      if (voltKV > 2.0) {
-        const esShare = Math.min(1, wEs / Math.max(1e-9, wSum));
-        const tipsNeeded = Math.max(1, (totalDropsPerSec / 1e9) * esShare);
-        const qPerTipLmin = (Q_water * 60000 * esShare) / tipsNeeded;
-        const iPerTipA = 6.5e-6 * Math.sqrt(Math.max(0.25, qPerTipLmin / 6e-7)) * Math.pow(voltKV / 6, 0.8);
-        const coronaKW = 4.0 * Math.pow(Math.max(0, voltKV - 7), 1.3);
-        pVoltKW = ((tipsNeeded * iPerTipA * (voltKV * 1000)) / 0.65 / 1000) * 1.35 + coronaKW;
-        esAreaM2 = tipsNeeded * (0.0025 * 0.0025);
-      }
-
-      // 5. Aerodynamic / Fan / Rotating Shaped-Nozzle (Continuous nRotors)
-      let pAeroKW = 0, rotorEulerKW = 0, rotorDragKW = 0;
-      const nRotors = Math.max(1, Math.min(20, Q_water / 0.0005));
-      if (windV <= 15) {
-        pAeroKW = isBubble ? 2.0 : 8.0;
-      } else if (windV <= 50) {
-        pAeroKW = 8 + 0.002 * Math.pow(windV - 10, 2.4);
-      } else {
-        const fanP = 8 + 0.002 * Math.pow(Math.min(60, windV) - 10, 2.4);
-        let mDotAirRotor = 0;
-        if (shrouded) {
-          rotorDragKW = nRotors * (0.0045 * RHO_AIR_0 * 0.45 * 0.45 * Math.pow(windV, 3)) / 0.85 / 1000;
-          mDotAirRotor = mDotWater * Math.max(0.25, glr);
-        } else {
-          const M = windV / 343;
-          const cd = M < 0.78 ? 0.018 : (M < 1.05 ? 0.018 + 0.12 * Math.pow((M - 0.78) / 0.27, 2) : 0.145);
-          const blades = Math.max(2, Math.min(16, 2 * nRotors));
-          rotorDragKW = (blades * (0.125 * RHO_AIR_0 * cd * 0.05 * 1.0 * Math.pow(windV, 3)) / 1000) / 0.85;
-          mDotAirRotor = mDotWater * glr;
-        }
-        if (mDotAir === 0 && mDotAirRotor > 0) mDotAir = mDotAirRotor;
-        rotorEulerKW = ((mDotAirRotor + mDotWater) * windV * windV) / 0.78 / 1000;
-        pAeroKW = fanP * (1 - rotorBlend) + (8.0 + rotorDragKW + rotorEulerKW) * rotorBlend;
-      }
-
-      // 6. Ultrasonic MHz Viscous Acoustic Heating
-      let pUltraKW = 0;
-      if (ultraMHz > 0.2) {
-        const usShare = Math.min(1, wUs / Math.max(1e-9, wSum));
-        pUltraKW = (Q_water * 60000) * 12.0 * Math.pow(ultraMHz, 1.55) * Math.max(0.2, usShare);
-      }
-
-      const pTotalKW = pAirKW + pLiqKW + pThermCountedKW + pVoltKW + pAeroKW + pUltraKW;
-      const pGrossKW = pAirKW + pLiqKW + pThermKW + pVoltKW + pAeroKW + pUltraKW;
-
-      // Smooth Clogging & CaSO4 / NaCl Scaling Risk
-      const logOrif = Math.log10(Math.max(0.4, Math.min(600, minOrificeUm)));
-      const baseClog = Math.max(1.2, Math.min(9.5, 8.8 - 2.75 * logOrif));
-      let scalingRisk = 0;
-      if (softened) {
-        scalingRisk += 0.9 * smoothstep(tempC, 180, 320);
-        scalingRisk += 4.2 * smoothstep(tempC, 345, 385);
-      } else {
-        scalingRisk += 2.8 * smoothstep(tempC, 92, 130);
-        scalingRisk += 4.2 * smoothstep(tempC, 125, 220);
-        scalingRisk += 1.8 * smoothstep(tempC, 250, 360);
-      }
-      const clogRisk = Math.min(10, Math.max(0.5, baseClog + scalingRisk));
-
-      let complexity = 1.5;
-      complexity += (steamAssisted ? 1.5 : 1.8) * Math.min(1, pGasEff / 15) * effGate;
-      if (liqPEff > 3) complexity += 1.2 * Math.min(1, (liqPEff - 3) / 25);
-      complexity += 2.4 * smoothstep(tempC, 100, 370);
-      complexity += 0.9 * nfBlend;
-      complexity += 4.8 * smoothstep(voltKV, 2.0, 6.5) + 1.2 * smoothstep(voltKV, 6.5, 14.0);
-      complexity += (shrouded ? 4.5 : 3.8) * smoothstep(windV, 100, 460);
-      complexity += 2.8 * smoothstep(ultraMHz, 1.0, 60.0);
-      complexity += 3.2 * (1 - smoothstep(minOrificeUm, 1.0, 10.0));
-      complexity = Math.min(10, Math.max(1, complexity));
-
-      let emitterSpanM2 = 6.0, machineryM2 = 2.0;
-      if (isBubble) {
-        emitterSpanM2 = Math.max(12, bubbleAreaM2);
-        machineryM2 += 0.02 * pAirKW;
-      }
-      if (effGate > 0) {
-        machineryM2 += (4.0 + 0.015 * pAirKW + 0.20 * (Q_water * 60000)) * effGate;
-        emitterSpanM2 = Math.max(emitterSpanM2, 6.0 + (2.0 + 0.15 * (Q_water * 60000)) * effGate);
-      }
-      const thermGate = smoothstep(pThermKW, 2, 20);
-      if (thermGate > 0) machineryM2 += (4.0 + 0.018 * pThermKW) * thermGate;
-      if (nfBlend > 0) machineryM2 += (4.0 + 0.12 * (Q_water * 60000)) * nfBlend;
-      if (esAreaM2 > 0) {
-        emitterSpanM2 = Math.max(emitterSpanM2, esAreaM2);
-        machineryM2 += 6.0 * smoothstep(voltKV, 2.0, 3.5);
-      }
-      if (rotorBlend > 0.01) {
-        machineryM2 += (shrouded ? 8.0 : 14.0) * rotorBlend * (1 + 0.15 * (nRotors - 1));
-        emitterSpanM2 = Math.max(emitterSpanM2, 10.0 * rotorBlend);
-      }
-      if (ultraMHz > 0.2) machineryM2 += (4.0 + 0.01 * pUltraKW) * smoothstep(ultraMHz, 0.2, 1.0);
-
-      const footprintM2 = Math.max(4, machineryM2 + emitterSpanM2);
-      const plumeSpanM2 = Math.max(6, Math.min(5000, emitterSpanM2));
-      const usableVolFrac = Math.min(0.99, lognormalCDF(200, dDryCMD * Math.exp(3 * lnS * lnS), gsd) / tailMult);
-
-      return {
-        params: { airP, liqP, tempC, voltKV, windV, glr, ultraMHz },
-        dominantName, dWetCMD, dDryCMD, gsd, usableFrac, usableVolFrac,
-        Q_water_Lmin: Q_water * 60000, mDotWater, mDotAir, minOrificeUm, sigma,
-        pAirKW, pLiqKW, pNfKW, pThermKW, pThermFreeKW, pThermCountedKW,
-        enginePreheatC, engineHeatAvailPct, exhaustRemKW,
-        pVoltKW, pAeroKW, pUltraKW, pTotalKW, pGrossKW,
-        rotorEulerKW, rotorDragKW, rotorTipAirBar, rotorExitVelMs, rotorCentrifLiqMPa,
-        clogRisk, scalingRisk, complexity, footprintM2, plumeSpanM2
-      };
-    }
-
-    function simulateCloud(atom, env) {
-      const dilutionArea = Math.max(6, atom.plumeSpanM2);
-      const dilutionVel = Math.max(4, Math.min(40, Math.max(8, atom.params.windV * 0.25)));
-      const nTotalRate = TARGET_CCN / Math.max(0.0005, atom.usableFrac);
-      const concIndex = (nTotalRate / TARGET_CCN) / ((dilutionArea / 12) * (dilutionVel / 10));
-      const coagSurvival = Math.max(0.35, Math.min(0.98, 1 / (1 + 0.14 * concIndex)));
-
-      const evapCoolingKW = (atom.mDotWater * LATENT_VAP) / 1000;
-      const exhaustCreditKW = env.exhaustLoft ? Math.min(evapCoolingKW * 0.85, atom.exhaustRemKW * 0.55) : 0;
-      const netCoolingKW = Math.max(0, evapCoolingKW - exhaustCreditKW);
-      const rhFactor = Math.max(0.25, 1 - env.rh) / 0.20;
-      const buoyRatio = (netCoolingKW * rhFactor) / (4500 * Math.max(0.3, env.updraft / 0.35) * Math.sqrt(Math.min(200, dilutionArea) / 12));
-      const buoyancyLoft = Math.max(0.20, Math.min(0.97, 1 / (1 + 0.35 * Math.pow(buoyRatio, 1.3))));
-
-      const giantFrac = Math.max(0, 1 - lognormalCDF(300, atom.dDryCMD, atom.gsd));
-      const vaporSink = 1 + 1.8 * giantFrac + 0.35 * (env.bgNd / 80);
-      const sMaxPct = Math.max(0.05, Math.min(0.85, 0.28 * Math.pow(env.updraft / 0.35, 0.72) / Math.sqrt(vaporSink)));
-
-      const dCritNm = kohlerCriticalDryNm(sMaxPct);
-      const loAct = Math.max(30, dCritNm);
-      const pActInWindow = Math.max(0, lognormalCDF(600, atom.dDryCMD, atom.gsd) - lognormalCDF(loAct, atom.dDryCMD, atom.gsd));
-      const activationFrac = Math.max(0.01, Math.min(0.99, pActInWindow / Math.max(0.0005, atom.usableFrac)));
-      const fDrizzleSink = Math.max(0, 1 - lognormalCDF(600, atom.dDryCMD, atom.gsd));
-
-      const effCCN = TARGET_CCN * coagSurvival * buoyancyLoft * activationFrac;
-      const plumeArea = 1.8e9;
-      const plumeVolCm3 = plumeArea * 500 * 1e6;
-      const deltaNd = (effCCN * 12 * 3600) / plumeVolCm3;
-      const ndPerturbed = env.bgNd + deltaNd / (1 + 0.0025 * deltaNd);
-
-      const ac = 0.45;
-      let deltaAlbedo = (ac * (1 - ac) / 3) * Math.log(Math.max(1, ndPerturbed / Math.max(10, env.bgNd)));
-      deltaAlbedo = Math.max(0, deltaAlbedo * (1 - 0.55 * fDrizzleSink));
-
-      const localForcing = SOLAR_TOA * ATM_TRANS * deltaAlbedo;
-      const coolingMW = (localForcing * plumeArea) / 1e6;
-      const leverage = (coolingMW * 1000) / Math.max(0.5, atom.pTotalKW);
-
-      const targetCoolingMW = (env.targetForcing * EARTH_AREA) / 1e6;
-      const sprayersNeeded = targetCoolingMW / Math.max(1e-3, coolingMW);
-      const fleetPowerMW = (sprayersNeeded * atom.pTotalKW) / 1000;
-      const fleetSeawaterM3s = (sprayersNeeded * atom.Q_water_Lmin) / 60000;
-
-      return {
-        coagSurvival, evapCoolingKW, exhaustCreditKW, buoyancyLoft, sMaxPct, dCritNm, activationFrac,
-        ndPerturbed, deltaAlbedo, coolingMW, leverage, sprayersNeeded, fleetPowerMW, fleetSeawaterM3s
-      };
-    }
-
-    const PRESETS = [
-      { id: 'eff', name: 'Effervescent 15 MPa', color: '#f97316', params: { airP: 15, liqP: 15, tempC: 20, voltKV: 0, windV: 12, glr: 1.0, ultraMHz: 0 } },
-      { id: 'hybrid', name: 'Warm + 5 MPa Hybrid', color: '#2dd4bf', params: { airP: 5, liqP: 4, tempC: 210, voltKV: 0, windV: 12, glr: 0.55, ultraMHz: 0 } },
-      { id: 'flash', name: 'Flash-Boil 250 °C', color: '#f59e0b', params: { airP: 0, liqP: 6, tempC: 250, voltKV: 0, windV: 12, glr: 0, ultraMHz: 0 } },
-      { id: 'steam', name: 'Waste-Heat Steam', color: '#a78bfa', steam: true, params: { airP: 1.2, liqP: 4, tempC: 235, voltKV: 0, windV: 12, glr: 0.30, ultraMHz: 0 } },
-      { id: 'rayleigh', name: 'Rayleigh MEMS', color: '#38bdf8', params: { airP: 0, liqP: 24, tempC: 20, voltKV: 0, windV: 12, glr: 0, ultraMHz: 0 } },
-      { id: 'electro', name: 'Electrospray 6 kV', color: '#0ea5e9', params: { airP: 0, liqP: 0.4, tempC: 20, voltKV: 6, windV: 12, glr: 0, ultraMHz: 0 } },
-      { id: 'supercrit', name: 'Supercritical 374 °C', color: '#ef4444', params: { airP: 0, liqP: 25, tempC: 374, voltKV: 0, windV: 12, glr: 0, ultraMHz: 0 } },
-      { id: 'rotor', name: 'Shrouded Rotor 380', color: '#fb923c', shrouded: true, params: { airP: 0, liqP: 15, tempC: 20, voltKV: 0, windV: 380, glr: 0.35, ultraMHz: 0 } },
-      { id: 'bubble', name: 'Bubble-Burst (Real)', color: '#22c55e', params: { airP: 0.05, liqP: 0.2, tempC: 20, voltKV: 0, windV: 10, glr: 0.75, ultraMHz: 0 } },
-      { id: 'ultra', name: 'Ultrasonic 90 MHz', color: '#ec4899', params: { airP: 0, liqP: 0.2, tempC: 20, voltKV: 0, windV: 12, glr: 0, ultraMHz: 90 } }
-    ];
-
-    // =========================================================================
-    // 2. APPLICATION STATE & HELPERS
-    // =========================================================================
-    const state = {
-      params: { ...PRESETS[0].params },
-      env: { updraft: 0.35, rh: 0.80, bgNd: 80, targetForcing: 0.139, exhaustLoft: false },
-      opts: {
-        engine: { mode: '2stroke', powerMW: 5.0 },
-        softened: true,
-        shrouded: false,
-        steamAssisted: false
-      },
-      activePreset: 'flash',
-      activeTab: 'winners',
-      activeRegime: 'diesel_4stroke_waste_heat',
-      boatBudget: '100',
-      xAxis: 'clogRisk',
-      rlHistory: null,
-      rlTimer: null
-    };
-
-    // Exact Critic-verified Iteration 5 results from docs/benchmark_results.json (all 9 architectures, 40-bin CUDA GPU, 10k MC)
-    const CRITIC_BENCHMARKS = {
-      diesel_4stroke_waste_heat: {
-        title: '4-Stroke Marine Diesel Waste Heat (Post-Turbo Exhaust 320–380 °C, ≤365 °C after 15 K pinch)',
-        hero: {
-          name: '2-Stage NF Flash de Laval (Tier 1 ROBUST Winner)',
-          summary: 'Each single 220 µm CNC/DMLS Inconel 625 or Ti-6Al-4V nozzle draws just 158.7 W of ship electricity (+1,911 W free engine waste heat), sprays 100.1 mL/min, and generates 12.7 MW of reflected solar cooling equivalent! Zero air compressor, zero ultrasonics. Because 4-stroke marine diesels (e.g. Wärtsilä 32/46F) reject 320–380 °C post-turbo exhaust up the funnel, direct thermal flash-boiling captures ~70% of the clean-room MEMS ceiling.',
-          wNoz: '158.7 W', wNozSub: '100.1 mL/m · 12.7 MW cool/noz',
-          mc: '13.7 kW/GW', mcSub: 'Nom 12.5 · P10–P90: 7.4–24.4',
-          cop: '79,783×', copSub: '84.2 pJ/act CCN · 79.6% feas',
-          analogPreset: { engineMode: '4stroke', powerMW: 10.0, softened: true, steam: false, airP: 0, liqP: 8.1, tempC: 286, glr: 0 }
-        },
-        memsGap: 'Why 4-Stroke Ships Have 365 °C Exhaust & Why Flash Wins: Medium-speed 4-stroke marine diesels (Wärtsilä 32/46F) discharge 320–380 °C post-turbocharger exhaust (too costly to convert via steam turbines at ~15–20% Carnot efficiency, so most ships vent it). Using that heat directly at ~80% HX effectiveness lets rugged 220 µm metal Flash de Laval nozzles reach 13.7 kW/GW — within 1.44× of an unbuildable 85.4-million-pore clean-room silicon MEMS wafer (9.5 kW/GW, 0% feasible)!',
-        rows: [
-          { id: 'flash_delaval', status: 'ROBUST', arch: '2-Stage NF Flash de Laval', tier: 'Tier 1 CNC/DMLS (220 µm)', nRef: 364, kwRef: 57.77, whRef: 695.55, coolMwRef: 4608.9, qLpmRef: 36.43, kwGwNom: 12.53, mcP50: '13.7', cop: 79783, pjAct: 84.2, feas: '79.6%', why: 'Winner: 287 °C waste heat, 0 kW compressor.' },
-          { id: 'warm_effervescent', status: 'ROBUST', arch: 'Warm Effervescent (22 MPa)', tier: 'Tier 1 CNC/DMLS (150 µm)', nRef: 1028, kwRef: 230.15, whRef: 218.4, coolMwRef: 3580.4, qLpmRef: 24.56, kwGwNom: 64.28, mcP50: '67.7', cop: 15557, pjAct: 453.9, feas: '88.2%', why: 'Robust backup, but 22 MPa air compression costs 4× more electricity.' },
-          { id: 'hybrid_flash_effervescent', status: 'MARG', arch: 'Air-Seeded Flash de Laval', tier: 'Tier 1 R&D Hybrid (519 µm)', nRef: 368, kwRef: 123.79, whRef: 674.9, coolMwRef: 5189.2, qLpmRef: 42.18, kwGwNom: 23.85, mcP50: '26.2', cop: 41920, pjAct: 160.4, feas: '39.5%', why: 'Adds 4 MPa compressor + hot-O₂ chloride corrosion.' },
-          { id: 'hot_ro_flash', status: 'MARG', arch: 'Hot-RO Blend Flash (Zero NF)', tier: 'Tier 1 R&D Hybrid (257 µm)', nRef: 250, kwRef: 83.79, whRef: 1040.1, coolMwRef: 3685.4, qLpmRef: 53.96, kwGwNom: 22.73, mcP50: '23.7', cop: 43985, pjAct: 177.5, feas: '69.5%', why: 'Zero NF membranes, but 6.9:1 RO dilution lowers activation & draws high motor heat.' },
-          { id: 'preheated_flow_blurring', status: 'INFEAS', arch: 'Preheated CNC Flow-Blurring', tier: 'Tier 1 CNC (D=794/H=199 µm)', nRef: 896, kwRef: 1060.52, whRef: 542.6, coolMwRef: 4082.5, qLpmRef: 76.44, kwGwNom: 259.77, mcP50: '—', cop: 3850, pjAct: 1528.3, feas: '0.0%', why: 'Fails deck (66 m²): rugged H≥150 µm needs >1 MW air.' },
-          { id: 'steam_ejector_flash', status: 'INFEAS', arch: 'EGE Steam Ejector Flash', tier: 'Tier 1 CNC (766 µm)', nRef: 3000, kwRef: 2523.94, whRef: 3270.9, coolMwRef: 4714.7, qLpmRef: 113.66, kwGwNom: 535.33, mcP50: '—', cop: 1868, pjAct: 3203.4, feas: '0.0%', why: 'Fails deck (130 m²): steam condenses & consumes huge boiler heat.' },
-          { id: 'crossflow_rayleigh', status: 'BENCH', arch: 'Crossflow Rayleigh MEMS', tier: 'Tier 2 Silicon MEMS (0.87 µm)', nRef: 85430533, kwRef: 56.26, whRef: 183.1, coolMwRef: 6571.0, qLpmRef: 100.82, kwGwNom: 8.56, mcP50: '9.5', cop: 116796, pjAct: 67.0, feas: '0.0%', why: 'Theoretical ceiling, but 85.4M 0.87 µm pores clog & need silicon fabs.' },
-          { id: 'cots_membrane_rayleigh', status: 'BENCH', arch: 'COTS Track-Etched Membrane', tier: 'Tier 2 Membrane (0.82 µm)', nRef: 162615477, kwRef: 95.56, whRef: 563.0, coolMwRef: 6273.1, qLpmRef: 142.05, kwGwNom: 15.23, mcP50: '—', cop: 65646, pjAct: 119.6, feas: '0.0%', why: '162.6M 0.82 µm pores fail clog (4.9) & deck (68 m²).' },
-          { id: 'flow_focusing', status: 'BENCH', arch: 'Aerodynamic Flow-Focusing', tier: 'Tier 2 MEMS (55 µm + 7.2 kV)', nRef: 2902230, kwRef: 308.65, whRef: 0.0, coolMwRef: 6439.9, qLpmRef: 0.79, kwGwNom: 47.93, mcP50: '—', cop: 20866, pjAct: 376.6, feas: '0.0%', why: 'Complexity 10/10: needs 2.90 million HV micro-tips.' }
-        ]
-      },
-      diesel_2stroke_waste_heat: {
-        title: '2-Stroke Slow-Speed Cargo Diesel (Post-Turbo Exhaust 230–275 °C, ≤255 °C after 15 K pinch)',
-        hero: {
-          name: '2-Stage NF Flash de Laval + Electric Trim (Tier 1 ROBUST Winner)',
-          summary: 'Each single 220 µm nozzle draws 635.4 W electrical (427 W electric trim above the 255 °C exhaust cap + 2,244 W free engine preheat), sprays 142.8 mL/min, and generates 17.6 MW of reflected solar cooling equivalent! Achieves 87.2% Monte Carlo feasibility. High-upside R&D alternative: Air-Seeded Flash (272 W/noz at 240 °C) stays below the 2-stroke exhaust cap if bench tests tighten its ±22% droplet uncertainty.',
-          wNoz: '635.4 W', wNozSub: '142.8 mL/m · 17.6 MW cool/noz',
-          mc: '39.2 kW/GW', mcSub: 'Nom 36.1 · P10–P90: 20.7–71.5',
-          cop: '27,683×', copSub: '242.7 pJ/act CCN · 87.2% feas',
-          analogPreset: { engineMode: '2stroke', powerMW: 15.0, softened: true, steam: false, airP: 0, liqP: 10.2, tempC: 282, glr: 0 }
-        },
-        memsGap: '2-Stroke Trade-Off: Because slow-speed 2-stroke engines (MAN B&W / WinGD) already extract more mechanical work (~50% shaft efficiency), their post-turbo exhaust is cooler (~250–270 °C). Pure Flash uses small electric trim (39.2 kW/GW, 87% feasible), while Air-Seeded Flash (26.0 kW/GW, 40.5% feasible) is our #1 bench-test R&D target for 2-stroke fleets.',
-        rows: [
-          { id: 'flash_delaval', status: 'ROBUST', arch: '2-Stage NF Flash de Laval', tier: 'Tier 1 CNC/DMLS (220 µm)', nRef: 259, kwRef: 164.56, whRef: 581.1, coolMwRef: 4555.6, qLpmRef: 36.98, kwGwNom: 36.12, mcP50: '39.2', cop: 27683, pjAct: 242.7, feas: '87.2%', why: 'Robust winner: 84% free WH + electric trim beats Effervescent.' },
-          { id: 'warm_effervescent', status: 'ROBUST', arch: 'Warm Effervescent (22 MPa)', tier: 'Tier 1 CNC/DMLS (150 µm)', nRef: 1028, kwRef: 230.15, whRef: 218.5, coolMwRef: 3580.4, qLpmRef: 24.57, kwGwNom: 64.28, mcP50: '67.7', cop: 15557, pjAct: 453.9, feas: '88.1%', why: 'High reliability (88% feas), low motor heat, 1.7× higher kW/GW.' },
-          { id: 'hybrid_flash_effervescent', status: 'MARG', arch: 'Air-Seeded Flash de Laval', tier: 'Tier 1 R&D Hybrid (472 µm)', nRef: 451, kwRef: 122.79, whRef: 658.9, coolMwRef: 5178.3, qLpmRef: 41.39, kwGwNom: 23.71, mcP50: '26.0', cop: 42172, pjAct: 159.6, feas: '40.5%', why: 'Highest 2-stroke upside (240 °C, zero trim); needs bench validation.' },
-          { id: 'hot_ro_flash', status: 'MARG', arch: 'Hot-RO Blend Flash (Zero NF)', tier: 'Tier 1 R&D Hybrid (225 µm)', nRef: 262, kwRef: 371.56, whRef: 633.1, coolMwRef: 3867.2, qLpmRef: 49.07, kwGwNom: 96.08, mcP50: '100.7', cop: 10408, pjAct: 731.4, feas: '59.9%', why: '323 °C RO core exceeds 255 °C exhaust, requiring 335 kW electric.' },
-          { id: 'preheated_flow_blurring', status: 'INFEAS', arch: 'Preheated CNC Flow-Blurring', tier: 'Tier 1 CNC (D=794/H=199 µm)', nRef: 896, kwRef: 1060.52, whRef: 542.6, coolMwRef: 4082.5, qLpmRef: 76.44, kwGwNom: 259.77, mcP50: '—', cop: 3850, pjAct: 1528.3, feas: '0.0%', why: 'Fails deck (66 m²) & needs 1,184 W/noz air compression.' },
-          { id: 'steam_ejector_flash', status: 'INFEAS', arch: 'EGE Steam Ejector Flash', tier: 'Tier 1 CNC (766 µm)', nRef: 3000, kwRef: 3408.15, whRef: 2340.2, coolMwRef: 4785.0, qLpmRef: 113.65, kwGwNom: 712.25, mcP50: '—', cop: 1404, pjAct: 4236.8, feas: '0.0%', why: 'Fails deck (130 m²): steam condensation collapses breakup.' },
-          { id: 'crossflow_rayleigh', status: 'BENCH', arch: 'Crossflow Rayleigh MEMS', tier: 'Tier 2 Silicon MEMS (0.87 µm)', nRef: 85430533, kwRef: 56.26, whRef: 183.1, coolMwRef: 6609.7, qLpmRef: 100.82, kwGwNom: 8.51, mcP50: '9.4', cop: 117480, pjAct: 66.6, feas: '0.0%', why: '4.15× ceiling, but 85.4M 0.87 µm pores clog & need silicon fabs.' },
-          { id: 'cots_membrane_rayleigh', status: 'BENCH', arch: 'COTS Track-Etched Membrane', tier: 'Tier 2 Membrane (0.82 µm)', nRef: 162615477, kwRef: 95.56, whRef: 563.0, coolMwRef: 6305.9, qLpmRef: 142.05, kwGwNom: 15.15, mcP50: '—', cop: 65987, pjAct: 118.9, feas: '0.0%', why: '162.6M fragile 0.82 µm pores fail clog (4.9) & deck (68 m²).' },
-          { id: 'flow_focusing', status: 'BENCH', arch: 'Aerodynamic Flow-Focusing', tier: 'Tier 2 MEMS (55 µm + 7.2 kV)', nRef: 2902230, kwRef: 308.65, whRef: 0.0, coolMwRef: 6439.9, qLpmRef: 0.79, kwGwNom: 47.93, mcP50: '—', cop: 20866, pjAct: 376.6, feas: '0.0%', why: 'Complexity 10/10: 2.90 million HV micro-tips.' }
-        ]
-      },
-      electric_zero_heat: {
-        title: 'Electric / Wind Vessel (Zero Engine Waste Heat)',
-        hero: {
-          name: 'Lorenz-HP Warm Effervescent (Tier 1 ROBUST Winner)',
-          summary: 'Each single 150 µm CNC orifice (L/D = 1.50) draws 277.5 W electrical (223 W air compressor + 35 W transcritical CO₂ heat pump to 98.8 °C + 19 W pump/aux), sprays 20.2 mL/min with zero NF membranes needed below 100 °C, and generates 3.63 MW of reflected solar cooling equivalent! Beats Harrison (2025) ambient effervescent by 1.57× at 89.4% Monte Carlo feasibility.',
-          wNoz: '277.5 W', wNozSub: '20.2 mL/m · 3.63 MW cool/noz',
-          mc: '80.0 kW/GW', mcSub: 'Nom 76.5 · P10–P90: 40.3–150.9',
-          cop: '13,069×', copSub: '550.1 pJ/act CCN · 89.4% feas',
-          analogPreset: { engineMode: 'none', powerMW: 0.0, softened: true, steam: false, airP: 20.0, liqP: 20.0, tempC: 99, glr: 0.85 }
-        },
-        memsGap: 'Zero-Waste-Heat Takeaway: Without free engine heat, paying direct electricity to flash-boil water costs 2,905 W/nozzle (164 kW/GW). A CO₂ heat pump to 98.8 °C + 22 MPa effervescent cuts that in half (80 kW/GW, 89.4% feas). This is the one regime where future anti-fouling sub-micron micro-jet arrays (~11.8 kW/GW) would unlock a massive ~6.8× leap.',
-        rows: [
-          { id: 'warm_effervescent', status: 'ROBUST', arch: 'Lorenz-HP Warm Effervescent', tier: 'Tier 1 CNC/DMLS (150 µm)', nRef: 956, kwRef: 265.28, whRef: 0.0, coolMwRef: 3466.9, qLpmRef: 19.32, kwGwNom: 76.52, mcP50: '80.0', cop: 13069, pjAct: 550.1, feas: '89.4%', why: 'Winner: CO₂ HP (99 °C, no NF) beats electric Flash by 2.05×.' },
-          { id: 'flash_delaval', status: 'ROBUST', arch: '2-Stage NF Flash de Laval (Elec)', tier: 'Tier 1 CNC/DMLS (220 µm)', nRef: 236, kwRef: 685.54, whRef: 0.0, coolMwRef: 4542.8, qLpmRef: 34.63, kwGwNom: 150.91, mcP50: '164.1', cop: 6627, pjAct: 1024.3, feas: '84.4%', why: 'Paying 2.9 kW/nozzle of pure electricity to flash-boil doubles kW/GW.' },
-          { id: 'hybrid_flash_effervescent', status: 'MARG', arch: 'Air-Seeded Flash (Elec)', tier: 'Tier 1 R&D Hybrid (531 µm)', nRef: 357, kwRef: 771.76, whRef: 0.0, coolMwRef: 5139.6, qLpmRef: 42.47, kwGwNom: 150.16, mcP50: '164.3', cop: 6660, pjAct: 1013.0, feas: '39.8%', why: 'Same electric heating penalty (2.16 kW/noz) + 4 MPa compressor.' },
-          { id: 'hot_ro_flash', status: 'MARG', arch: 'Hot-RO Blend Flash (Elec)', tier: 'Tier 1 R&D Hybrid (241 µm)', nRef: 236, kwRef: 992.77, whRef: 0.0, coolMwRef: 3786.6, qLpmRef: 49.59, kwGwNom: 262.18, mcP50: '275.1', cop: 3814, pjAct: 2014.8, feas: '70.6%', why: 'Heating 41 L/min RO water electrically to 323 °C costs 4.2 kW/noz.' },
-          { id: 'preheated_flow_blurring', status: 'INFEAS', arch: 'Preheated CNC Flow-Blurring', tier: 'Tier 1 CNC (D=794/H=199 µm)', nRef: 897, kwRef: 1575.14, whRef: 0.0, coolMwRef: 3899.7, qLpmRef: 76.42, kwGwNom: 403.91, mcP50: '—', cop: 2476, pjAct: 2415.9, feas: '0.0%', why: 'Fails deck (66 m²) & needs 1,756 W/noz.' },
-          { id: 'steam_ejector_flash', status: 'INFEAS', arch: 'EGE Steam Ejector Flash', tier: 'Tier 1 CNC (766 µm)', nRef: 3000, kwRef: 5633.75, whRef: 0.0, coolMwRef: 4593.3, qLpmRef: 113.38, kwGwNom: 1226.51, mcP50: '—', cop: 815, pjAct: 7416.9, feas: '0.0%', why: 'Fails deck (130 m²): 5.6 MW electric steam boiler.' },
-          { id: 'crossflow_rayleigh', status: 'BENCH', arch: 'Crossflow Rayleigh MEMS', tier: 'Tier 2 Silicon MEMS (0.87 µm)', nRef: 83079605, kwRef: 61.02, whRef: 0.0, coolMwRef: 5738.3, qLpmRef: 100.87, kwGwNom: 10.63, mcP50: '11.8', cop: 94046, pjAct: 85.2, feas: '0.0%', why: '6.8× zero-heat ceiling, but 83.1M 0.87 µm pores clog & need silicon fabs.' },
-          { id: 'flow_focusing', status: 'BENCH', arch: 'Aerodynamic Flow-Focusing', tier: 'Tier 2 MEMS (55 µm + 7.2 kV)', nRef: 2919184, kwRef: 310.39, whRef: 0.0, coolMwRef: 6478.6, qLpmRef: 0.80, kwGwNom: 47.91, mcP50: '—', cop: 20872, pjAct: 376.1, feas: '0.0%', why: 'Complexity 10/10: 2.92M HV micro-tips.' },
-          { id: 'cots_membrane_rayleigh', status: 'BENCH', arch: 'COTS Track-Etched Membrane', tier: 'Tier 2 Membrane (0.82 µm)', nRef: 162614424, kwRef: 630.42, whRef: 0.0, coolMwRef: 5635.2, qLpmRef: 142.05, kwGwNom: 111.87, mcP50: '—', cop: 8939, pjAct: 895.2, feas: '0.0%', why: '162.6M 0.82 µm pores fail clog (4.9) & deck (68 m²).' }
-        ]
-      }
-    };
-
-    function fmtPerNozzlePower(w) {
-      if (w >= 1000) return `${(w / 1000).toFixed(2)} kW`;
-      if (w >= 1) return `${w.toFixed(1)} W`;
-      if (w >= 0.001) return `${(w * 1000).toFixed(1)} mW`;
-      return `${(w * 1e6).toFixed(2)} µW`;
-    }
-    function fmtPerNozzleCool(mw) {
-      if (mw >= 1) return `${mw.toFixed(2)} MW`;
-      if (mw >= 0.001) return `${(mw * 1000).toFixed(1)} kW`;
-      return `${(mw * 1e6).toFixed(0)} W`;
-    }
-
-    function renderWinnersTab() {
-      const cfg = CRITIC_BENCHMARKS[state.activeRegime] || CRITIC_BENCHMARKS.diesel_4stroke_waste_heat;
-      const h = cfg.hero;
-
-      document.getElementById('winnerHero').innerHTML = `
-        <div>
-          <span class="badge badge-robust">ROBUST TIER 1 WINNER</span>
-          <span class="badge badge-t1" style="margin-left:4px;">CNC / 3D-Printed Metal + COTS</span>
-          <h3>${h.name}</h3>
-          <p>${h.summary}</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="loadWinnerAnalogBtn" type="button" class="btn btn-primary">Load Analog in 7-Lever Plume View</button>
-            <a class="btn" href="nozzles.html">Inspect All 9 3D Cutaways</a>
-          </div>
-        </div>
-        <div class="winner-metrics">
-          <div class="wm-box"><div class="wm-k">Power / Single Nozzle</div><div class="wm-v">${h.wNoz}</div><div class="wm-s">${h.wNozSub}</div></div>
-          <div class="wm-box"><div class="wm-k">Cooling Efficiency (MC P50)</div><div class="wm-v">${h.mc}</div><div class="wm-s">${h.mcSub}</div></div>
-          <div class="wm-box"><div class="wm-k">Atmospheric Cooling COP</div><div class="wm-v">${h.cop}</div><div class="wm-s">${h.copSub}</div></div>
-        </div>
-      `;
-      document.getElementById('loadWinnerAnalogBtn').onclick = () => {
-        const a = h.analogPreset;
-        state.opts.engine.mode = a.engineMode;
-        if (a.powerMW > 0) state.opts.engine.powerMW = a.powerMW;
-        state.opts.softened = a.softened;
-        state.opts.steamAssisted = a.steam;
-        state.opts.shrouded = false;
-        state.params = { airP: a.airP, liqP: a.liqP, tempC: a.tempC, voltKV: 0, windV: 12, glr: a.glr, ultraMHz: 0 };
-        state.activePreset = null;
-        state.activeTab = 'plume';
-        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b.getAttribute('data-tab') === 'plume' ? 'true' : 'false'));
-        document.querySelectorAll('.view-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-plume'));
-        syncSliders();
-        renderAll();
-      };
-      const badgeCls = s => s === 'ROBUST' ? 'badge-robust' : (s === 'MARG' ? 'badge-marg' : 'badge-bench');
-      const badgeLbl = s => s === 'BENCH' ? 'TIER 2' : (s === 'INFEAS' ? 'REJECTED' : s);
-      document.getElementById('winnersTableBody').innerHTML = cfg.rows.map(r => {
-        const wPerNoz = (r.kwRef * 1000) / r.nRef;
-        const mlPerNoz = (r.qLpmRef * 1000) / r.nRef;
-        const coolMwPerNoz = r.coolMwRef / r.nRef;
-        const whPerGw = r.whRef / Math.max(1e-6, r.coolMwRef / 1000);
-        const flowTxt = mlPerNoz >= 0.1 ? `${mlPerNoz.toFixed(1)} mL/m` : `${(mlPerNoz * 1000).toFixed(2)} µL/m`;
-        const mcTxt = r.mcP50 === '—' ? '' : ` (MC ${r.mcP50})`;
-        const whTxt = whPerGw > 0.5 ? `${whPerGw.toFixed(0)} kW<sub>th</sub>/GW motor heat` : `0 kW<sub>th</sub>/GW motor heat`;
+    function render() {
+      const rows = DATA[activeRegime] || DATA.diesel_4stroke_waste_heat;
+      document.getElementById('rankBody').innerHTML = rows.map(r => {
+        const mcTxt = r.mcP50 ? `MC P50: ${r.mcP50}` : 'infeasible';
+        const whTxt = r.whGw > 0 ? `${r.whGw} kW<sub>th</sub>/GW motor heat` : '0 kW<sub>th</sub>/GW motor heat';
         return `
-        <tr onclick="window.location.href='nozzles.html#${r.id}'" title="Click to inspect ${r.arch} in interactive 3D">
-          <td>
-            <div class="m-title">
-              <span>${r.arch}</span>
-              <span class="badge ${badgeCls(r.status)}">${badgeLbl(r.status)}</span>
-              <span style="font-size:11px;font-weight:500;color:var(--muted);">${r.tier}</span>
-            </div>
-            <div class="m-sub">${fmtPerNozzlePower(wPerNoz)}/noz &middot; ${flowTxt}/noz &middot; ${fmtPerNozzleCool(coolMwPerNoz)} cool/noz &middot; Feas ${r.feas} &mdash; ${r.why}</div>
-          </td>
-          <td class="c-right">
-            <div class="c-cop">${r.cop.toLocaleString()}&times; <span class="c-go">3D &rarr;</span></div>
-            <div class="c-sub"><strong>${r.kwGwNom.toFixed(1)} kW<sub>el</sub>/GW</strong>${mcTxt} &middot; ${whTxt}</div>
-          </td>
-        </tr>`;
+          <tr onclick="window.location.href='nozzles.html#${r.id}'">
+            <td>
+              <div class="m-head">
+                <span>${r.name}</span>
+                <span class="badge ${badgeClass(r.status)}">${r.status}</span>
+              </div>
+              <div class="m-sub">${r.sub}</div>
+            </td>
+            <td class="right-cell">
+              <div class="metric-main">${r.kwGw.toFixed(1)} kW<sub>el</sub>/GW <span class="go-arrow">3D &rarr;</span></div>
+              <div class="metric-sub">${mcTxt} &middot; ${whTxt}</div>
+            </td>
+          </tr>
+        `;
       }).join('');
-      document.getElementById('memsGapNote').innerHTML = cfg.memsGap;
     }
 
-    let currentAtom = null;
-    let currentCloud = null;
-    let paretoDots = [];
-    let heatChartPad = { l: 54, r: 64, t: 16, b: 32, pw: 300 };
-
-    function css(name) {
-      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#38bdf8';
-    }
-    function fmtPower(kw) {
-      if (kw >= 1e6) return `${(kw / 1e6).toFixed(2)} GW`;
-      if (kw >= 10000) return `${(kw / 1000).toFixed(1)} MW`;
-      if (kw >= 1000) return `${(kw / 1000).toFixed(2)} MW`;
-      if (kw >= 100) return `${Math.round(kw)} kW`;
-      return `${kw.toFixed(1)} kW`;
-    }
-    function setupCanvas(canvas) {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      const w = Math.max(220, Math.floor(rect.width));
-      const h = Math.max(160, Math.floor(rect.height));
-      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-      }
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      return { ctx, w, h };
-    }
-
-    // =========================================================================
-    // 3. ANIMATED OCEAN-TO-CLOUD PLUME SIMULATION (TAB 1)
-    // =========================================================================
-    const particles = [];
-    const MAX_PARTICLES = 150;
-
-    function spawnParticle(w, h) {
-      if (!currentAtom || !currentCloud) return;
-      const lnS = Math.log(currentAtom.gsd);
-      // Box-Muller normal sample for lognormal dry diameter
-      const u1 = Math.max(1e-6, Math.random());
-      const u2 = Math.random();
-      const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-      const dDry = currentAtom.dDryCMD * Math.exp(z * lnS);
-      const isCoarse = dDry > 400;
-      const isActivated = !isCoarse && dDry >= currentCloud.dCritNm;
-      const launchX = 92 + (Math.random() - 0.5) * Math.min(70, Math.sqrt(currentAtom.footprintM2) * 4.5);
-      const launchY = h - 46;
-      const loftBias = currentCloud.buoyancyLoft;
-      particles.push({
-        x: launchX,
-        y: launchY,
-        vx: 0.7 + 0.08 * Math.min(35, currentAtom.params.windV) + Math.random() * 0.7,
-        vy: isCoarse ? (-0.5 - Math.random() * 0.6) : (-0.75 - Math.random() * 1.15) * (0.45 + 0.8 * loftBias),
-        dDry,
-        isCoarse,
-        isActivated,
-        age: 0,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
-
-    function drawPlumeFrame(ts) {
-      if (state.activeTab === 'plume' && currentAtom && currentCloud) {
-        const canvas = document.getElementById('plumeCanvas');
-        const { ctx, w, h } = setupCanvas(canvas);
-        const skyTop = css('--sky-top');
-        const skyBot = css('--sky-bot');
-        const seaTop = css('--sea-top');
-        const seaBot = css('--sea-bot');
-        const teal = css('--teal');
-        const coral = css('--coral');
-        const muted = css('--muted');
-        const accent = css('--accent');
-        const amber = css('--amber');
-        const text = css('--text');
-
-        // Sky gradient
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, h - 34);
-        skyGrad.addColorStop(0, skyTop);
-        skyGrad.addColorStop(1, skyBot);
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, w, h - 34);
-
-        // Stratocumulus cloud deck (albedo visibly brightens from left unseeded -> right seeded!)
-        const cloudBottom = 76;
-        const deltaA = currentCloud.deltaAlbedo;
-        const brightBoost = Math.min(1, deltaA / 0.14);
-        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-        for (let i = 0; i < 24; i++) {
-          const cx = (i / 23) * w;
-          const seedFrac = Math.max(0, Math.min(1, (cx - 110) / (w * 0.45)));
-          const localBoost = seedFrac * brightBoost;
-          const lum = isLight
-            ? Math.round(215 + 40 * localBoost)
-            : Math.round(78 + 150 * localBoost);
-          const alpha = 0.72 + 0.25 * localBoost;
-          ctx.fillStyle = `rgba(${lum}, ${Math.min(255, lum + 8)}, ${Math.min(255, lum + 16)}, ${alpha.toFixed(2)})`;
-          ctx.beginPath();
-          const rad = 32 + 12 * Math.sin(i * 1.9 + ts * 0.0003);
-          ctx.arc(cx, cloudBottom - 16 + Math.sin(i * 1.3) * 6, rad, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Cloud base dashed guide
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-        ctx.beginPath();
-        ctx.moveTo(0, cloudBottom + 12);
-        ctx.lineTo(w, cloudBottom + 12);
-        ctx.stroke();
-        ctx.restore();
-
-        // Reflected sunlight arrows above cloud deck (length/opacity scales with deltaAlbedo)
-        const rayX = w * 0.68;
-        ctx.save();
-        ctx.strokeStyle = amber;
-        ctx.lineWidth = 2;
-        // Incoming sun
-        ctx.beginPath();
-        ctx.moveTo(rayX - 38, 6);
-        ctx.lineTo(rayX - 10, 34);
-        ctx.stroke();
-        // Reflected sun (stronger with higher deltaAlbedo)
-        ctx.lineWidth = 1.5 + 2.5 * brightBoost;
-        ctx.beginPath();
-        ctx.moveTo(rayX - 8, 34);
-        ctx.lineTo(rayX + 24, 6);
-        ctx.stroke();
-        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.fillStyle = amber;
-        ctx.fillText(`ΔA = +${(deltaA * 100).toFixed(1)}%`, rayX + 28, 22);
-        ctx.restore();
-
-        // Ocean surface
-        const seaGrad = ctx.createLinearGradient(0, h - 34, 0, h);
-        seaGrad.addColorStop(0, seaTop);
-        seaGrad.addColorStop(1, seaBot);
-        ctx.fillStyle = seaGrad;
-        ctx.fillRect(0, h - 34, w, 34);
-
-        // Ship hull & sprayer deck
-        const shipX = 56, shipY = h - 34;
-        ctx.fillStyle = isLight ? '#2b3e54' : '#334863';
-        ctx.beginPath();
-        ctx.moveTo(shipX - 18, shipY - 12);
-        ctx.lineTo(shipX + 58, shipY - 12);
-        ctx.lineTo(shipX + 48, shipY + 3);
-        ctx.lineTo(shipX - 10, shipY + 3);
-        ctx.closePath();
-        ctx.fill();
-        // Bridge + sprayer housing
-        ctx.fillStyle = isLight ? '#475f7b' : '#506a8a';
-        ctx.fillRect(shipX - 8, shipY - 24, 18, 12);
-        ctx.fillStyle = accent;
-        ctx.fillRect(shipX + 24, shipY - 20, 14, 8);
-
-        // Spawn & step particles
-        for (let k = 0; k < 3; k++) {
-          if (particles.length < MAX_PARTICLES) spawnParticle(w, h);
-        }
-        const updraftPull = state.env.updraft * 1.45;
-        const loftFactor = currentCloud.buoyancyLoft;
-
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.age += 1;
-          // Turbulent eddy wobble
-          const eddy = Math.sin(p.age * 0.08 + p.phase) * 0.35;
-          if (p.isCoarse) {
-            // Heavy oversized droplet settles back toward ocean & cools plume
-            p.vy += 0.032;
-          } else {
-            // Fine salt crystals follow MBL updrafts minus any evaporative negative buoyancy
-            const targetVy = -(0.35 + updraftPull * loftFactor);
-            p.vy += (targetVy - p.vy) * 0.03 + eddy * 0.08;
-            if (loftFactor < 0.55 && p.x < w * 0.45) {
-              p.vy += 0.018 * (0.55 - loftFactor); // cold-pool sagging
-            }
-          }
-          p.x += p.vx;
-          p.y += p.vy;
-
-          // Draw particle
-          if (p.y < cloudBottom + 14 && p.isActivated) {
-            // Swollen activated cloud droplet inside stratocumulus
-            ctx.fillStyle = '#ffffff';
-            ctx.globalAlpha = 0.85;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
-            ctx.fill();
-          } else {
-            ctx.fillStyle = p.isCoarse ? coral : (p.isActivated ? teal : muted);
-            ctx.globalAlpha = p.isCoarse ? 0.85 : 0.78;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.isCoarse ? 2.8 : 1.9, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.globalAlpha = 1;
-
-          if (p.x > w + 10 || p.y < 14 || p.y > h - 32 || p.age > 340) {
-            particles.splice(i, 1);
-          }
-        }
-
-        // HUD annotations on canvas
-        ctx.font = '11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.fillStyle = text;
-        ctx.fillText(`Cloud base ~500 m | w = ${state.env.updraft.toFixed(2)} m/s | S_max = ${currentCloud.sMaxPct.toFixed(2)}% | d_crit = ${Math.round(currentCloud.dCritNm)} nm`, 12, 18);
-        ctx.fillText(`Coag. survival ${(currentCloud.coagSurvival * 100).toFixed(0)}% · Buoyancy loft ${(currentCloud.buoyancyLoft * 100).toFixed(0)}% · Evap load ${fmtPower(currentCloud.evapCoolingKW)}`, 12, h - 12);
-      }
-      requestAnimationFrame(drawPlumeFrame);
-    }
-
-    // =========================================================================
-    // 4. STATIC CHARTS (Distribution, Energy, Pareto, RL Curve, Updraft Sweep)
-    // =========================================================================
-    function drawDist(atom, cloud) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('distCanvas'));
-      const border = css('--border'), muted = css('--muted'), accent = css('--accent'), coral = css('--coral'), teal = css('--teal'), amber = css('--amber');
-      ctx.clearRect(0, 0, w, h);
-
-      const pad = { l: 34, r: 16, t: 20, b: 32 };
-      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-      const logMin = Math.log10(10), logMax = Math.log10(2000);
-      const mapX = d => pad.l + ((Math.log10(Math.max(10, Math.min(2000, d))) - logMin) / (logMax - logMin)) * pw;
-
-      // Activation zone shading (>= d_crit up to 400 nm)
-      const xCrit = mapX(cloud.dCritNm);
-      const x400 = mapX(400);
-      ctx.fillStyle = teal;
-      ctx.globalAlpha = 0.13;
-      ctx.fillRect(xCrit, pad.t, Math.max(0, x400 - xCrit), ph);
-      ctx.globalAlpha = 1;
-
-      // X ticks
-      ctx.strokeStyle = border;
-      ctx.fillStyle = muted;
-      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
-      [10, 30, 100, 300, 1000].forEach(d => {
-        const x = mapX(d);
-        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(d >= 1000 ? '1 µm' : `${d}`, x, pad.t + ph + 6);
-      });
-
-      // Köhler d_crit line
-      ctx.save();
-      ctx.strokeStyle = amber;
-      ctx.lineWidth = 1.8;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.moveTo(xCrit, pad.t); ctx.lineTo(xCrit, pad.t + ph); ctx.stroke();
-      ctx.fillStyle = amber;
-      ctx.textAlign = xCrit > pad.l + pw * 0.65 ? 'right' : 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText(`d_crit=${Math.round(cloud.dCritNm)}nm`, xCrit + (xCrit > pad.l + pw * 0.65 ? -4 : 4), pad.t + 2);
-      ctx.restore();
-
-      const lnS = Math.log(atom.gsd);
-      const cmd = atom.dDryCMD;
-      const vmd = cmd * Math.exp(3 * lnS * lnS);
-      const N = 110;
-      const numPts = [], volPts = [];
-      for (let i = 0; i <= N; i++) {
-        const d = Math.pow(10, logMin + (i / N) * (logMax - logMin));
-        numPts.push({ d, v: Math.exp(-0.5 * Math.pow((Math.log(d) - Math.log(cmd)) / lnS, 2)) });
-        volPts.push({ d, v: Math.exp(-0.5 * Math.pow((Math.log(d) - Math.log(vmd)) / lnS, 2)) });
-      }
-
-      // Volume curve (dashed)
-      ctx.save();
-      ctx.strokeStyle = coral; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      volPts.forEach((p, i) => {
-        const x = mapX(p.d), y = pad.t + ph - p.v * ph * 0.82;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      ctx.restore();
-
-      // Count curve (solid)
-      ctx.strokeStyle = accent; ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      numPts.forEach((p, i) => {
-        const x = mapX(p.d), y = pad.t + ph - p.v * ph * 0.82;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-
-      ctx.font = '11px system-ui, sans-serif';
-      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-      ctx.fillStyle = accent; ctx.fillText('— Count', pad.l + 2, h - 2);
-      ctx.fillStyle = coral; ctx.fillText('-- Mass/Vol', pad.l + 60, h - 2);
-      ctx.fillStyle = teal; ctx.fillText('■ Activates', pad.l + 132, h - 2);
-
-      document.getElementById('distCaption').textContent =
-        `Dry CMD ${Math.round(atom.dDryCMD)} nm (GSD ${atom.gsd.toFixed(2)}) · Activated ${(cloud.activationFrac * 100).toFixed(0)}% · Vol <200 nm: ${(atom.usableVolFrac * 100).toFixed(1)}%`;
-    }
-
-    function drawEnergy(atom) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('energyCanvas'));
-      const text = css('--text'), muted = css('--muted'), border = css('--border');
-      ctx.clearRect(0, 0, w, h);
-
-      const thermLabel = state.opts.engine.mode !== 'none' && atom.pThermFreeKW > 0.5
-        ? `Thermal (${Math.round((atom.pThermFreeKW / Math.max(1, atom.pThermKW)) * 100)}% free)`
-        : 'Thermal / Steam';
-      const items = [
-        { label: state.opts.steamAssisted ? 'Steam Gas (0 elec)' : 'Air Compression', kw: atom.pAirKW, color: css('--accent') },
-        { label: atom.pNfKW > 0.1 ? 'Pump + NF Soften' : 'Seawater Pump', kw: atom.pLiqKW, color: css('--teal') },
-        { label: thermLabel, kw: atom.pThermCountedKW, color: css('--amber') },
-        { label: 'High Voltage', kw: atom.pVoltKW, color: '#0ea5e9' },
-        { label: 'Aero / Rotor / Fan', kw: atom.pAeroKW, color: css('--coral') },
-        { label: 'Ultrasonic MHz', kw: atom.pUltraKW, color: '#ec4899' }
-      ];
-      const maxKW = Math.max(15, ...items.map(i => i.kw));
-      const pad = { l: 122, r: 66, t: 6, b: 8 };
-      const bw = w - pad.l - pad.r;
-      const rowH = (h - pad.t - pad.b) / items.length;
-
-      items.forEach((it, idx) => {
-        const by = pad.t + idx * rowH + rowH * 0.2;
-        const bh = Math.min(18, rowH * 0.56);
-        ctx.font = '11px system-ui, sans-serif';
-        ctx.fillStyle = text; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-        ctx.fillText(it.label, pad.l - 8, by + bh / 2);
-
-        ctx.fillStyle = border; ctx.globalAlpha = 0.4;
-        ctx.fillRect(pad.l, by, bw, bh); ctx.globalAlpha = 1;
-
-        ctx.fillStyle = it.color;
-        ctx.fillRect(pad.l, by, it.kw > 0.05 ? Math.max(3, (it.kw / maxKW) * bw) : 0, bh);
-
-        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.fillStyle = muted; ctx.textAlign = 'left';
-        ctx.fillText(it.kw < 0.1 ? '0 kW' : fmtPower(it.kw), pad.l + bw + 6, by + bh / 2);
-      });
-
-      const effMonoPct = (THERMO_FLOOR_KW / Math.max(THERMO_FLOOR_KW, atom.pTotalKW)) * 100;
-      const effRefPct = (REF_20LPM_KW / Math.max(REF_20LPM_KW, atom.pTotalKW)) * 100;
-      document.getElementById('energyCaption').textContent =
-        `Net ${fmtPower(atom.pTotalKW)} (Gross ${fmtPower(atom.pGrossKW)}) · ${atom.Q_water_Lmin.toFixed(1)} L/m · ${effMonoPct < 0.01 ? effMonoPct.toFixed(3) : effMonoPct.toFixed(2)}% vs 9.2 W floor (${effRefPct.toFixed(2)}% vs 0.73 kW ref)`;
-    }
-
-    function drawEngineHeatChart(atom) {
-      const canvas = document.getElementById('engineHeatCanvas');
-      if (!canvas) return;
-      const { ctx, w, h } = setupCanvas(canvas);
-      const text = css('--text'), muted = css('--muted'), border = css('--border');
-      const green = css('--green'), amber = css('--amber'), coral = css('--coral');
-      ctx.clearRect(0, 0, w, h);
-
-      const mode = state.opts.engine.mode;
-      const refType = mode === 'none' ? '2stroke' : mode;
-      const prof = ENGINE_PROFILES[refType];
-      const pEngKW = state.opts.engine.powerMW * 1000;
-      const tCap = prof.streams[0].tMax - prof.pinchC;
-
-      const pad = { l: 54, r: 64, t: 16, b: 32 };
-      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-      heatChartPad = { ...pad, pw };
-
-      const tMin = 20, tMax = 380, yMaxPct = 110;
-      const mapX = t => pad.l + ((Math.max(tMin, Math.min(tMax, t)) - tMin) / (tMax - tMin)) * pw;
-      const mapY = pct => pad.t + ph - (Math.max(0, Math.min(yMaxPct, pct)) / yMaxPct) * ph;
-
-      ctx.strokeStyle = border; ctx.fillStyle = muted;
-      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
-      [0, 20, 40, 60, 80, 100].forEach(pct => {
-        const y = mapY(pct);
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
-        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-        ctx.fillText(`${pct}%`, pad.l - 7, y);
-        ctx.textAlign = 'left';
-        ctx.fillText(fmtPower((pct / 100) * pEngKW), pad.l + pw + 6, y);
-      });
-      [20, 80, 140, 200, 260, 320, 380].forEach(t => {
-        const x = mapX(t);
-        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(`${t}°C`, x, pad.t + ph + 6);
-      });
-
-      const temps = [];
-      for (let t = tMin; t <= tMax; t += 4) temps.push(t);
-      const streamOrder = ['exhaust', 'charge_air', 'jacket', 'lube_oil'];
-      const streamColors = { exhaust: '#f97316', charge_air: '#38bdf8', jacket: '#2dd4bf', lube_oil: '#22c55e' };
-
-      const samples = temps.map(t => {
-        const av = engineHeatAvailability(refType, t);
-        let acc = 0;
-        const bands = {};
-        streamOrder.forEach(k => {
-          const lo = acc * 100;
-          acc += av[k];
-          bands[k] = { lo, hi: acc * 100 };
-        });
-        return { t, bands, totalPct: acc * 100, cascPct: engineCascadedCapFrac(refType, t) * 100 };
-      });
-
-      const bandAlpha = mode === 'none' ? 0.14 : 0.34;
-      streamOrder.forEach(k => {
-        ctx.beginPath();
-        samples.forEach((s, i) => {
-          const x = mapX(s.t), y = mapY(s.bands[k].hi);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        for (let i = samples.length - 1; i >= 0; i--) {
-          ctx.lineTo(mapX(samples[i].t), mapY(samples[i].bands[k].lo));
-        }
-        ctx.closePath();
-        ctx.fillStyle = streamColors[k];
-        ctx.globalAlpha = bandAlpha;
-        ctx.fill();
-        ctx.globalAlpha = mode === 'none' ? 0.35 : 0.85;
-        ctx.strokeStyle = streamColors[k];
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        samples.forEach((s, i) => {
-          const x = mapX(s.t), y = mapY(s.bands[k].hi);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      });
-
-      ctx.save();
-      ctx.strokeStyle = text;
-      ctx.lineWidth = 2.0;
-      ctx.setLineDash([6, 4]);
-      ctx.globalAlpha = mode === 'none' ? 0.35 : 0.92;
-      ctx.beginPath();
-      samples.forEach((s, i) => {
-        const x = mapX(s.t), y = mapY(s.cascPct);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      ctx.restore();
-
-      const xCap = mapX(tCap);
-      ctx.save();
-      ctx.strokeStyle = coral;
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(xCap, pad.t); ctx.lineTo(xCap, pad.t + ph); ctx.stroke();
-      ctx.fillStyle = coral;
-      ctx.font = '10.5px system-ui, sans-serif';
-      ctx.textAlign = tCap > 320 ? 'right' : 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText(`Exhaust ceiling ${tCap}°C`, xCap + (tCap > 320 ? -5 : 5), pad.t + 2);
-      ctx.restore();
-
-      const curT = atom.params.tempC;
-      const xCur = mapX(curT);
-      ctx.save();
-      ctx.strokeStyle = text;
-      ctx.globalAlpha = 0.55;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(xCur, pad.t); ctx.lineTo(xCur, pad.t + ph); ctx.stroke();
-      ctx.restore();
-
-      if (atom.pThermKW > 0.5) {
-        const demandPct = (atom.pThermKW / pEngKW) * 100;
-        const clampedY = mapY(Math.min(yMaxPct - 3, demandPct));
-        const freeShare = atom.pThermFreeKW / atom.pThermKW;
-        const dotColor = mode === 'none' ? muted : (freeShare >= 0.98 ? green : (freeShare > 0.2 ? amber : coral));
-        ctx.save();
-        ctx.beginPath(); ctx.arc(xCur, clampedY, 10, 0, Math.PI * 2);
-        ctx.fillStyle = dotColor; ctx.globalAlpha = 0.24; ctx.fill(); ctx.globalAlpha = 1;
-        ctx.beginPath(); ctx.arc(xCur, clampedY, 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = dotColor; ctx.fill();
-        ctx.lineWidth = 1.8; ctx.strokeStyle = text; ctx.stroke();
-
-        const lbl = `Demand: ${demandPct.toFixed(1)}% (${fmtPower(atom.pThermKW)})${demandPct > yMaxPct ? ' ↑' : ''}`;
-        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.fillStyle = text;
-        ctx.textAlign = curT > 240 ? 'right' : 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(lbl, xCur + (curT > 240 ? -11 : 11), Math.max(pad.t + 16, Math.min(pad.t + ph - 12, clampedY)));
-        ctx.restore();
-      }
-
-      ctx.fillStyle = muted; ctx.font = '11.5px system-ui, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.fillText('Seawater Delivery Temperature T (°C) — click plot to set Slider 4', pad.l + pw / 2, h - 1);
-      ctx.save(); ctx.translate(12, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      ctx.fillText('% of Engine Shaft Power', 0, 0); ctx.restore();
-
-      const availAtT = engineHeatAvailability(refType, curT).total * 100;
-      const availKW = (availAtT / 100) * pEngKW;
-      const cascAtT = engineCascadedCapFrac(refType, Math.min(curT, tCap)) * 100;
-      const capEl = document.getElementById('engineHeatCaption');
-      if (mode === 'none') {
-        capEl.textContent = `Paid Heat mode (ref: 2-Stroke ${state.opts.engine.powerMW.toFixed(1)} MW) · Recoverable heat ≥${Math.round(curT)}°C: ${availAtT.toFixed(1)}% (${fmtPower(availKW)})`;
-      } else if (atom.pThermKW < 0.5) {
-        capEl.textContent = `${prof.shortName} (${state.opts.engine.powerMW.toFixed(1)} MW): ${availAtT.toFixed(1)}% of shaft power (${fmtPower(availKW)}) recoverable above dewpoint at ≥${Math.round(curT)}°C.`;
-      } else {
-        const freePct = Math.round((atom.pThermFreeKW / atom.pThermKW) * 100);
-        capEl.textContent = `${prof.shortName} (${state.opts.engine.powerMW.toFixed(1)} MW): ≥${Math.round(curT)}°C direct=${availAtT.toFixed(1)}% (${fmtPower(availKW)}) · Cascaded=${cascAtT.toFixed(0)}% · Covers ${freePct}% of ${fmtPower(atom.pThermKW)} (preheat → ${Math.round(atom.enginePreheatC)}°C, net paid ${fmtPower(atom.pThermCountedKW)}).`;
-      }
-    }
-
-    function drawPareto(atom, cloud) {
-      const canvas = document.getElementById('paretoCanvas');
-      const { ctx, w, h } = setupCanvas(canvas);
-      const text = css('--text'), muted = css('--muted'), border = css('--border'), accent = css('--accent'), green = css('--green'), amber = css('--amber');
-      ctx.clearRect(0, 0, w, h);
-
-      const metas = {
-        clogRisk: { label: 'Clogging & Scaling Risk (0 = rugged, 10 = plugs fast)', min: 0.5, max: 10, ticks: [1, 2, 4, 6, 8, 10], fmt: v => v.toFixed(0), get: (a) => a.clogRisk, lowerBetter: true },
-        complexity: { label: 'Hardware Complexity (0 = simple, 10 = extreme)', min: 0.5, max: 10, ticks: [1, 2, 4, 6, 8, 10], fmt: v => v.toFixed(0), get: (a) => a.complexity, lowerBetter: true },
-        footprint: { label: 'Deck Footprint (m² per 10¹⁵ CCN/s, log)', min: 0.6, max: 3.0, ticks: [0.7, 1, 1.477, 2, 2.7], fmt: v => `${Math.round(Math.pow(10, v))} m²`, get: (a) => Math.log10(Math.max(4, Math.min(1000, a.footprintM2))), lowerBetter: true },
-        gsd: { label: 'Droplet Size Spread — GSD (1.1 = narrow, 2.2 = broad)', min: 1.05, max: 2.35, ticks: [1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.3], fmt: v => v.toFixed(1), get: (a) => a.gsd, lowerBetter: true },
-        leverage: { label: 'Climate Leverage Ratio (W solar cooled / W power, log — right is better)', min: 2.0, max: 6.2, ticks: [2, 3, 4, 5, 6], fmt: v => `10^${v}`, get: (a, c) => Math.log10(Math.max(100, c.leverage)), lowerBetter: false }
-      };
-      const meta = metas[state.xAxis];
-      const pad = { l: 64, r: 24, t: 20, b: 44 };
-      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-      const yMinLog = -0.3, yMaxLog = 4.1;
-      const mapX = v => pad.l + ((Math.max(meta.min, Math.min(meta.max, v)) - meta.min) / (meta.max - meta.min)) * pw;
-      const mapY = kw => pad.t + ph - ((Math.max(yMinLog, Math.min(yMaxLog, Math.log10(Math.max(0.4, kw)))) - yMinLog) / (yMaxLog - yMinLog)) * ph;
-
-      ctx.strokeStyle = border; ctx.fillStyle = muted;
-      ctx.font = '11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-      [1, 10, 100, 1000, 10000].forEach(kw => {
-        const y = mapY(kw);
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
-        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-        ctx.fillText(kw >= 1000 ? `${kw / 1000} MW` : `${kw} kW`, pad.l - 8, y);
-      });
-      meta.ticks.forEach(t => {
-        const x = mapX(t);
-        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(meta.fmt(t), x, pad.t + ph + 7);
-      });
-
-      ctx.save(); ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
-      const yFloor = mapY(REF_20LPM_KW);
-      ctx.strokeStyle = green; ctx.beginPath(); ctx.moveTo(pad.l, yFloor); ctx.lineTo(pad.l + pw, yFloor); ctx.stroke();
-      ctx.fillStyle = green; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-      ctx.fillText('20 L/m surface ref (0.73 kW; 1e15 mono floor = 9.2 W)', pad.l + pw - 4, yFloor - 3);
-
-      const yBoat = mapY(200);
-      ctx.strokeStyle = amber; ctx.beginPath(); ctx.moveTo(pad.l, yBoat); ctx.lineTo(pad.l + pw, yBoat); ctx.stroke();
-      ctx.fillStyle = amber; ctx.fillText('Modest boat power (200 kW)', pad.l + pw - 4, yBoat - 3);
-      ctx.restore();
-
-      const pts = PRESETS.map(p => {
-        const pOpts = { ...state.opts, steamAssisted: !!p.steam, shrouded: !!p.shrouded };
-        const a = evaluateDesign(p.params, pOpts);
-        const c = simulateCloud(a, state.env);
-        return { id: p.id, name: p.name, color: p.color, xVal: meta.get(a, c), yVal: a.pTotalKW };
-      });
-      const curPt = { id: 'current', name: 'Current', color: accent, xVal: meta.get(atom, cloud), yVal: atom.pTotalKW };
-
-      const sorted = [...pts, curPt].sort((a, b) => meta.lowerBetter ? (a.xVal - b.xVal) : (b.xVal - a.xVal));
-      const pareto = [];
-      let bestY = Infinity;
-      sorted.forEach(p => { if (p.yVal < bestY) { pareto.push(p); bestY = p.yVal; } });
-      if (pareto.length >= 2) {
-        ctx.save(); ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        pareto.forEach((p, i) => {
-          const x = mapX(p.xVal), y = mapY(p.yVal);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.stroke(); ctx.restore();
-      }
-
-      paretoDots = [];
-      pts.forEach(p => {
-        const x = mapX(p.xVal), y = mapY(p.yVal);
-        paretoDots.push({ x, y, id: p.id });
-        ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2);
-        ctx.fillStyle = p.color; ctx.fill();
-        ctx.lineWidth = 1.5; ctx.strokeStyle = text; ctx.stroke();
-
-        ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = text;
-        const rightSide = x > pad.l + pw * 0.72;
-        ctx.textAlign = rightSide ? 'right' : 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(p.name, x + (rightSide ? -9 : 9), y + (y < pad.t + 22 ? 12 : -4));
-      });
-
-      const cx = mapX(curPt.xVal), cy = mapY(curPt.yVal);
-      ctx.save();
-      ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2);
-      ctx.fillStyle = accent; ctx.globalAlpha = 0.22; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - 8); ctx.lineTo(cx + 8, cy); ctx.lineTo(cx, cy + 8); ctx.lineTo(cx - 8, cy); ctx.closePath();
-      ctx.fillStyle = accent; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = text; ctx.stroke();
-      ctx.restore();
-
-      ctx.fillStyle = muted; ctx.font = '12px system-ui, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.fillText(meta.label, pad.l + pw / 2, h - 4);
-      ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      ctx.fillText('Net Power (kW / 10¹⁵ CCN/s)', 0, 0); ctx.restore();
-
-      const engSummary = state.opts.engine.mode === 'none'
-        ? 'Paid thermal cost'
-        : `${ENGINE_PROFILES[state.opts.engine.mode].shortName} ${state.opts.engine.powerMW.toFixed(1)} MW`;
-      document.getElementById('paretoLegend').innerHTML =
-        `<span><span class="dot" style="background:${accent};border-radius:0;transform:rotate(45deg);"></span><strong>Active State</strong> (${fmtPower(atom.pTotalKW)})</span>` +
-        `<span>Dashed = Pareto Frontier</span>` +
-        `<span>${engSummary} · ${state.opts.softened ? 'NF Softened' : 'Raw Seawater'}</span>`;
-    }
-
-    function drawUpdraftSweep(atom) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('updraftCanvas'));
-      const border = css('--border'), muted = css('--muted'), accent = css('--accent'), amber = css('--amber'), text = css('--text');
-      ctx.clearRect(0, 0, w, h);
-
-      const pad = { l: 50, r: 50, t: 22, b: 36 };
-      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-      const ws = [];
-      for (let i = 0; i <= 36; i++) ws.push(0.10 + (i / 36) * 0.90);
-      const data = ws.map(u => {
-        const c = simulateCloud(atom, { ...state.env, updraft: u });
-        return { u, dA: c.deltaAlbedo * 100, dCrit: c.dCritNm };
-      });
-      const maxDA = Math.max(8, ...data.map(d => d.dA)) * 1.1;
-      const maxDC = Math.max(120, ...data.map(d => d.dCrit)) * 1.05;
-      const mapX = u => pad.l + ((u - 0.1) / 0.9) * pw;
-      const mapY1 = v => pad.t + ph - (v / maxDA) * ph;
-      const mapY2 = v => pad.t + ph - (v / maxDC) * ph;
-
-      ctx.strokeStyle = border; ctx.fillStyle = muted;
-      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
-      [0.2, 0.4, 0.6, 0.8, 1.0].forEach(u => {
-        const x = mapX(u);
-        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(`${u.toFixed(1)}`, x, pad.t + ph + 6);
-      });
-      for (let k = 0; k <= 4; k++) {
-        const y = pad.t + (k / 4) * ph;
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
-        ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = accent;
-        ctx.fillText(`+${((1 - k / 4) * maxDA).toFixed(1)}%`, pad.l - 6, y);
-        ctx.textAlign = 'left'; ctx.fillStyle = amber;
-        ctx.fillText(`${Math.round((1 - k / 4) * maxDC)}nm`, pad.l + pw + 6, y);
-      }
-
-      const xCur = mapX(state.env.updraft);
-      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = text; ctx.globalAlpha = 0.5;
-      ctx.beginPath(); ctx.moveTo(xCur, pad.t); ctx.lineTo(xCur, pad.t + ph); ctx.stroke();
-      ctx.restore();
-
-      ctx.strokeStyle = accent; ctx.lineWidth = 2.4; ctx.beginPath();
-      data.forEach((d, i) => { const x = mapX(d.u), y = mapY1(d.dA); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
-      ctx.stroke();
-
-      ctx.strokeStyle = amber; ctx.lineWidth = 2; ctx.setLineDash([5, 3]); ctx.beginPath();
-      data.forEach((d, i) => { const x = mapX(d.u), y = mapY2(d.dCrit); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
-      ctx.stroke(); ctx.setLineDash([]);
-
-      ctx.font = '11.5px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.fillStyle = muted; ctx.fillText('Cloud-Base Updraft Speed w (m/s)', pad.l + pw / 2, h - 2);
-      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillStyle = accent; ctx.fillText('— ΔAlbedo (%)', pad.l + 6, 4);
-      ctx.fillStyle = amber; ctx.fillText('-- Köhler d_crit (nm)', pad.l + 106, 4);
-    }
-
-    function updateFleetTable(atom, cloud) {
-      const targetName = document.getElementById('targetForcing').selectedOptions[0].text;
-      document.getElementById('fleetTableSub').textContent = `Target: ${targetName} (1e15 CCN/s units)`;
-      const rows = [
-        { name: '★ Your Active Design', a: atom, c: cloud, hi: true },
-        ...PRESETS.slice(0, 7).map(p => {
-          const pOpts = { ...state.opts, steamAssisted: !!p.steam, shrouded: !!p.shrouded };
-          const a = evaluateDesign(p.params, pOpts);
-          return { name: p.name, a, c: simulateCloud(a, state.env), hi: false };
-        })
-      ];
-      document.getElementById('fleetTableBody').innerHTML = rows.map(r => `
-        <tr style="${r.hi ? 'background:var(--surface-alt);font-weight:700;' : ''}">
-          <td>${r.name}</td>
-          <td class="mono">${fmtPower(r.a.pTotalKW)}</td>
-          <td class="mono">${Math.round(r.c.leverage).toLocaleString()}×</td>
-          <td class="mono">${Math.round(r.c.sprayersNeeded).toLocaleString()}</td>
-          <td class="mono">${r.c.fleetPowerMW >= 1000 ? (r.c.fleetPowerMW / 1000).toFixed(2) + ' GW' : Math.round(r.c.fleetPowerMW).toLocaleString() + ' MW'}</td>
-          <td class="mono">${r.c.fleetSeawaterM3s.toFixed(1)} m³/s</td>
-        </tr>
-      `).join('');
-    }
-
-    // =========================================================================
-    // 5. LIVE 6D OPTIMIZERS (STRICTLY FEASIBLE PGD & TABULAR Q-LEARNING)
-    // =========================================================================
-    function drawRlCurve(history) {
-      const { ctx, w, h } = setupCanvas(document.getElementById('rlCanvas'));
-      const border = css('--border'), muted = css('--muted'), accent = css('--accent'), teal = css('--teal');
-      ctx.clearRect(0, 0, w, h);
-
-      const pad = { l: 58, r: 16, t: 18, b: 32 };
-      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-
-      if (!history || !history.length) {
-        ctx.fillStyle = muted; ctx.font = '12px system-ui, sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('Run 6D Gradient Descent or Q-Learning to plot convergence (Power vs. Step)', w / 2, h / 2);
-        return;
-      }
-
-      const maxP = Math.max(400, ...history);
-      const minP = Math.max(5, Math.min(...history) * 0.8);
-      const logMin = Math.log10(minP), logMax = Math.log10(maxP);
-      const mapX = i => pad.l + (i / Math.max(1, history.length - 1)) * pw;
-      const mapY = kw => pad.t + ph - ((Math.log10(Math.max(minP, kw)) - logMin) / Math.max(0.1, logMax - logMin)) * ph;
-
-      ctx.strokeStyle = border; ctx.fillStyle = muted;
-      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
-      [10, 30, 100, 300, 1000].filter(v => v >= minP * 0.9 && v <= maxP * 1.1).forEach(kw => {
-        const y = mapY(kw);
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
-        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-        ctx.fillText(kw >= 1000 ? `${kw / 1000} MW` : `${kw} kW`, pad.l - 6, y);
-      });
-
-      ctx.strokeStyle = teal; ctx.lineWidth = 2.4; ctx.beginPath();
-      history.forEach((kw, i) => {
-        const x = mapX(i), y = mapY(kw);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-
-      ctx.fillStyle = muted; ctx.font = '11.5px system-ui, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.fillText(`Optimization Steps (1 .. ${history.length})`, pad.l + pw / 2, h - 2);
-      ctx.fillStyle = accent; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText(`Best Feasible: ${fmtPower(history[history.length - 1])}`, pad.l + 6, 3);
-    }
-
-    function runLiveQLearning() {
-      if (state.rlTimer) { clearInterval(state.rlTimer); state.rlTimer = null; }
-      const maxClog = Number(document.getElementById('rlMaxClog').value);
-      const maxComp = Number(document.getElementById('rlMaxComp').value);
-      const maxArea = Number(document.getElementById('rlMaxArea').value);
-      const objective = document.getElementById('rlObjective').value;
-
-      const grids = [
-        [0, 1.0, 4.0, 8.0, 15.0],
-        [0.4, 4.0, 15.0, 24.0],
-        [20, 110, 210, 250, 320],
-        [0, 4.5, 7.0],
-        [12, 180, 340],
-        [0, 0.35, 0.70, 1.20]
-      ];
-      const cache = new Map();
-      const keyOf = s => s.join(',');
-      const isFeas = r => r.clogRisk <= maxClog + 1e-6 && r.complexity <= maxComp + 1e-6 && r.footprintM2 <= maxArea + 1e-6 && r.dDryCMD >= 25 && r.dDryCMD <= 180;
-
-      function evalS(s) {
-        const k = keyOf(s);
-        if (cache.has(k)) return cache.get(k);
-        const p = { airP: grids[0][s[0]], liqP: grids[1][s[1]], tempC: grids[2][s[2]], voltKV: grids[3][s[3]], windV: grids[4][s[4]], glr: grids[5][s[5]], ultraMHz: 0 };
-        const r = evaluateDesign(p, state.opts);
-        let pen = 0;
-        if (r.clogRisk > maxClog) { const d = r.clogRisk - maxClog; pen += 2.5 * d + 2.0 * d * d; }
-        if (r.complexity > maxComp) { const d = r.complexity - maxComp; pen += 2.5 * d + 2.0 * d * d; }
-        if (r.footprintM2 > maxArea) { const d = Math.log10(r.footprintM2 / Math.max(1, maxArea)); pen += 4.0 * d + 3.0 * d * d; }
-        if (r.dDryCMD < 25) pen += 0.15 * (25 - r.dDryCMD);
-        if (r.dDryCMD > 180) pen += 3.0 * Math.log10(r.dDryCMD / 180);
-        const base = objective === 'leverage'
-          ? Math.log10(Math.max(1, simulateCloud(r, state.env).leverage))
-          : (4.0 - Math.log10(Math.max(0.5, r.pTotalKW)));
-        const val = { r, rew: base - pen };
-        cache.set(k, val);
-        return val;
-      }
-
-      const Q = new Map();
-      const getQ = s => { const k = keyOf(s); if (!Q.has(k)) Q.set(k, new Array(13).fill(0)); return Q.get(k); };
-      const stepS = (s, a) => {
-        if (a === 12) return s;
-        const ns = [...s];
-        const ax = Math.floor(a / 2);
-        ns[ax] = Math.max(0, Math.min(grids[ax].length - 1, ns[ax] + (a % 2 === 0 ? 1 : -1)));
-        return ns;
-      };
-
-      const startS = [4, 2, 0, 0, 0, 2]; // 15 MPa Effervescent
-      let best = evalS(startS);
-      let bestFeas = isFeas(best.r) ? best : null;
-      const episodes = 2000;
-      const history = [];
-
-      for (let ep = 0; ep < episodes; ep++) {
-        const eps = 0.90 * Math.pow(0.05 / 0.90, ep / (episodes - 1));
-        let s = ep % 3 === 0 ? [...startS] : grids.map(g => Math.floor(Math.random() * g.length));
-        for (let t = 0; t < 26; t++) {
-          const qv = getQ(s);
-          let a = Math.random() < eps ? Math.floor(Math.random() * 13) : qv.findIndex(v => v >= Math.max(...qv) - 1e-12);
-          const ns = stepS(s, a);
-          const ev = evalS(ns);
-          qv[a] += 0.35 * (ev.rew + 0.92 * Math.max(...getQ(ns)) - qv[a]);
-          if (ev.rew > best.rew) best = ev;
-          if (isFeas(ev.r) && (!bestFeas || ev.rew > bestFeas.rew)) bestFeas = ev;
-          s = ns;
-        }
-        history.push((bestFeas || best).r.pTotalKW);
-      }
-
-      const winner = bestFeas || best;
-      const traj = [evalS(startS).r];
-      let s = [...startS];
-      const seen = new Set([keyOf(s)]);
-      for (let step = 0; step < 18; step++) {
-        const qv = getQ(s);
-        const a = qv.findIndex(v => v >= Math.max(...qv) - 1e-12);
-        const ns = stepS(s, a);
-        const nk = keyOf(ns);
-        if (seen.has(nk)) break;
-        seen.add(nk);
-        traj.push(evalS(ns).r);
-        s = ns;
-      }
-      if (winner.r.pTotalKW < traj[traj.length - 1].pTotalKW) traj.push(winner.r);
-
-      state.rlHistory = history;
-      drawRlCurve(history);
-      const logEl = document.getElementById('rlLog');
-      logEl.innerHTML = `<div><strong>6D Q-Learning (${episodes} eps | ${objective})</strong> · clog &le; ${maxClog}, comp &le; ${maxComp}, area &le; ${maxArea} m²</div>`;
-
-      let idx = 0;
-      state.rlTimer = setInterval(() => {
-        const item = traj[idx];
-        state.params = { ...item.params };
-        state.activePreset = null;
-        syncSliders();
-        renderAll();
-        logEl.innerHTML += `<div>Step ${idx}: <strong>${fmtPower(item.pTotalKW)}</strong> | ${item.dominantName} (P=${item.params.airP}MPa, GLR=${item.params.glr}, T=${item.params.tempC}°C, clog=${item.clogRisk.toFixed(1)})</div>`;
-        logEl.scrollTop = logEl.scrollHeight;
-        if (++idx >= traj.length) { clearInterval(state.rlTimer); state.rlTimer = null; }
-      }, 320);
-    }
-
-    function runGradientDescent() {
-      if (state.rlTimer) { clearInterval(state.rlTimer); state.rlTimer = null; }
-      const maxClog = Number(document.getElementById('rlMaxClog').value);
-      const maxComp = Number(document.getElementById('rlMaxComp').value);
-      const maxArea = Number(document.getElementById('rlMaxArea').value);
-      const objective = document.getElementById('rlObjective').value;
-
-      const bounds = [[0, 20], [0.1, 50], [20, 380], [0, 15], [5, 500], [0, 2.0]];
-      const toParams = u => ({
-        airP: bounds[0][0] + u[0] * (bounds[0][1] - bounds[0][0]),
-        liqP: bounds[1][0] + u[1] * (bounds[1][1] - bounds[1][0]),
-        tempC: bounds[2][0] + u[2] * (bounds[2][1] - bounds[2][0]),
-        voltKV: bounds[3][0] + u[3] * (bounds[3][1] - bounds[3][0]),
-        windV: bounds[4][0] + u[4] * (bounds[4][1] - bounds[4][0]),
-        glr: bounds[5][0] + u[5] * (bounds[5][1] - bounds[5][0]),
-        ultraMHz: 0
-      });
-      const toU = p => [
-        (p.airP - bounds[0][0]) / (bounds[0][1] - bounds[0][0]),
-        (p.liqP - bounds[1][0]) / (bounds[1][1] - bounds[1][0]),
-        (p.tempC - bounds[2][0]) / (bounds[2][1] - bounds[2][0]),
-        (p.voltKV - bounds[3][0]) / (bounds[3][1] - bounds[3][0]),
-        (p.windV - bounds[4][0]) / (bounds[4][1] - bounds[4][0]),
-        ((p.glr ?? 0.5) - bounds[5][0]) / (bounds[5][1] - bounds[5][0])
-      ];
-      const isFeas = r => r.clogRisk <= maxClog + 1e-6 && r.complexity <= maxComp + 1e-6 && r.footprintM2 <= maxArea + 1e-6 && r.dDryCMD >= 25 && r.dDryCMD <= 180;
-
-      function evalLoss(u) {
-        const r = evaluateDesign(toParams(u), state.opts);
-        let pen = 0;
-        if (r.clogRisk > maxClog) { const d = r.clogRisk - maxClog; pen += 3.0 * d * d + 2.0 * d; }
-        if (r.complexity > maxComp) { const d = r.complexity - maxComp; pen += 3.0 * d * d + 2.0 * d; }
-        if (r.footprintM2 > maxArea) { const d = Math.log10(r.footprintM2 / Math.max(1, maxArea)); pen += 4.0 * d * d + 3.0 * d; }
-        if (r.dDryCMD < 28) pen += 0.2 * (28 - r.dDryCMD);
-        if (r.dDryCMD > 180) pen += 3.0 * Math.log10(r.dDryCMD / 180);
-        const base = objective === 'leverage'
-          ? -Math.log10(Math.max(1, simulateCloud(r, state.env).leverage))
-          : Math.log10(Math.max(0.5, r.pTotalKW));
-        return { loss: base + pen, r };
-      }
-
-      function descend(startParams) {
-        let u = toU(startParams).map(v => Math.max(0, Math.min(1, v)));
-        let cur = evalLoss(u);
-        const path = [cur.r];
-        let lr = 0.12;
-        const eps = 1e-3;
-        for (let iter = 0; iter < 65; iter++) {
-          const g = [0, 0, 0, 0, 0, 0];
-          for (let i = 0; i < 6; i++) {
-            const up = [...u]; up[i] = Math.min(1, u[i] + eps);
-            const um = [...u]; um[i] = Math.max(0, u[i] - eps);
-            g[i] = (evalLoss(up).loss - evalLoss(um).loss) / Math.max(1e-6, up[i] - um[i]);
-          }
-          const gnorm = Math.hypot(...g);
-          if (gnorm < 1e-5) break;
-          let improved = false, step = lr;
-          for (let bt = 0; bt < 8; bt++) {
-            const cand = u.map((v, i) => Math.max(0, Math.min(1, v - step * (g[i] / gnorm))));
-            const ev = evalLoss(cand);
-            if (ev.loss < cur.loss - 1e-6) { u = cand; cur = ev; path.push(cur.r); improved = true; break; }
-            step *= 0.5;
-          }
-          if (!improved) { lr *= 0.5; if (lr < 1e-4) break; }
-        }
-        return { bestLoss: cur.loss, bestR: cur.r, path };
-      }
-
-      const starts = [state.params, ...PRESETS.filter(p => p.id !== 'ultra').map(p => p.params)];
-      let bestAny = null, bestFeas = null;
-      starts.forEach(sp => {
-        const res = descend(sp);
-        if (!bestAny || res.bestLoss < bestAny.bestLoss) bestAny = res;
-        if (isFeas(res.bestR) && (!bestFeas || res.bestLoss < bestFeas.bestLoss)) bestFeas = res;
-      });
-      const winner = bestFeas || bestAny;
-      const hist = winner.path.map(r => r.pTotalKW);
-      state.rlHistory = hist.length >= 2 ? hist : [hist[0], hist[0]];
-      drawRlCurve(state.rlHistory);
-
-      const logEl = document.getElementById('rlLog');
-      logEl.innerHTML = `<div><strong>6D Projected Gradient Descent (${starts.length} starts, ${winner.path.length} steps | ${objective})</strong> · clog &le; ${maxClog}, comp &le; ${maxComp}, area &le; ${maxArea} m²</div>`;
-
-      const traj = [];
-      const stride = Math.max(1, Math.floor(winner.path.length / 15));
-      for (let i = 0; i < winner.path.length; i += stride) traj.push(winner.path[i]);
-      if (traj[traj.length - 1] !== winner.bestR) traj.push(winner.bestR);
-
-      let idx = 0;
-      state.rlTimer = setInterval(() => {
-        const item = traj[idx];
-        state.params = {
-          airP: Number(item.params.airP.toFixed(1)),
-          liqP: Number(item.params.liqP.toFixed(1)),
-          tempC: Math.round(item.params.tempC),
-          voltKV: Number(item.params.voltKV.toFixed(1)),
-          windV: Math.round(item.params.windV),
-          glr: Number(item.params.glr.toFixed(2)),
-          ultraMHz: 0
-        };
-        state.activePreset = null;
-        syncSliders();
-        renderAll();
-        const c = simulateCloud(item, state.env);
-        logEl.innerHTML += `<div>Iter ${idx}: <strong>${fmtPower(item.pTotalKW)}</strong> (COP ${Math.round(c.leverage).toLocaleString()}×) | ${item.dominantName} (air=${item.params.airP.toFixed(1)}, GLR=${item.params.glr.toFixed(2)}, T=${Math.round(item.params.tempC)}°C, clog=${item.clogRisk.toFixed(1)})</div>`;
-        logEl.scrollTop = logEl.scrollHeight;
-        if (++idx >= traj.length) { clearInterval(state.rlTimer); state.rlTimer = null; }
-      }, 210);
-    }
-
-    // =========================================================================
-    // 6. UI WIRING & RENDER ORCHESTRATION
-    // =========================================================================
-    function applyPreset(p) {
-      if (state.rlTimer) { clearInterval(state.rlTimer); state.rlTimer = null; }
-      state.params = { ...p.params };
-      state.opts.steamAssisted = !!p.steam;
-      state.opts.shrouded = !!p.shrouded;
-      state.activePreset = p.id;
-      syncSliders();
-      renderAll();
-    }
-
-    function buildPresets() {
-      const grid = document.getElementById('presetGrid');
-      grid.innerHTML = '';
-      PRESETS.forEach(p => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `preset-btn ${state.activePreset === p.id ? 'active' : ''}`;
-        b.textContent = p.name;
-        b.onclick = () => applyPreset(p);
-        grid.appendChild(b);
-      });
-    }
-
-    function syncSliders() {
-      document.getElementById('sAirP').value = state.params.airP;
-      document.getElementById('sGlr').value = state.params.glr;
-      document.getElementById('sLiqP').value = state.params.liqP;
-      document.getElementById('sTemp').value = state.params.tempC;
-      document.getElementById('sVolt').value = state.params.voltKV;
-      document.getElementById('sWind').value = state.params.windV;
-      document.getElementById('sUltra').value = state.params.ultraMHz;
-      document.getElementById('chkSoftened').checked = state.opts.softened;
-      document.getElementById('chkShrouded').checked = state.opts.shrouded;
-      document.getElementById('chkSteam').checked = state.opts.steamAssisted;
-      document.getElementById('chkExhaustLoft').checked = state.env.exhaustLoft;
-
-      document.getElementById('vUpdraft').textContent = `${state.env.updraft.toFixed(2)} m/s`;
-      document.getElementById('vRH').textContent = `${Math.round(state.env.rh * 100)}%`;
-      document.getElementById('vBgNd').textContent = `${Math.round(state.env.bgNd)} /cm³`;
-      document.getElementById('vEngMW').textContent = `${state.opts.engine.powerMW.toFixed(1)} MW`;
-      const engMode = state.opts.engine.mode;
-      document.getElementById('vEngineCap').textContent =
-        engMode === 'none' ? 'Paid 100%' : `≤${ENGINE_PROFILES[engMode].streams[0].tMax - ENGINE_PROFILES[engMode].pinchC} °C`;
-      document.getElementById('enginePowerRow').style.opacity = engMode === 'none' ? '0.45' : '1';
-      document.querySelectorAll('.preset-btn').forEach((b, i) => b.classList.toggle('active', PRESETS[i].id === state.activePreset));
-    }
-
-    function renderAll() {
-      currentAtom = evaluateDesign(state.params, state.opts);
-      currentCloud = simulateCloud(currentAtom, state.env);
-
-      const pTag = kw => kw < 0.1 ? '0 kW' : fmtPower(kw);
-      document.getElementById('vAirP').textContent = `${Number(state.params.airP).toFixed(1)} MPa · ${pTag(currentAtom.pAirKW)}`;
-      document.getElementById('vGlr').textContent = `${Number(state.params.glr).toFixed(2)} · ${currentAtom.mDotAir < 10 ? currentAtom.mDotAir.toFixed(2) : Math.round(currentAtom.mDotAir)} kg/s`;
-      document.getElementById('vLiqP').textContent = `${Number(state.params.liqP).toFixed(1)} MPa · ${pTag(currentAtom.pLiqKW)}`;
-      document.getElementById('vTemp').textContent = state.opts.engine.mode !== 'none' && currentAtom.pThermFreeKW > 0.5
-        ? `${Math.round(state.params.tempC)} °C · ${pTag(currentAtom.pThermCountedKW)} net`
-        : `${Math.round(state.params.tempC)} °C · ${pTag(currentAtom.pThermCountedKW)}`;
-      document.getElementById('vVolt').textContent = `${Number(state.params.voltKV).toFixed(1)} kV · ${pTag(currentAtom.pVoltKW)}`;
-      document.getElementById('vWind').textContent = `${Math.round(state.params.windV)} m/s · ${pTag(currentAtom.pAeroKW)}`;
-      document.getElementById('vUltra').textContent = `${Math.round(state.params.ultraMHz)} MHz · ${pTag(currentAtom.pUltraKW)}`;
-
-      document.getElementById('glrHint').innerHTML =
-        state.opts.steamAssisted ? `<span>Waste-heat steam gas</span><span>${pTag(currentAtom.pThermKW)} total th.</span>` :
-        `<span>Saturating Sovani GLR</span><span>${currentAtom.pNfKW > 0.1 ? 'NF +' + pTag(currentAtom.pNfKW) : 'No NF needed'}</span>`;
-
-      const t = state.params.tempC;
-      const availPct = currentAtom.engineHeatAvailPct;
-      if (state.opts.engine.mode === 'none') {
-        document.getElementById('tempHint').innerHTML =
-          `<span>${!state.opts.softened && t > 105 ? '<strong style="color:var(--coral);">CaSO₄ scaling!</strong>' : 'Paid heat mode'}</span><span>${pTag(currentAtom.pThermKW)} thermal</span>`;
-      } else {
-        const freePct = currentAtom.pThermKW > 0.5 ? Math.round((currentAtom.pThermFreeKW / currentAtom.pThermKW) * 100) : 100;
-        const scaleWarn = !state.opts.softened && t > 105
-          ? `<span style="color:var(--coral);">Raw CaSO₄ scale (+${currentAtom.scalingRisk.toFixed(1)})</span>`
-          : (availPct > 0.5
-            ? `<span>${availPct.toFixed(1)}% motor heat ≥${Math.round(t)}°C</span>`
-            : `<span style="color:var(--amber);">Above exhaust (preheat → ${Math.round(currentAtom.enginePreheatC)}°C)</span>`);
-        const rightNote = currentAtom.pThermKW > 0.5 ? `<span>${freePct}% free of ${pTag(currentAtom.pThermKW)}</span>` : `<span>0 kW demand</span>`;
-        document.getElementById('tempHint').innerHTML = scaleWarn + rightNote;
-      }
-
-      const v = state.params.windV;
-      document.getElementById('rotorHint').innerHTML =
-        v <= 15 ? `<span>Natural wind · ${pTag(currentAtom.pAeroKW)}</span><span>Ram: ${(0.5 * RHO_AIR_0 * v * v / 100).toFixed(1)} mbar</span>` :
-        v <= 50 ? `<span>Ducted fan (${v} m/s)</span><span>ΔP: ${(0.5 * RHO_AIR_0 * v * v / 1000).toFixed(2)} kPa</span>` :
-        `<span>P0<sub>rel</sub> ${currentAtom.rotorTipAirBar.toFixed(2)} bar · W<sub>ex</sub> ${Math.round(currentAtom.rotorExitVelMs)} m/s</span><span>H₂O ${currentAtom.rotorCentrifLiqMPa.toFixed(0)} MPa · Drag ${pTag(currentAtom.rotorDragKW)}</span>`;
-
-      document.getElementById('regimeTag').textContent = currentAtom.dominantName;
-      document.getElementById('kpiPower').textContent = fmtPower(currentAtom.pTotalKW);
-      document.getElementById('kpiPowerSub').textContent = `${currentAtom.Q_water_Lmin.toFixed(1)} L/m · ${currentAtom.footprintM2 >= 10000 ? (currentAtom.footprintM2 / 1e6).toFixed(2) + ' km²' : Math.round(currentAtom.footprintM2) + ' m²'}`;
-
-      document.getElementById('kpiSize').textContent = `${Math.round(currentAtom.dDryCMD)} / ${Math.round(currentCloud.dCritNm)} nm`;
-      document.getElementById('kpiSizeSub').textContent = `GSD ${currentAtom.gsd.toFixed(2)} · Activates ${(currentCloud.activationFrac * 100).toFixed(0)}%`;
-
-      document.getElementById('kpiAlbedo').textContent = `+${(currentCloud.deltaAlbedo * 100).toFixed(1)}% · ${Math.round(currentCloud.leverage).toLocaleString()}×`;
-      document.getElementById('kpiAlbedoSub').textContent = `N_d: ${state.env.bgNd} → ${Math.round(currentCloud.ndPerturbed)} /cm³`;
-
-      document.getElementById('kpiPlume').textContent = `${Math.round(currentCloud.buoyancyLoft * 100)}% · ${currentAtom.clogRisk.toFixed(1)}/10`;
-      document.getElementById('kpiPlumeSub').textContent = `Orif ${currentAtom.minOrificeUm < 10 ? currentAtom.minOrificeUm.toFixed(1) : Math.round(currentAtom.minOrificeUm)} µm · Comp ${currentAtom.complexity.toFixed(1)}/10`;
-
-      document.getElementById('kpiFleet').textContent = `${Math.round(currentCloud.sprayersNeeded).toLocaleString()} units`;
-      document.getElementById('kpiFleetSub').textContent = `${currentCloud.fleetPowerMW >= 1000 ? (currentCloud.fleetPowerMW / 1000).toFixed(2) + ' GW' : Math.round(currentCloud.fleetPowerMW) + ' MW'} · ${currentCloud.fleetSeawaterM3s.toFixed(1)} m³/s`;
-
-      if (state.activeTab === 'winners') {
-        renderWinnersTab();
-      } else if (state.activeTab === 'plume') {
-        drawDist(currentAtom, currentCloud);
-        drawEnergy(currentAtom);
-        drawEngineHeatChart(currentAtom);
-      } else if (state.activeTab === 'pareto') {
-        drawPareto(currentAtom, currentCloud);
-      } else if (state.activeTab === 'rl') {
-        drawRlCurve(state.rlHistory);
-      } else if (state.activeTab === 'fleet') {
-        drawUpdraftSweep(currentAtom);
-        updateFleetTable(currentAtom, currentCloud);
-      }
-    }
-
-    // Bind 7 Lever Sliders
-    [
-      ['sAirP', 'airP'], ['sGlr', 'glr'], ['sLiqP', 'liqP'], ['sTemp', 'tempC'],
-      ['sVolt', 'voltKV'], ['sWind', 'windV'], ['sUltra', 'ultraMHz']
-    ].forEach(([id, key]) => {
-      document.getElementById(id).addEventListener('input', ev => {
-        if (state.rlTimer) { clearInterval(state.rlTimer); state.rlTimer = null; }
-        state.params[key] = Number(ev.target.value);
-        state.activePreset = null;
-        syncSliders();
-        renderAll();
-      });
-    });
-
-    // Bind Engine, Marine Options & Environment Controls
-    document.getElementById('engineMode').addEventListener('change', ev => { state.opts.engine.mode = ev.target.value; syncSliders(); renderAll(); });
-    document.getElementById('sEngMW').addEventListener('input', ev => { state.opts.engine.powerMW = Number(ev.target.value); syncSliders(); renderAll(); });
-    document.getElementById('chkSoftened').addEventListener('change', ev => { state.opts.softened = ev.target.checked; renderAll(); });
-    document.getElementById('chkShrouded').addEventListener('change', ev => { state.opts.shrouded = ev.target.checked; renderAll(); });
-    document.getElementById('chkSteam').addEventListener('change', ev => { state.opts.steamAssisted = ev.target.checked; renderAll(); });
-    document.getElementById('chkExhaustLoft').addEventListener('change', ev => { state.env.exhaustLoft = ev.target.checked; renderAll(); });
-    document.getElementById('sUpdraft').addEventListener('input', ev => { state.env.updraft = Number(ev.target.value); syncSliders(); renderAll(); });
-    document.getElementById('sRH').addEventListener('input', ev => { state.env.rh = Number(ev.target.value) / 100; syncSliders(); renderAll(); });
-    document.getElementById('sBgNd').addEventListener('input', ev => { state.env.bgNd = Number(ev.target.value); syncSliders(); renderAll(); });
-    document.getElementById('targetForcing').addEventListener('change', ev => { state.env.targetForcing = Number(ev.target.value); renderAll(); });
-    document.getElementById('xAxisSelect').addEventListener('change', ev => { state.xAxis = ev.target.value; renderAll(); });
-    document.getElementById('runGdBtn').addEventListener('click', runGradientDescent);
-    document.getElementById('runRlBtn').addEventListener('click', runLiveQLearning);
-
-    document.getElementById('engineHeatCanvas').addEventListener('click', ev => {
-      const rect = ev.target.getBoundingClientRect();
-      const mx = ev.clientX - rect.left;
-      const frac = Math.max(0, Math.min(1, (mx - heatChartPad.l) / Math.max(1, heatChartPad.pw)));
-      const newTemp = Math.round((20 + frac * 360) / 2) * 2;
-      if (state.rlTimer) { clearInterval(state.rlTimer); state.rlTimer = null; }
-      state.params.tempC = Math.max(20, Math.min(380, newTemp));
-      state.activePreset = null;
-      syncSliders();
-      renderAll();
-    });
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    document.querySelectorAll('.regime-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const t = btn.getAttribute('data-tab');
-        state.activeTab = t;
-        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
-        document.querySelectorAll('.view-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${t}`));
-        renderAll();
+        activeRegime = btn.dataset.regime;
+        document.querySelectorAll('.regime-btn').forEach(b => b.classList.toggle('active', b === btn));
+        render();
       });
-    });
-
-    document.getElementById('paretoCanvas').addEventListener('click', ev => {
-      const rect = ev.target.getBoundingClientRect();
-      const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
-      const hit = paretoDots.find(d => Math.hypot(d.x - mx, d.y - my) < 16);
-      if (hit) {
-        const p = PRESETS.find(pr => pr.id === hit.id);
-        if (p) applyPreset(p);
-      }
     });
 
     document.getElementById('themeBtn').addEventListener('click', () => {
       const html = document.documentElement;
       const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       html.setAttribute('data-theme', next);
-      document.getElementById('themeBtn').textContent = next === 'light' ? 'Dark Mode' : 'Light Mode';
-      renderAll();
+      document.getElementById('themeBtn').textContent = next === 'light' ? 'Dark' : 'Light';
     });
 
-    window.addEventListener('resize', renderAll);
-
-    document.querySelectorAll('.regime-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.activeRegime = btn.getAttribute('data-regime');
-        document.querySelectorAll('.regime-pill').forEach(b => b.classList.toggle('active', b === btn));
-        renderWinnersTab();
-      });
-    });
-
-    buildPresets();
-    syncSliders();
-    renderAll();
-    requestAnimationFrame(drawPlumeFrame);
+    render();
   </script>
 </body>
 </html>
