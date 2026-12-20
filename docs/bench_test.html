@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Single-Nozzle MCB Bench Test Rig — 3D CAD &amp; Measurement Guide</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f5f7fb;
+      --border: #d5dde7;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #0284c7;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 22px 18px 54px;
+    }
+
+    .nav-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-row a { color: var(--accent); text-decoration: none; }
+    .nav-row a:hover { text-decoration: underline; }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+      max-width: 780px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .cam-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .cad-stage {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      background: linear-gradient(180deg, #dde5ef 0%, #edf2f7 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    #cadCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #cadCanvas:active { cursor: grabbing; }
+
+    .cad-hud {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      max-width: 380px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      pointer-events: none;
+    }
+    .cad-hud strong { display: block; font-size: 13px; color: var(--text); }
+    .cad-hud span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .cad-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    .bom-row { cursor: pointer; transition: background 0.12s; }
+    .bom-row:hover, .bom-row.selected { background: #e0f2fe; }
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 7px;
+      vertical-align: middle;
+    }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+    .meas-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .meas-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+    }
+    .meas-box strong { display: block; font-size: 13.5px; margin-bottom: 4px; }
+    .meas-box p { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+    .target-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--green-soft);
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 720px) {
+      .cad-stage { height: 340px; }
+      .meas-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav-row">
+      <a href="index.html">&larr; Back to Nozzle Ranking</a>
+      <a href="air_seeded_system.html">2-Stroke Ship System Design &rarr;</a>
+    </div>
+
+    <h1>Single-Nozzle Bench Test Rig</h1>
+    <p class="lead">
+      A compact ~2.4 m lab bench machine that tests <strong>one swappable metal nozzle cartridge</strong> (472 &mu;m Ti-Gr7 Air-Seeded Flash, 220 &mu;m Pure NF Flash, or 150 &mu;m Warm Effervescent) at full ship pressure and temperature (~92 mL/min softened seawater, 1.5 kW heater) to collapse our &plusmn;22% droplet uncertainty to &plusmn;5%.
+    </p>
+
+    <!-- 1. WHAT THE MACHINE LOOKS LIKE (3D CAD + BOM) -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>1. What the Machine Looks Like (3D CAD Assembly &amp; Parts)</h2>
+          <p class="card-sub">Click any part in the 3D CAD model or table below to highlight it. Export the full 3D assembly directly as STL.</p>
+        </div>
+        <div class="cam-bar">
+          <button type="button" class="btn active" data-view="overview">Full Bench</button>
+          <button type="button" class="btn" data-view="hotend">Pump, Heater &amp; Nozzle</button>
+          <button type="button" class="btn" data-view="tunnel">Tunnel &amp; Sensors</button>
+          <button type="button" class="btn" id="explodeBtn">Explode</button>
+          <button type="button" class="btn primary" id="stlBtn">Download CAD (.STL)</button>
+        </div>
+      </div>
+
+      <div class="cad-stage">
+        <canvas id="cadCanvas"></canvas>
+        <div class="cad-hud" id="cadHud">
+          <strong>Full Bench Rig Assembly (2.4 m &times; 0.8 m Frame)</strong>
+          <span>Click any component in 3D or in the parts list below to inspect its role and hardware spec.</span>
+        </div>
+        <div class="cad-hint">Left-drag: Rotate &middot; Right-drag: Pan &middot; Scroll: Zoom</div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>What It Does</th>
+            <th>Off-the-Shelf Hardware</th>
+            <th class="num">Est. Cost</th>
+          </tr>
+        </thead>
+        <tbody id="bomBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 2. HOW WE MEASURE THE OUTPUT -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>2. How We Measure the Output</h2>
+          <p class="card-sub">Four simultaneous measurements close both the droplet size spectrum and the total salt/water mass balance.</p>
+        </div>
+      </div>
+      <div class="meas-grid">
+        <div class="meas-box">
+          <strong>A. Rapid Dry Dilution Wind Tunnel</strong>
+          <p>The nozzle sprays into a 0.35 m &times; 0.35 m &times; 1.6 m acrylic duct with HEPA-filtered 5&ndash;10 m/s dry air (100:1 to 5,000:1 dilution). Droplets evaporate into solid sea-salt crystals within milliseconds before they can collide and coagulate.</p>
+        </div>
+        <div class="meas-box">
+          <strong>B. Near-Exit Laser Diffraction / PDA + High-Speed Video</strong>
+          <p>Through optical quartz windows 5&ndash;15 cm past the nozzle tip, a Malvern Spraytec or Phase-Doppler Anemometer measures wet droplet velocity (~250&ndash;300 m/s) and oversized wet drops (&gt;2 &mu;m) while a 50 kfps backlight camera confirms stable mist vs. slugging.</p>
+        </div>
+        <div class="meas-box">
+          <strong>C. Bottom Gravimetric Catch Sump (on Digital Scale)</strong>
+          <p>A sloped stainless drain tray beneath the tunnel catches any oversized liquid fallout that hits the walls or floor. Weighing the collected water vs. metered pump input closes the total mass balance to &plusmn;10%.</p>
+        </div>
+        <div class="meas-box">
+          <strong>D. Isokinetic Probe &rarr; SMPS + OPS + CCN Counter</strong>
+          <p>A sharp-edged isokinetic sampling tube at the tunnel exit feeds dried aerosol into three instruments in parallel: <strong>SMPS</strong> (10&ndash;500 nm fine salt), <strong>OPS/APS</strong> (0.3&ndash;10 &mu;m giant salt), and a <strong>CCN Counter</strong> (direct cloud-droplet activation).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. WHAT WE MEASURE -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>3. What We Measure (Go / No-Go Metrics)</h2>
+          <p class="card-sub">Only five measured outputs decide whether Air-Seeded Flash (472 &mu;m) or Pure NF Flash (220 &mu;m) advances to a ship skid.</p>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Measured Quantity</th>
+            <th>Instrument</th>
+            <th>Go Target (Air-Seeded / Pure Flash)</th>
+            <th>Why It Matters</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Dry Salt Median Size (d<sub>dry</sub>)</strong></td>
+            <td>TSI SMPS (10&ndash;500 nm)</td>
+            <td><span class="target-pill">65&ndash;105 nm / 58&ndash;92 nm</span></td>
+            <td>Too small (&lt;35 nm) fails to activate in clouds; too big (&gt;115 nm) wastes seawater &amp; power.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Size Spread (GSD)</strong></td>
+            <td>SMPS + OPS combined</td>
+            <td><span class="target-pill">&le; 1.98 / &le; 2.02</span></td>
+            <td>Broad spread puts most water mass into useless giant drops.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Coarse-Tail Volume Ratio</strong></td>
+            <td>PDA / Spraytec + Catch Sump</td>
+            <td><span class="target-pill">&le; 5.0&times; / &le; 5.8&times; usable vol</span></td>
+            <td>Directly collapses the &plusmn;22% uncertainty that drives nozzle count &amp; deck footprint.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Cloud Activation Fraction</strong></td>
+            <td>DMT CCN-100 (S = 0.26%)</td>
+            <td><span class="target-pill">&ge; 62% / &ge; 55% of usable</span></td>
+            <td>Proves the particles actually nucleate cloud droplets at marine stratocumulus supersaturation.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Throat Scaling &amp; Corrosion</strong></td>
+            <td>Inlet P/Flow (&Delta;C<sub>d</sub>) + SEM check</td>
+            <td><span class="target-pill">&Delta;C<sub>d</sub> &le; 5%, Zero SCC</span></td>
+            <td>Verifies 2-stage NF stops CaSO<sub>4</sub> scale at 240&ndash;286 &deg;C and Ti-Gr7 survives hot aerated saltwater.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+
+    const PARTS = [
+      { id: 'frame', name: '80/20 Aluminum Bench Frame', color: '#64748b', role: 'Rigid 2.4 m × 0.8 m extruded aluminum lab workbench & drip pan supporting all pressure/optical gear.', hw: '80/20 4040 T-slot aluminum frame + SS316 drip tray', cost: '$1,800', offset: [0, -0.18, 0] },
+      { id: 'tank', name: '50 L Softened Seawater Tank + NF Skid', color: '#0284c7', role: 'Holds 2-stage NF softened seawater (2.65% NaCl, >99.5% SO₄²⁻ removed, pH 4.5, <20 ppb O₂ via mini vacuum contactor).', hw: '50 L HDPE tank + 2× FilmTec 2540 SR90 + 3M Liqui-Cel mini', cost: '$4,200', offset: [-0.28, 0.14, 0] },
+      { id: 'pump', name: 'High-Pressure Metering Pump', color: '#2563eb', role: 'Delivers pulse-free softened seawater at 91.8 mL/min and 3.87–10.3 MPa with pulsation dampener & gauge.', hw: 'Teledyne ISCO 260D (Hastelloy) or CAT 2SF Ti triplex + VFD', cost: '$7,500', offset: [-0.14, 0.18, 0.14] },
+      { id: 'heater', name: '1.5 kW Coiled Tube Heater + PID', color: '#ea580c', role: 'Heats pressurized seawater to 240.3–286.6 °C (±0.5 °C) inside a compact coiled Inconel 625 tube.', hw: '1/4" OD Inconel 625 coiled furnace + Eurotherm SCR PID + RTDs', cost: '$3,800', offset: [-0.04, 0.24, -0.12] },
+      { id: 'gas', name: '30 MPa Air / N₂ Cylinder + MFC', color: '#0d9488', role: 'Supplies oil-free seed air (or N₂) at 4.12 MPa and 0.30 g/s via dome regulator, mass flow controller & 0.25 MPa check valve.', hw: '30 MPa air/N₂ bottle + Tescom 26-1000 + Bronkhorst MFC', cost: '$4,600', offset: [-0.16, 0.20, -0.24] },
+      { id: 'nozzle', name: 'Swappable Ti-Grade 7 Nozzle Cartridge', color: '#d97706', role: 'Machined DMLS + micro-EDM cartridge holding 1 test nozzle (472 µm Air-Seeded or 220 µm Flash) with inlet P/T taps & 50 µm guard filter.', hw: 'Custom Ti-Gr7 (Ti-0.15Pd) + 5–10 µm sintered sparger collar', cost: '$2,400', offset: [0.0, 0.26, 0.08] },
+      { id: 'tunnel', name: 'Acrylic Dilution Wind Tunnel + Scale Sump', color: '#38bdf8', role: 'HEPA blower (5–10 m/s dry air) dries droplets instantly; quartz windows for Spraytec/PDA + camera; bottom drain tray on digital scale.', hw: '0.35×0.35×1.6 m acrylic duct + HEPA fan + 30 kg precision scale', cost: '$5,500', offset: [0.22, 0.16, 0] },
+      { id: 'sensors', name: 'Aerosol Metrology Rack (SMPS / OPS / CCN)', color: '#16a34a', role: 'Isokinetic probe samples dried salt crystals into SMPS (10–500 nm), OPS (0.3–10 µm), and DMT CCN-100 cloud activation counter.', hw: 'TSI 3938 SMPS + TSI 3330 OPS + DMT CCN-100 (rent or univ. partner)', cost: '$12k rent / lab', offset: [0.36, 0.14, 0.14] }
+    ];
+
+    // Populate clickable BOM table
+    const bomBody = document.getElementById('bomBody');
+    bomBody.innerHTML = PARTS.map(p => `
+      <tr class="bom-row" data-part="${p.id}">
+        <td><span class="swatch" style="background:${p.color};"></span><strong>${p.name}</strong></td>
+        <td style="color:var(--muted);">${p.role}</td>
+        <td>${p.hw}</td>
+        <td class="num">${p.cost}</td>
+      </tr>
+    `).join('');
+
+    // ---- Three.js Interactive 3D CAD Bench Rig ----
+    const canvas = document.getElementById('cadCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.05, 30);
+    camera.position.set(1.65, 1.35, 2.35);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.target.set(0.05, 0.55, 0);
+    controls.minDistance = 0.6;
+    controls.maxDistance = 6.5;
+
+    // Studio CAD Lighting
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.95));
+    const dir1 = new THREE.DirectionalLight(0xffffff, 1.1);
+    dir1.position.set(3, 5, 4);
+    dir1.castShadow = true;
+    dir1.shadow.mapSize.set(1024, 1024);
+    scene.add(dir1);
+    const dir2 = new THREE.DirectionalLight(0xbae6fd, 0.45);
+    dir2.position.set(-4, 2, -3);
+    scene.add(dir2);
+
+    // Subtle floor grid
+    const grid = new THREE.GridHelper(6, 24, 0x94a3b8, 0xcbd5e1);
+    grid.position.y = 0;
+    scene.add(grid);
+
+    const rigRoot = new THREE.Group();
+    scene.add(rigRoot);
+
+    const partGroups = {};
+    const clickableMeshes = [];
+    const basePositions = {};
+
+    function mkGroup(id) {
+      const g = new THREE.Group();
+      g.userData.partId = id;
+      partGroups[id] = g;
+      rigRoot.add(g);
+      return g;
+    }
+
+    function addMesh(group, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
+      const m = new THREE.Mesh(geo, mat.clone());
+      m.position.set(x, y, z);
+      m.rotation.set(rx, ry, rz);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.userData.partId = group.userData.partId;
+      group.add(m);
+      clickableMeshes.push(m);
+      return m;
+    }
+
+    function addTube(group, pts, radius, mat) {
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+      const geo = new THREE.TubeGeometry(curve, 24, radius, 10, false);
+      return addMesh(group, geo, mat, 0, 0, 0);
+    }
+
+    // Materials
+    const matAlum = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.35 });
+    const matDarkSteel = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.75, roughness: 0.3 });
+    const matStainless = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.22 });
+    const matHDPE = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.05, roughness: 0.45, transparent: true, opacity: 0.86 });
+    const matNF = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.25, roughness: 0.35 });
+    const matPump = new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.55, roughness: 0.35 });
+    const matHeater = new THREE.MeshStandardMaterial({ color: 0xea580c, metalness: 0.45, roughness: 0.4 });
+    const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.8, roughness: 0.28 });
+    const matGas = new THREE.MeshStandardMaterial({ color: 0x0d9488, metalness: 0.5, roughness: 0.35 });
+    const matTi = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.82, roughness: 0.22 });
+    const matAcrylic = new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, metalness: 0.05, roughness: 0.12, transparent: true, opacity: 0.34, side: THREE.DoubleSide });
+    const matGreen = new THREE.MeshStandardMaterial({ color: 0x16a34a, metalness: 0.35, roughness: 0.4 });
+    const matScreen = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.2, roughness: 0.2 });
+
+    // 1. 80/20 Aluminum Bench Frame (2.4 m wide × 0.75 m tall × 0.80 m deep)
+    const gFrame = mkGroup('frame');
+    const tableY = 0.68;
+    // Tabletop + SS drip pan
+    addMesh(gFrame, new THREE.BoxGeometry(2.36, 0.04, 0.78), matAlum, 0, tableY, 0);
+    addMesh(gFrame, new THREE.BoxGeometry(2.26, 0.015, 0.70), matStainless, 0, tableY + 0.025, 0);
+    // 4 legs + crossbars
+    [[-1.12, -0.34], [1.12, -0.34], [-1.12, 0.34], [1.12, 0.34]].forEach(([lx, lz]) => {
+      addMesh(gFrame, new THREE.BoxGeometry(0.045, tableY, 0.045), matAlum, lx, tableY / 2, lz);
+    });
+    addMesh(gFrame, new THREE.BoxGeometry(2.24, 0.04, 0.04), matAlum, 0, 0.16, -0.34);
+    addMesh(gFrame, new THREE.BoxGeometry(2.24, 0.04, 0.04), matAlum, 0, 0.16, 0.34);
+    addMesh(gFrame, new THREE.BoxGeometry(0.04, 0.04, 0.68), matAlum, -1.12, 0.16, 0);
+    addMesh(gFrame, new THREE.BoxGeometry(0.04, 0.04, 0.68), matAlum, 1.12, 0.16, 0);
+
+    // 2. 50 L Feed Tank + 2-Stage NF Vessels + Degasser (Far Left)
+    const gTank = mkGroup('tank');
+    addMesh(gTank, new THREE.CylinderGeometry(0.16, 0.16, 0.42, 24), matHDPE, -0.96, tableY + 0.24, 0.05);
+    addMesh(gTank, new THREE.CylinderGeometry(0.165, 0.165, 0.03, 24), matDarkSteel, -0.96, tableY + 0.45, 0.05);
+    // 2x vertical NF 2540 pressure vessels
+    addMesh(gTank, new THREE.CylinderGeometry(0.042, 0.042, 0.40, 18), matNF, -0.73, tableY + 0.23, -0.18);
+    addMesh(gTank, new THREE.CylinderGeometry(0.042, 0.042, 0.40, 18), matNF, -0.62, tableY + 0.23, -0.18);
+    // Mini vacuum degasser contactor
+    addMesh(gTank, new THREE.CylinderGeometry(0.032, 0.032, 0.24, 16), matStainless, -0.73, tableY + 0.16, 0.02);
+    addTube(gTank, [[-0.96, tableY + 0.08, 0.05], [-0.82, tableY + 0.08, -0.18], [-0.73, tableY + 0.08, -0.18]], 0.008, matStainless);
+    addTube(gTank, [[-0.73, tableY + 0.40, -0.18], [-0.62, tableY + 0.40, -0.18]], 0.008, matStainless);
+    addTube(gTank, [[-0.62, tableY + 0.08, -0.18], [-0.73, tableY + 0.08, 0.02]], 0.008, matStainless);
+
+    // 3. High-Pressure Metering Pump + Pulsation Dampener
+    const gPump = mkGroup('pump');
+    addMesh(gPump, new THREE.BoxGeometry(0.22, 0.14, 0.14), matPump, -0.56, tableY + 0.10, 0.16);
+    addMesh(gPump, new THREE.CylinderGeometry(0.055, 0.055, 0.14, 20), matDarkSteel, -0.42, tableY + 0.10, 0.16, 0, 0, Math.PI / 2);
+    // Pulsation dampener sphere/cylinder + gauge
+    addMesh(gPump, new THREE.CylinderGeometry(0.035, 0.035, 0.13, 18), matStainless, -0.44, tableY + 0.22, 0.16);
+    addTube(gPump, [[-0.73, tableY + 0.14, 0.02], [-0.64, tableY + 0.10, 0.16]], 0.008, matStainless);
+    addTube(gPump, [[-0.44, tableY + 0.28, 0.16], [-0.34, tableY + 0.28, 0.02]], 0.007, matStainless);
+
+    // 4. 1.5 kW Coiled Inconel 625 Tube Heater + PID Box
+    const gHeater = mkGroup('heater');
+    addMesh(gHeater, new THREE.CylinderGeometry(0.095, 0.095, 0.28, 22), matHeater, -0.26, tableY + 0.18, -0.02);
+    // Visible heating coil rings peeking above/around
+    for (let i = 0; i < 5; i++) {
+      addMesh(gHeater, new THREE.TorusGeometry(0.068, 0.007, 8, 20), matCopper, -0.26, tableY + 0.08 + i * 0.05, -0.02, Math.PI / 2, 0, 0);
+    }
+    // PID Controller enclosure
+    addMesh(gHeater, new THREE.BoxGeometry(0.14, 0.14, 0.10), matDarkSteel, -0.26, tableY + 0.10, 0.24);
+    addMesh(gHeater, new THREE.BoxGeometry(0.09, 0.05, 0.01), matScreen, -0.26, tableY + 0.12, 0.292);
+    // Hot line to nozzle
+    addTube(gHeater, [[-0.26, tableY + 0.32, -0.02], [-0.14, tableY + 0.34, -0.02], [-0.07, tableY + 0.28, -0.02]], 0.007, matHeater);
+
+    // 5. 30 MPa Compressed Air / N2 Cylinder + Regulator + MFC (Back Left)
+    const gGas = mkGroup('gas');
+    addMesh(gGas, new THREE.CylinderGeometry(0.085, 0.085, 0.96, 22), matGas, -0.45, 0.50, -0.52);
+    addMesh(gGas, new THREE.SphereGeometry(0.085, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), matGas, -0.45, 0.98, -0.52);
+    addMesh(gGas, new THREE.CylinderGeometry(0.022, 0.022, 0.09, 14), matCopper, -0.45, 1.09, -0.52);
+    // Regulator + Bronkhorst MFC block
+    addMesh(gGas, new THREE.BoxGeometry(0.11, 0.08, 0.06), matStainless, -0.28, tableY + 0.28, -0.28);
+    addTube(gGas, [[-0.45, 1.09, -0.52], [-0.36, 1.05, -0.36], [-0.28, tableY + 0.28, -0.28]], 0.006, matGas);
+    addTube(gGas, [[-0.22, tableY + 0.28, -0.28], [-0.08, tableY + 0.28, -0.14], [-0.05, tableY + 0.26, -0.02]], 0.006, matGas);
+
+    // 6. Swappable Ti-Grade 7 Nozzle Cartridge Block + High-Speed Camera
+    const gNozzle = mkGroup('nozzle');
+    // Machined Ti-Gr7 mounting flange + hex nozzle body pointing +X into tunnel
+    addMesh(gNozzle, new THREE.CylinderGeometry(0.048, 0.048, 0.03, 18), matTi, -0.03, tableY + 0.26, -0.02, 0, 0, Math.PI / 2);
+    addMesh(gNozzle, new THREE.CylinderGeometry(0.022, 0.028, 0.11, 6), matTi, -0.07, tableY + 0.26, -0.02, 0, 0, Math.PI / 2);
+    addMesh(gNozzle, new THREE.ConeGeometry(0.022, 0.055, 18), matTi, 0.015, tableY + 0.26, -0.02, 0, 0, -Math.PI / 2);
+    // High-speed shadowgraphy camera on side tripod facing nozzle exit
+    addMesh(gNozzle, new THREE.BoxGeometry(0.10, 0.08, 0.14), matDarkSteel, 0.16, tableY + 0.26, 0.30);
+    addMesh(gNozzle, new THREE.CylinderGeometry(0.026, 0.026, 0.06, 16), matStainless, 0.16, tableY + 0.26, 0.20, Math.PI / 2, 0, 0);
+    addMesh(gNozzle, new THREE.CylinderGeometry(0.01, 0.015, 0.22, 10), matAlum, 0.16, tableY + 0.11, 0.30);
+
+    // 7. Acrylic Dilution Wind Tunnel + HEPA Blower + Scale Catch Sump
+    const gTunnel = mkGroup('tunnel');
+    // HEPA Inlet Blower on top-left of tunnel entry
+    addMesh(gTunnel, new THREE.BoxGeometry(0.20, 0.24, 0.24), matAlum, -0.05, tableY + 0.48, -0.02);
+    addMesh(gTunnel, new THREE.CylinderGeometry(0.09, 0.09, 0.06, 18), matDarkSteel, -0.15, tableY + 0.48, -0.02, 0, 0, Math.PI / 2);
+    // Transparent 1.05 m Acrylic Wind Tunnel Duct
+    addMesh(gTunnel, new THREE.BoxGeometry(1.00, 0.28, 0.28), matAcrylic, 0.46, tableY + 0.26, -0.02);
+    // Tunnel corner frame rails
+    [[-0.14, -0.14], [0.14, -0.14], [-0.14, 0.14], [0.14, 0.14]].forEach(([dy, dz]) => {
+      addMesh(gTunnel, new THREE.BoxGeometry(1.02, 0.014, 0.014), matAlum, 0.46, tableY + 0.26 + dy, -0.02 + dz);
+    });
+    // Animated spray cone inside tunnel
+    const sprayMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
+    addMesh(gTunnel, new THREE.ConeGeometry(0.11, 0.85, 20, 1, true), sprayMat, 0.46, tableY + 0.26, -0.02, 0, 0, Math.PI / 2);
+    // Gravimetric Catch Sump & Digital Scale under tunnel
+    addMesh(gTunnel, new THREE.BoxGeometry(0.42, 0.045, 0.24), matStainless, 0.46, tableY + 0.08, -0.02);
+    addMesh(gTunnel, new THREE.BoxGeometry(0.30, 0.04, 0.22), matDarkSteel, 0.46, tableY + 0.03, -0.02);
+
+    // 8. Downstream Aerosol Metrology Rack (SMPS + OPS + CCN-100)
+    const gSens = mkGroup('sensors');
+    // Isokinetic sampling probe exiting tunnel
+    addTube(gSens, [[0.84, tableY + 0.26, -0.02], [1.02, tableY + 0.26, -0.02], [1.08, tableY + 0.34, 0.12]], 0.009, matStainless);
+    // Stacked SMPS + OPS + CCN Counter on right side
+    addMesh(gSens, new THREE.BoxGeometry(0.24, 0.36, 0.26), matGreen, 1.04, tableY + 0.20, 0.16);
+    addMesh(gSens, new THREE.BoxGeometry(0.18, 0.11, 0.015), matScreen, 1.04, tableY + 0.30, 0.295);
+    addMesh(gSens, new THREE.CylinderGeometry(0.028, 0.028, 0.32, 16), matStainless, 0.98, tableY + 0.52, 0.16); // DMA column
+    addMesh(gSens, new THREE.BoxGeometry(0.22, 0.20, 0.22), matDarkSteel, 1.04, tableY + 0.13, -0.18); // CCN-100
+
+    // Save rest positions for smooth Explode toggle
+    PARTS.forEach(p => {
+      basePositions[p.id] = partGroups[p.id].position.clone();
+    });
+
+    // Interaction: Raycast click + BOM row highlight
+    let selectedId = null;
+    let exploded = false;
+    const targetCamPos = camera.position.clone();
+    const targetLook = controls.target.clone();
+    let lerpingCam = false;
+
+    function selectPart(id) {
+      selectedId = (selectedId === id) ? null : id;
+      document.querySelectorAll('.bom-row').forEach(r => r.classList.toggle('selected', r.dataset.part === selectedId));
+      const hud = document.getElementById('cadHud');
+      if (!selectedId) {
+        hud.innerHTML = '<strong>Full Bench Rig Assembly (2.4 m &times; 0.8 m Frame)</strong><span>Click any component in 3D or in the parts list below to inspect its role and hardware spec.</span>';
+      } else {
+        const p = PARTS.find(x => x.id === selectedId);
+        hud.innerHTML = `<strong>${p.name} (${p.cost})</strong><span>${p.role} &mdash; <em>${p.hw}</em></span>`;
+      }
+      clickableMeshes.forEach(m => {
+        if (!m.material || !m.material.emissive) return;
+        const isHit = selectedId && m.userData.partId === selectedId;
+        m.material.emissive.setHex(isHit ? 0x0284c7 : 0x000000);
+        m.material.emissiveIntensity = isHit ? 0.35 : 0;
+      });
+    }
+
+    document.querySelectorAll('.bom-row').forEach(row => {
+      row.addEventListener('click', () => selectPart(row.dataset.part));
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+    canvas.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; lerpingCam = false; });
+    canvas.addEventListener('pointerup', e => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0) selectPart(hits[0].object.userData.partId);
+    });
+
+    // Camera view presets
+    const VIEWS = {
+      overview: { pos: [1.65, 1.35, 2.35], look: [0.05, 0.65, 0] },
+      hotend:   { pos: [-0.25, 1.25, 1.15], look: [-0.30, 0.88, -0.04] },
+      tunnel:   { pos: [0.95, 1.25, 1.30], look: [0.58, 0.86, 0.02] }
+    };
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+        const v = VIEWS[btn.dataset.view];
+        targetCamPos.set(...v.pos);
+        targetLook.set(...v.look);
+        lerpingCam = true;
+      });
+    });
+
+    document.getElementById('explodeBtn').addEventListener('click', e => {
+      exploded = !exploded;
+      e.target.classList.toggle('active', exploded);
+      e.target.textContent = exploded ? 'Assemble' : 'Explode';
+    });
+
+    // Real binary STL CAD export directly from the 3D assembly
+    document.getElementById('stlBtn').addEventListener('click', () => {
+      const exporter = new STLExporter();
+      const stl = exporter.parse(rigRoot, { binary: true });
+      const blob = new Blob([stl], { type: 'application/octet-stream' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mcb_single_nozzle_bench_rig.stl';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(200, Math.round(rect.width));
+      const h = Math.max(200, Math.round(rect.height));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      PARTS.forEach(p => {
+        const g = partGroups[p.id];
+        const b = basePositions[p.id];
+        const tx = b.x + (exploded ? p.offset[0] : 0);
+        const ty = b.y + (exploded ? p.offset[1] : 0);
+        const tz = b.z + (exploded ? p.offset[2] : 0);
+        g.position.x += (tx - g.position.x) * 0.1;
+        g.position.y += (ty - g.position.y) * 0.1;
+        g.position.z += (tz - g.position.z) * 0.1;
+      });
+      if (lerpingCam) {
+        camera.position.lerp(targetCamPos, 0.1);
+        controls.target.lerp(targetLook, 0.1);
+        if (camera.position.distanceTo(targetCamPos) < 0.015) lerpingCam = false;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
