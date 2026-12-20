@@ -66,6 +66,29 @@ class TestMCBPhysics(unittest.TestCase):
         self.assertGreater(bub.footprint_m2, eff.footprint_m2 * 4.0)
         self.assertLess(bub.clog_risk, 2.5)
 
+    def test_engine_waste_heat_decreases_with_temperature_and_limits_supercritical(self) -> None:
+        from mcb_sim import engine_heat_availability
+
+        low_t = engine_heat_availability("2stroke", 50.0)["total"]
+        mid_t = engine_heat_availability("2stroke", 180.0)["total"]
+        high_t = engine_heat_availability("2stroke", 250.0)["total"]
+        over_t = engine_heat_availability("2stroke", 270.0)["total"]
+        self.assertGreater(low_t, mid_t)
+        self.assertGreater(mid_t, high_t)
+        self.assertGreater(high_t, over_t)
+        self.assertEqual(over_t, 0.0)
+
+        # On a 2-stroke cargo ship, 250C flash is mostly free while 374C supercritical must pay top-up heat
+        flash_2s = evaluate_design(PRESETS["flash_boiling_250c"], free_waste_heat=True, engine_type="2stroke", engine_power_mw=15.0)
+        super_2s = evaluate_design(PRESETS["supercritical_374c"], free_waste_heat=True, engine_type="2stroke", engine_power_mw=15.0)
+        self.assertGreater(flash_2s.p_therm_free_kw / flash_2s.p_therm_kw, 0.95)
+        self.assertLess(super_2s.p_therm_free_kw / super_2s.p_therm_kw, 0.45)
+        self.assertGreater(super_2s.p_therm_net_kw, 250.0)
+
+        # A small 1.5 MW 2-stroke boat saturates at 250C flash (must pay trim heat), unlike a 15 MW ship
+        flash_small = evaluate_design(PRESETS["flash_boiling_250c"], free_waste_heat=True, engine_type="2stroke", engine_power_mw=1.5)
+        self.assertGreater(flash_small.p_therm_net_kw, flash_2s.p_therm_net_kw * 2.0)
+
 
 class TestTradeSpaceAndQLearning(unittest.TestCase):
     def test_sweep_and_pareto_non_dominated(self) -> None:

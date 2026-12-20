@@ -541,10 +541,27 @@
         </div>
       </div>
 
-      <label class="toggle-row">
-        <span><strong>Ship Engine Waste Heat = Free</strong><br><span style="color:var(--muted);font-size:11px;">95% thermal credit from exhaust/jacket heat</span></span>
-        <input id="wasteHeatToggle" type="checkbox" />
-      </label>
+      <div class="env-box" style="padding:10px 11px;display:flex;flex-direction:column;gap:8px;">
+        <div class="lever">
+          <div class="lever-top">
+            <label for="engineMode">Ship Engine Waste-Heat Source</label>
+            <span id="vEngineCap" class="lever-val">≤255 °C</span>
+          </div>
+          <select id="engineMode">
+            <option value="2stroke" selected>2-Stroke Cargo Diesel (exhaust ≤270 °C)</option>
+            <option value="4stroke">4-Stroke Vessel/Ferry (exhaust ≤380 °C)</option>
+            <option value="none">Paid Heat (No Engine Waste-Heat Credit)</option>
+          </select>
+        </div>
+        <div class="lever" id="enginePowerRow">
+          <div class="lever-top">
+            <label for="sEngMW">Engine Shaft Power (P<sub>eng</sub>)</label>
+            <span id="vEngMW" class="lever-val">5.0 MW</span>
+          </div>
+          <input id="sEngMW" type="range" min="0.5" max="25.0" step="0.5" value="5.0" />
+          <div class="lever-hint"><span>0.5 MW boat</span><span>5 MW ferry</span><span>15–25 MW cargo</span></div>
+        </div>
+      </div>
 
       <details class="env-box" open>
         <summary>Marine Boundary Layer &amp; Cooling Goal</summary>
@@ -659,6 +676,23 @@
             <canvas id="energyCanvas" style="height:215px;"></canvas>
           </div>
         </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">Ship Engine Waste-Heat Availability vs. Temperature (% of Motor Shaft Power)</h3>
+              <p id="engineHeatCaption" class="panel-sub">—</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--muted);">
+              <span><span class="dot" style="background:#f97316;"></span>Exhaust Gas</span>
+              <span><span class="dot" style="background:#38bdf8;"></span>Charge-Air</span>
+              <span><span class="dot" style="background:#2dd4bf;"></span>Jacket Water</span>
+              <span><span class="dot" style="background:#22c55e;"></span>Lube Oil</span>
+              <span><strong style="color:var(--text);">--</strong> Cascaded Cap (20°C&rarr;T)</span>
+            </div>
+          </div>
+          <canvas id="engineHeatCanvas" style="height:230px;cursor:crosshair;"></canvas>
+        </div>
       </div>
 
       <!-- TAB 2: 5D Pareto Trade-Off Map -->
@@ -690,8 +724,8 @@
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">In-Browser Tabular Q-Learning Optimizer</h2>
-              <p class="panel-sub">Trains an &varepsilon;-greedy agent over the 5-lever MDP (2,400 states, 11 actions), then animates the greedy policy on your sliders.</p>
+              <h2 class="panel-title">In-Browser Optimizers: Projected Gradient Descent &amp; Q-Learning</h2>
+              <p class="panel-sub">Run continuous 5D Projected Gradient Descent (multi-start + backtracking line search) or tabular Q-Learning under your ship &amp; engine constraints.</p>
             </div>
           </div>
           <div class="rl-controls">
@@ -719,16 +753,21 @@
                 <option value="18">18 m² (Small Boat)</option>
               </select>
             </label>
-            <button id="runRlBtn" class="btn btn-primary" type="button" style="justify-content:center;padding:8px 12px;">
-              Train &amp; Animate Rollout
-            </button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="runGdBtn" class="btn btn-primary" type="button" style="flex:1;justify-content:center;padding:8px 10px;">
+                Gradient Descent
+              </button>
+              <button id="runRlBtn" class="btn" type="button" style="flex:1;justify-content:center;padding:8px 10px;">
+                Q-Learning RL
+              </button>
+            </div>
           </div>
 
           <div class="two-col">
             <div>
               <canvas id="rlCanvas" style="height:220px;"></canvas>
             </div>
-            <div id="rlLog" class="rl-log">Click <strong>Train &amp; Animate Rollout</strong> to train 1,800 episodes of Q-learning starting from the 15 MPa Effervescent benchmark and watch the agent steer the 5 sliders to the constrained optimum.</div>
+            <div id="rlLog" class="rl-log">Click <strong>Gradient Descent</strong> (continuous multi-start 5D optimization) or <strong>Q-Learning RL</strong> (1,800 episodes) to find the constrained optimum and animate the 5 sliders.</div>
           </div>
         </div>
       </div>
@@ -825,7 +864,110 @@
       return Math.max(12, Math.min(500, dM * 1e9));
     }
 
-    function evaluateDesign(params, freeWasteHeat) {
+    const ENGINE_PROFILES = {
+      '2stroke': {
+        name: '2-Stroke Slow-Speed Cargo Diesel',
+        shortName: '2-Stroke Cargo',
+        pinchC: 15,
+        hxEff: 0.80,
+        streams: [
+          { key: 'exhaust', label: 'Exhaust Gas', tMax: 270, tMin: 110, frac: 0.46, color: '#f97316' },
+          { key: 'charge_air', label: 'Charge-Air Cooler', tMax: 185, tMin: 45, frac: 0.30, color: '#38bdf8' },
+          { key: 'jacket', label: 'Jacket Water', tMax: 90, tMin: 72, frac: 0.16, color: '#2dd4bf' },
+          { key: 'lube_oil', label: 'Lube Oil', tMax: 62, tMin: 45, frac: 0.08, color: '#22c55e' }
+        ]
+      },
+      '4stroke': {
+        name: '4-Stroke Medium-Speed Vessel Diesel',
+        shortName: '4-Stroke Vessel',
+        pinchC: 15,
+        hxEff: 0.80,
+        streams: [
+          { key: 'exhaust', label: 'Exhaust Gas', tMax: 380, tMin: 120, frac: 0.56, color: '#f97316' },
+          { key: 'charge_air', label: 'Charge-Air Cooler', tMax: 195, tMin: 50, frac: 0.28, color: '#38bdf8' },
+          { key: 'jacket', label: 'Jacket Water', tMax: 92, tMin: 75, frac: 0.22, color: '#2dd4bf' },
+          { key: 'lube_oil', label: 'Lube Oil', tMax: 65, tMin: 48, frac: 0.10, color: '#22c55e' }
+        ]
+      }
+    };
+
+    function seawaterEnthalpyRel(tempC) {
+      if (tempC <= 20) return 0;
+      const boost = tempC > 280 ? 1 + 1.15 * ((tempC - 280) / 100) : 1.0;
+      return (tempC - 20) * boost;
+    }
+
+    function engineHeatAvailability(engineType, tempC) {
+      const prof = ENGINE_PROFILES[engineType] || ENGINE_PROFILES['2stroke'];
+      const out = { exhaust: 0, charge_air: 0, jacket: 0, lube_oil: 0, total: 0 };
+      prof.streams.forEach(s => {
+        const share = Math.max(0, Math.min(1, (s.tMax - (tempC + prof.pinchC)) / (s.tMax - s.tMin)));
+        out[s.key] = s.frac * share;
+        out.total += out[s.key];
+      });
+      return out;
+    }
+
+    const _cascCapCache = new Map();
+    function engineCascadedCapFrac(engineType, tempC) {
+      const k = `${engineType}:${Math.round(tempC * 2)}`;
+      if (_cascCapCache.has(k)) return _cascCapCache.get(k);
+      const prof = ENGINE_PROFILES[engineType] || ENGINE_PROFILES['2stroke'];
+      const tCap = prof.streams[0].tMax - prof.pinchC;
+      let val = 0;
+      if (tempC <= 20) {
+        val = engineHeatAvailability(engineType, 20).total * prof.hxEff;
+      } else if (tempC < tCap) {
+        const hTarget = seawaterEnthalpyRel(tempC);
+        let pinchLim = engineHeatAvailability(engineType, 20).total;
+        for (let i = 1; i < 16; i++) {
+          const tStar = 20 + (tempC - 20) * (i / 16);
+          const fAbove = (hTarget - seawaterEnthalpyRel(tStar)) / hTarget;
+          if (fAbove > 0.01) {
+            pinchLim = Math.min(pinchLim, engineHeatAvailability(engineType, tStar).total / fAbove);
+          }
+        }
+        const margin = Math.max(0, tCap - tempC);
+        val = prof.hxEff * pinchLim * (margin / (margin + 20));
+      }
+      _cascCapCache.set(k, val);
+      return val;
+    }
+
+    function computeWasteHeatCoverage(engineCfg, tempC, demandKW) {
+      const mode = engineCfg?.mode || 'none';
+      const powerMW = engineCfg?.powerMW ?? 5.0;
+      const refType = mode === 'none' ? '2stroke' : mode;
+      const availPct = engineHeatAvailability(refType, tempC).total * 100;
+      if (mode === 'none' || demandKW <= 0 || tempC <= 22 || powerMW <= 0) {
+        return { freeKW: 0, netPaidKW: demandKW, preheatC: 20, availPct, cascadedCapPct: engineCascadedCapFrac(refType, tempC) * 100 };
+      }
+      const prof = ENGINE_PROFILES[mode] || ENGINE_PROFILES['2stroke'];
+      const tCap = prof.streams[0].tMax - prof.pinchC;
+      const tHi = Math.min(tempC, tCap);
+      const hTot = seawaterEnthalpyRel(tempC);
+      const pEngKW = powerMW * 1000;
+      let bestFreeKW = 0, bestTPre = 20;
+      if (tHi > 20 && hTot > 0) {
+        for (let i = 1; i <= 24; i++) {
+          const tPre = 20 + (tHi - 20) * (i / 24);
+          const capKW = pEngKW * engineCascadedCapFrac(mode, tPre);
+          const reqKW = demandKW * (seawaterEnthalpyRel(tPre) / hTot);
+          const got = Math.min(capKW, reqKW);
+          if (got > bestFreeKW) { bestFreeKW = got; bestTPre = tPre; }
+        }
+      }
+      const netPaidKW = (demandKW - bestFreeKW) + 0.05 * bestFreeKW;
+      return {
+        freeKW: bestFreeKW,
+        netPaidKW,
+        preheatC: bestTPre,
+        availPct,
+        cascadedCapPct: engineCascadedCapFrac(mode, Math.min(tempC, tCap)) * 100
+      };
+    }
+
+    function evaluateDesign(params, engineCfg) {
       const airP = Math.max(0, params.airP);
       const liqP = Math.max(0.05, params.liqP);
       const tempC = Math.max(0, Math.min(400, params.tempC));
@@ -929,13 +1071,14 @@
       mechanisms.sort((a, b) => a.dWet - b.dWet);
       const totalStrength = mechanisms.reduce((s, m) => s + m.strength, 0);
 
-      let invD = 0, wGsd = 0, wTail = 0, wSum = 0;
+      let invD = 0, wGsd = 0, wTail = 0, wSum = 0, wEs = 0;
       mechanisms.forEach(m => {
         const w = m.strength / Math.pow(m.dWet / mechanisms[0].dWet, 1.35);
         invD += w / m.dWet;
         wGsd += w * m.gsd;
         wTail += w * m.tailMult;
         wSum += w;
+        if (m.name.includes('Electrospray')) wEs += w;
       });
       const activeStrong = mechanisms.filter(m => m.strength > 0.7).length;
       const synergy = activeStrong >= 2 ? 0.88 : 1.0;
@@ -992,13 +1135,18 @@
         const critBoost = tempC > 280 ? 1 + 1.15 * ((tempC - 280) / 100) : 1.0;
         pThermKW = (mDotWater * CP_W * deltaT * critBoost) / 1000;
       }
-      const pThermCountedKW = freeWasteHeat ? pThermKW * 0.05 : pThermKW;
+      const whCov = computeWasteHeatCoverage(engineCfg, tempC, pThermKW);
+      const pThermFreeKW = whCov.freeKW;
+      const pThermCountedKW = whCov.netPaidKW;
+      const enginePreheatC = whCov.preheatC;
+      const engineHeatAvailPct = whCov.availPct;
 
       let pVoltKW = 0;
       if (voltKV >= 1.5) {
-        const esShare = Math.min(1, (mechanisms.find(m => m.name.includes('Electrospray'))?.strength || 0.5) / totalStrength);
+        const esShare = Math.min(1, wEs / Math.max(1e-9, wSum));
         const tipsNeeded = (totalDropsPerSec / 1e9) * esShare;
-        const iPerTipA = 6.5e-6 * Math.pow(voltKV / 6, 1.3);
+        const flowBoost = Math.max(1.0, Math.sqrt((Q_water * 60000) / 0.60));
+        const iPerTipA = 6.5e-6 * Math.pow(voltKV / 6, 1.3) * flowBoost;
         pVoltKW = (tipsNeeded * iPerTipA * (voltKV * 1000)) / 0.65 / 1000;
         pVoltKW += 0.25 * pVoltKW + (voltKV > 8 ? (voltKV - 8) * 3.0 : 0);
       }
@@ -1014,7 +1162,7 @@
       if (windV <= 15) {
         pAeroKW = isBubble ? 2.0 : 8.0;
       } else if (windV <= 60) {
-        pAeroKW = 8 + 0.008 * Math.pow(windV - 10, 2.7);
+        pAeroKW = 8 + 0.002 * Math.pow(windV - 10, 2.4);
       } else {
         const M = windV / 343;
         const cd = M < 0.78 ? 0.018 : (M < 1.05 ? 0.018 + 0.12 * Math.pow((M - 0.78) / 0.27, 2) : 0.145);
@@ -1024,7 +1172,7 @@
         // Euler turbomachinery shaft work accelerating hub-fed air & water to tip speed U
         const mDotAirRotor = Math.min(1.5, mDotWater * 0.6);
         rotorEulerKW = ((mDotAirRotor + mDotWater) * windV * windV) / 0.78 / 1000;
-        pAeroKW = rotorDragKW + rotorEulerKW;
+        pAeroKW = 8.0 + rotorDragKW + rotorEulerKW;
         if (rotorCentrifLiqMPa >= liqPEff) pLiqKW *= 0.15;
       }
 
@@ -1060,7 +1208,8 @@
         params: { airP, liqP, tempC, voltKV, windV },
         dominantName, dWetCMD, dDryCMD, gsd, usableFrac, usableVolFrac,
         Q_water_Lmin: Q_water * 60000, mDotWater, minOrificeUm, sigma,
-        pAirKW, pLiqKW, pThermKW, pThermCountedKW, pVoltKW, pAeroKW, pTotalKW, pGrossKW,
+        pAirKW, pLiqKW, pThermKW, pThermFreeKW, pThermCountedKW, enginePreheatC, engineHeatAvailPct,
+        pVoltKW, pAeroKW, pTotalKW, pGrossKW,
         rotorEulerKW, rotorDragKW, rotorTipAirBar, rotorCentrifLiqMPa,
         clogRisk, complexity, footprintM2
       };
@@ -1129,7 +1278,7 @@
     const state = {
       params: { ...PRESETS[0].params },
       env: { updraft: 0.35, rh: 0.80, bgNd: 80, targetForcing: 0.139 },
-      freeWasteHeat: false,
+      engine: { mode: '2stroke', powerMW: 5.0 },
       activePreset: 'eff',
       activeTab: 'plume',
       xAxis: 'clogRisk',
@@ -1140,6 +1289,7 @@
     let currentAtom = null;
     let currentCloud = null;
     let paretoDots = [];
+    let heatChartPad = { l: 54, r: 62, t: 18, b: 34, pw: 300 };
 
     function css(name) {
       return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#38bdf8';
@@ -1439,15 +1589,18 @@
       const text = css('--text'), muted = css('--muted'), border = css('--border');
       ctx.clearRect(0, 0, w, h);
 
+      const thermLabel = state.engine.mode !== 'none' && atom.pThermFreeKW > 0.5
+        ? `Thermal (${Math.round((atom.pThermFreeKW / Math.max(1, atom.pThermKW)) * 100)}% free)`
+        : 'Thermal Heat';
       const items = [
         { label: 'Air Compression', kw: atom.pAirKW, color: css('--accent') },
         { label: 'Seawater Pump', kw: atom.pLiqKW, color: css('--teal') },
-        { label: state.freeWasteHeat ? 'Thermal (5% net)' : 'Thermal Heat', kw: atom.pThermCountedKW, color: css('--amber') },
+        { label: thermLabel, kw: atom.pThermCountedKW, color: css('--amber') },
         { label: 'High Voltage', kw: atom.pVoltKW, color: '#0ea5e9' },
         { label: 'Aero / Rotor / Fan', kw: atom.pAeroKW, color: css('--coral') }
       ];
       const maxKW = Math.max(15, ...items.map(i => i.kw));
-      const pad = { l: 112, r: 64, t: 8, b: 10 };
+      const pad = { l: 118, r: 64, t: 8, b: 10 };
       const bw = w - pad.l - pad.r;
       const rowH = (h - pad.t - pad.b) / items.length;
 
@@ -1471,7 +1624,173 @@
 
       const effPct = (0.73 / Math.max(0.73, atom.pTotalKW)) * 100;
       document.getElementById('energyCaption').textContent =
-        `Total ${fmtPower(atom.pTotalKW)} · Seawater ${atom.Q_water_Lmin.toFixed(1)} L/min · Efficiency ${effPct < 0.1 ? effPct.toFixed(2) : effPct.toFixed(1)}% vs. 0.73 kW floor`;
+        `Net ${fmtPower(atom.pTotalKW)} (Gross ${fmtPower(atom.pGrossKW)}) · ${atom.Q_water_Lmin.toFixed(1)} L/min · ${effPct < 0.1 ? effPct.toFixed(2) : effPct.toFixed(1)}% of 0.73 kW surface-energy floor`;
+    }
+
+    function drawEngineHeatChart(atom) {
+      const canvas = document.getElementById('engineHeatCanvas');
+      if (!canvas) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      const text = css('--text'), muted = css('--muted'), border = css('--border');
+      const green = css('--green'), amber = css('--amber'), coral = css('--coral');
+      ctx.clearRect(0, 0, w, h);
+
+      const mode = state.engine.mode;
+      const refType = mode === 'none' ? '2stroke' : mode;
+      const prof = ENGINE_PROFILES[refType];
+      const pEngKW = state.engine.powerMW * 1000;
+      const tCap = prof.streams[0].tMax - prof.pinchC;
+
+      const pad = { l: 54, r: 64, t: 16, b: 32 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      heatChartPad = { ...pad, pw };
+
+      const tMin = 20, tMax = 380, yMaxPct = 125;
+      const mapX = t => pad.l + ((Math.max(tMin, Math.min(tMax, t)) - tMin) / (tMax - tMin)) * pw;
+      const mapY = pct => pad.t + ph - (Math.max(0, Math.min(yMaxPct, pct)) / yMaxPct) * ph;
+
+      // Grid lines
+      ctx.strokeStyle = border; ctx.fillStyle = muted;
+      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      [0, 25, 50, 75, 100, 120].forEach(pct => {
+        const y = mapY(pct);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(`${pct}%`, pad.l - 7, y);
+        ctx.textAlign = 'left';
+        ctx.fillText(fmtPower((pct / 100) * pEngKW), pad.l + pw + 6, y);
+      });
+      [20, 80, 140, 200, 260, 320, 380].forEach(t => {
+        const x = mapX(t);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(`${t}°C`, x, pad.t + ph + 6);
+      });
+
+      // Sample stacked availability curves across [20, 380]
+      const temps = [];
+      for (let t = tMin; t <= tMax; t += 4) temps.push(t);
+      const streamOrder = ['exhaust', 'charge_air', 'jacket', 'lube_oil'];
+      const streamColors = { exhaust: '#f97316', charge_air: '#38bdf8', jacket: '#2dd4bf', lube_oil: '#22c55e' };
+
+      const samples = temps.map(t => {
+        const av = engineHeatAvailability(refType, t);
+        let acc = 0;
+        const bands = {};
+        streamOrder.forEach(k => {
+          const lo = acc * 100;
+          acc += av[k];
+          bands[k] = { lo, hi: acc * 100 };
+        });
+        return { t, bands, totalPct: acc * 100, cascPct: engineCascadedCapFrac(refType, t) * 100 };
+      });
+
+      // Draw stacked bands (faded if Paid Heat mode is selected)
+      const bandAlpha = mode === 'none' ? 0.14 : 0.34;
+      streamOrder.forEach(k => {
+        ctx.beginPath();
+        samples.forEach((s, i) => {
+          const x = mapX(s.t), y = mapY(s.bands[k].hi);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        for (let i = samples.length - 1; i >= 0; i--) {
+          ctx.lineTo(mapX(samples[i].t), mapY(samples[i].bands[k].lo));
+        }
+        ctx.closePath();
+        ctx.fillStyle = streamColors[k];
+        ctx.globalAlpha = bandAlpha;
+        ctx.fill();
+        ctx.globalAlpha = mode === 'none' ? 0.35 : 0.85;
+        ctx.strokeStyle = streamColors[k];
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        samples.forEach((s, i) => {
+          const x = mapX(s.t), y = mapY(s.bands[k].hi);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      });
+
+      // Draw cascaded seawater heating capacity curve (20°C -> T with finite-NTU preheat)
+      ctx.save();
+      ctx.strokeStyle = text;
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([6, 4]);
+      ctx.globalAlpha = mode === 'none' ? 0.35 : 0.92;
+      ctx.beginPath();
+      samples.forEach((s, i) => {
+        const x = mapX(s.t), y = mapY(s.cascPct);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Exhaust temperature ceiling line
+      const xCap = mapX(tCap);
+      ctx.save();
+      ctx.strokeStyle = coral;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(xCap, pad.t); ctx.lineTo(xCap, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = coral;
+      ctx.font = '10.5px system-ui, sans-serif';
+      ctx.textAlign = tCap > 320 ? 'right' : 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(`Exhaust ceiling ${tCap}°C`, xCap + (tCap > 320 ? -5 : 5), pad.t + 2);
+      ctx.restore();
+
+      // Live Slider 3 temperature crosshair & atomizer thermal demand marker
+      const curT = atom.params.tempC;
+      const xCur = mapX(curT);
+      ctx.save();
+      ctx.strokeStyle = text;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(xCur, pad.t); ctx.lineTo(xCur, pad.t + ph); ctx.stroke();
+      ctx.restore();
+
+      if (atom.pThermKW > 0.5) {
+        const demandPct = (atom.pThermKW / pEngKW) * 100;
+        const clampedY = mapY(Math.min(yMaxPct - 3, demandPct));
+        const freeShare = atom.pThermFreeKW / atom.pThermKW;
+        const dotColor = mode === 'none' ? muted : (freeShare >= 0.98 ? green : (freeShare > 0.2 ? amber : coral));
+        ctx.save();
+        ctx.beginPath(); ctx.arc(xCur, clampedY, 10, 0, Math.PI * 2);
+        ctx.fillStyle = dotColor; ctx.globalAlpha = 0.24; ctx.fill(); ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(xCur, clampedY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = dotColor; ctx.fill();
+        ctx.lineWidth = 1.8; ctx.strokeStyle = text; ctx.stroke();
+
+        const lbl = `Demand: ${demandPct.toFixed(1)}% (${fmtPower(atom.pThermKW)})${demandPct > yMaxPct ? ' ↑' : ''}`;
+        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = text;
+        ctx.textAlign = curT > 240 ? 'right' : 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(lbl, xCur + (curT > 240 ? -11 : 11), Math.max(pad.t + 16, Math.min(pad.t + ph - 12, clampedY)));
+        ctx.restore();
+      }
+
+      // Axis labels
+      ctx.fillStyle = muted; ctx.font = '11.5px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText('Seawater Delivery Temperature T (°C) — click plot to set Slider 3', pad.l + pw / 2, h - 1);
+      ctx.save(); ctx.translate(12, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('% of Engine Shaft Power', 0, 0); ctx.restore();
+
+      const availAtT = engineHeatAvailability(refType, curT).total * 100;
+      const availKW = (availAtT / 100) * pEngKW;
+      const cascAtT = engineCascadedCapFrac(refType, Math.min(curT, tCap)) * 100;
+      const capEl = document.getElementById('engineHeatCaption');
+      if (mode === 'none') {
+        capEl.textContent = `Paid Heat mode (reference curve: 2-Stroke ${state.engine.powerMW.toFixed(1)} MW) · Direct heat ≥${Math.round(curT)}°C: ${availAtT.toFixed(1)}% (${fmtPower(availKW)})`;
+      } else if (atom.pThermKW < 0.5) {
+        capEl.textContent = `${prof.shortName} (${state.engine.powerMW.toFixed(1)} MW): ${availAtT.toFixed(1)}% of shaft power (${fmtPower(availKW)}) available directly at ≥${Math.round(curT)}°C · Raise Slider 3 to tap free heat.`;
+      } else {
+        const freePct = Math.round((atom.pThermFreeKW / atom.pThermKW) * 100);
+        capEl.textContent = `${prof.shortName} (${state.engine.powerMW.toFixed(1)} MW): ≥${Math.round(curT)}°C direct = ${availAtT.toFixed(1)}% (${fmtPower(availKW)}) · Cascaded = ${cascAtT.toFixed(0)}% · Covers ${freePct}% of ${fmtPower(atom.pThermKW)} (preheat → ${Math.round(atom.enginePreheatC)}°C, net paid ${fmtPower(atom.pThermCountedKW)}).`;
+      }
     }
 
     function drawPareto(atom, cloud) {
@@ -1522,7 +1841,7 @@
       ctx.restore();
 
       const pts = PRESETS.map(p => {
-        const a = evaluateDesign(p.params, state.freeWasteHeat);
+        const a = evaluateDesign(p.params, state.engine);
         const c = simulateCloud(a, state.env);
         return { id: p.id, name: p.name, color: p.color, xVal: meta.get(a, c), yVal: a.pTotalKW };
       });
@@ -1575,10 +1894,13 @@
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       ctx.fillText('Net Power (kW / 10¹⁵ CCN/s)', 0, 0); ctx.restore();
 
+      const engSummary = state.engine.mode === 'none'
+        ? 'Paid thermal cost (no engine credit)'
+        : `${ENGINE_PROFILES[state.engine.mode].shortName} ${state.engine.powerMW.toFixed(1)} MW heat curve`;
       document.getElementById('paretoLegend').innerHTML =
         `<span><span class="dot" style="background:${accent};border-radius:0;transform:rotate(45deg);"></span><strong>Your 5-Slider State</strong> (${fmtPower(atom.pTotalKW)})</span>` +
         `<span>Dashed line = Pareto Frontier</span>` +
-        `<span>${state.freeWasteHeat ? 'Ship waste heat = 95% free' : 'Full thermal cost counted'}</span>`;
+        `<span>${engSummary}</span>`;
     }
 
     function drawUpdraftSweep(atom) {
@@ -1646,7 +1968,7 @@
       const rows = [
         { name: '★ Your 5-Slider Design', a: atom, c: cloud, hi: true },
         ...PRESETS.slice(0, 6).map(p => {
-          const a = evaluateDesign(p.params, state.freeWasteHeat);
+          const a = evaluateDesign(p.params, state.engine);
           return { name: p.name, a, c: simulateCloud(a, state.env), hi: false };
         })
       ];
@@ -1729,7 +2051,7 @@
         const k = keyOf(s);
         if (cache.has(k)) return cache.get(k);
         const p = { airP: grids[0][s[0]], liqP: grids[1][s[1]], tempC: grids[2][s[2]], voltKV: grids[3][s[3]], windV: grids[4][s[4]] };
-        const r = evaluateDesign(p, state.freeWasteHeat);
+        const r = evaluateDesign(p, state.engine);
         let pen = 0;
         if (r.clogRisk > maxClog) pen += 2.0 * (r.clogRisk - maxClog);
         if (r.complexity > maxComp) pen += 2.0 * (r.complexity - maxComp);
@@ -1825,6 +2147,133 @@
       }, 360);
     }
 
+    function runGradientDescent() {
+      if (state.rlTimer) { clearInterval(state.rlTimer); state.rlTimer = null; }
+      const maxClog = Number(document.getElementById('rlMaxClog').value);
+      const maxComp = Number(document.getElementById('rlMaxComp').value);
+      const maxArea = Number(document.getElementById('rlMaxArea').value);
+
+      const bounds = [
+        [0.0, 20.0],
+        [0.1, 50.0],
+        [20.0, 380.0],
+        [0.0, 15.0],
+        [5.0, 500.0]
+      ];
+      const toParams = u => ({
+        airP: bounds[0][0] + u[0] * (bounds[0][1] - bounds[0][0]),
+        liqP: bounds[1][0] + u[1] * (bounds[1][1] - bounds[1][0]),
+        tempC: bounds[2][0] + u[2] * (bounds[2][1] - bounds[2][0]),
+        voltKV: bounds[3][0] + u[3] * (bounds[3][1] - bounds[3][0]),
+        windV: bounds[4][0] + u[4] * (bounds[4][1] - bounds[4][0])
+      });
+      const toU = p => [
+        (p.airP - bounds[0][0]) / (bounds[0][1] - bounds[0][0]),
+        (p.liqP - bounds[1][0]) / (bounds[1][1] - bounds[1][0]),
+        (p.tempC - bounds[2][0]) / (bounds[2][1] - bounds[2][0]),
+        (p.voltKV - bounds[3][0]) / (bounds[3][1] - bounds[3][0]),
+        (p.windV - bounds[4][0]) / (bounds[4][1] - bounds[4][0])
+      ];
+
+      function evalLoss(u) {
+        const r = evaluateDesign(toParams(u), state.engine);
+        let pen = 0;
+        if (r.clogRisk > maxClog) pen += 3.0 * Math.pow(r.clogRisk - maxClog, 2) + 1.5 * (r.clogRisk - maxClog);
+        if (r.complexity > maxComp) pen += 3.0 * Math.pow(r.complexity - maxComp, 2) + 1.5 * (r.complexity - maxComp);
+        if (r.footprintM2 > maxArea) {
+          const rat = Math.log10(r.footprintM2 / Math.max(1, maxArea));
+          pen += 2.5 * rat * rat + 1.5 * rat;
+        }
+        if (r.dDryCMD < 28) pen += 0.2 * (28 - r.dDryCMD);
+        if (r.dDryCMD > 180) pen += 2.5 * Math.log10(r.dDryCMD / 180);
+        return { loss: Math.log10(Math.max(0.5, r.pTotalKW)) + pen, r };
+      }
+
+      function descend(startParams) {
+        let u = toU(startParams).map(v => Math.max(0, Math.min(1, v)));
+        let cur = evalLoss(u);
+        const path = [cur.r];
+        let lr = 0.12;
+        const eps = 1e-3;
+        for (let iter = 0; iter < 65; iter++) {
+          const g = [0, 0, 0, 0, 0];
+          for (let i = 0; i < 5; i++) {
+            const up = [...u]; up[i] = Math.min(1, u[i] + eps);
+            const um = [...u]; um[i] = Math.max(0, u[i] - eps);
+            const lp = evalLoss(up).loss;
+            const lm = evalLoss(um).loss;
+            g[i] = (lp - lm) / Math.max(1e-6, up[i] - um[i]);
+          }
+          const gnorm = Math.hypot(...g);
+          if (gnorm < 1e-5) break;
+          let improved = false;
+          let step = lr;
+          for (let bt = 0; bt < 8; bt++) {
+            const cand = u.map((v, i) => Math.max(0, Math.min(1, v - step * (g[i] / gnorm))));
+            const ev = evalLoss(cand);
+            if (ev.loss < cur.loss - 1e-6) {
+              u = cand;
+              cur = ev;
+              path.push(cur.r);
+              improved = true;
+              break;
+            }
+            step *= 0.5;
+          }
+          if (!improved) {
+            lr *= 0.5;
+            if (lr < 1e-4) break;
+          }
+        }
+        return { bestLoss: cur.loss, bestR: cur.r, path };
+      }
+
+      const starts = [
+        state.params,
+        ...PRESETS.map(p => p.params)
+      ];
+      let winner = null;
+      starts.forEach(sp => {
+        const res = descend(sp);
+        if (!winner || res.bestLoss < winner.bestLoss) winner = res;
+      });
+
+      const hist = winner.path.map(r => r.pTotalKW);
+      state.rlHistory = hist.length >= 2 ? hist : [hist[0], hist[0]];
+      drawRlCurve(state.rlHistory);
+
+      const logEl = document.getElementById('rlLog');
+      logEl.innerHTML = `<div><strong>Projected Gradient Descent (${starts.length} starts, ${winner.path.length} steps)</strong> · clog &le; ${maxClog}, comp &le; ${maxComp}, area &le; ${maxArea} m²</div>`;
+
+      // Subsample smooth animation trajectory to <= 16 frames
+      const traj = [];
+      const stride = Math.max(1, Math.floor(winner.path.length / 15));
+      for (let i = 0; i < winner.path.length; i += stride) traj.push(winner.path[i]);
+      if (traj[traj.length - 1] !== winner.bestR) traj.push(winner.bestR);
+
+      let idx = 0;
+      state.rlTimer = setInterval(() => {
+        const item = traj[idx];
+        state.params = {
+          airP: Number(item.params.airP.toFixed(1)),
+          liqP: Number(item.params.liqP.toFixed(1)),
+          tempC: Math.round(item.params.tempC),
+          voltKV: Number(item.params.voltKV.toFixed(1)),
+          windV: Math.round(item.params.windV)
+        };
+        state.activePreset = null;
+        syncSliders();
+        renderAll();
+        logEl.innerHTML += `<div>Iter ${idx}: <strong>${fmtPower(item.pTotalKW)}</strong> | ${item.dominantName} (air=${item.params.airP.toFixed(1)} MPa, liq=${item.params.liqP.toFixed(1)} MPa, T=${Math.round(item.params.tempC)}°C, V=${item.params.voltKV.toFixed(1)}kV, v=${Math.round(item.params.windV)}m/s)</div>`;
+        logEl.scrollTop = logEl.scrollHeight;
+        idx++;
+        if (idx >= traj.length) {
+          clearInterval(state.rlTimer);
+          state.rlTimer = null;
+        }
+      }, 220);
+    }
+
     // =========================================================================
     // 6. UI WIRING & RENDER ORCHESTRATION
     // =========================================================================
@@ -1861,29 +2310,44 @@
       document.getElementById('vUpdraft').textContent = `${state.env.updraft.toFixed(2)} m/s`;
       document.getElementById('vRH').textContent = `${Math.round(state.env.rh * 100)}%`;
       document.getElementById('vBgNd').textContent = `${Math.round(state.env.bgNd)} /cm³`;
+      document.getElementById('vEngMW').textContent = `${state.engine.powerMW.toFixed(1)} MW`;
+      const engMode = state.engine.mode;
+      document.getElementById('vEngineCap').textContent =
+        engMode === 'none' ? 'Paid 100%' :
+        `≤${ENGINE_PROFILES[engMode].streams[0].tMax - ENGINE_PROFILES[engMode].pinchC} °C`;
+      document.getElementById('enginePowerRow').style.opacity = engMode === 'none' ? '0.45' : '1';
       document.querySelectorAll('.preset-btn').forEach((b, i) => b.classList.toggle('active', PRESETS[i].id === state.activePreset));
     }
 
     function renderAll() {
-      currentAtom = evaluateDesign(state.params, state.freeWasteHeat);
+      currentAtom = evaluateDesign(state.params, state.engine);
       currentCloud = simulateCloud(currentAtom, state.env);
 
       // Update each of the 5 sliders with BOTH physical unit and live power required
       const pTag = kw => kw < 0.1 ? '0 kW' : fmtPower(kw);
       document.getElementById('vAirP').textContent = `${Number(state.params.airP).toFixed(1)} MPa · ${pTag(currentAtom.pAirKW)}`;
       document.getElementById('vLiqP').textContent = `${Number(state.params.liqP).toFixed(1)} MPa · ${pTag(currentAtom.pLiqKW)}`;
-      document.getElementById('vTemp').textContent = state.freeWasteHeat && currentAtom.pThermKW > 0.5
+      document.getElementById('vTemp').textContent = state.engine.mode !== 'none' && currentAtom.pThermFreeKW > 0.5
         ? `${Math.round(state.params.tempC)} °C · ${pTag(currentAtom.pThermCountedKW)} net`
         : `${Math.round(state.params.tempC)} °C · ${pTag(currentAtom.pThermCountedKW)}`;
       document.getElementById('vVolt').textContent = `${Number(state.params.voltKV).toFixed(1)} kV · ${pTag(currentAtom.pVoltKW)}`;
       document.getElementById('vWind').textContent = `${Math.round(state.params.windV)} m/s · ${pTag(currentAtom.pAeroKW)}`;
 
       const t = state.params.tempC;
-      document.getElementById('tempHint').innerHTML =
-        t <= 85 ? `<span>Fits jacket water (≤90°C)</span><span>${pTag(currentAtom.pThermKW)} thermal</span>` :
-        t <= 260 ? `<span>Fits 2-stroke exhaust (≤260°C)</span><span>${pTag(currentAtom.pThermKW)} thermal</span>` :
-        t <= 360 ? `<span>Needs 4-stroke exhaust (≤380°C)</span><span>${pTag(currentAtom.pThermKW)} thermal</span>` :
-        `<span style="color:var(--amber);">Exceeds diesel exhaust (&gt;360°C)</span><span>${pTag(currentAtom.pThermKW)} thermal</span>`;
+      const availPct = currentAtom.engineHeatAvailPct;
+      if (state.engine.mode === 'none') {
+        document.getElementById('tempHint').innerHTML =
+          `<span>Paid heat (no engine credit)</span><span>${pTag(currentAtom.pThermKW)} thermal</span>`;
+      } else {
+        const freePct = currentAtom.pThermKW > 0.5 ? Math.round((currentAtom.pThermFreeKW / currentAtom.pThermKW) * 100) : 100;
+        const leftNote = availPct > 0.5
+          ? `<span>${availPct.toFixed(1)}% of motor heat ≥${Math.round(t)}°C</span>`
+          : `<span style="color:var(--amber);">Above engine exhaust (preheat → ${Math.round(currentAtom.enginePreheatC)}°C)</span>`;
+        const rightNote = currentAtom.pThermKW > 0.5
+          ? `<span>${freePct}% free of ${pTag(currentAtom.pThermKW)}</span>`
+          : `<span>0 kW demand</span>`;
+        document.getElementById('tempHint').innerHTML = leftNote + rightNote;
+      }
 
       const v = state.params.windV;
       document.getElementById('rotorHint').innerHTML =
@@ -1910,6 +2374,7 @@
       if (state.activeTab === 'plume') {
         drawDist(currentAtom, currentCloud);
         drawEnergy(currentAtom);
+        drawEngineHeatChart(currentAtom);
       } else if (state.activeTab === 'pareto') {
         drawPareto(currentAtom, currentCloud);
       } else if (state.activeTab === 'rl') {
@@ -1933,14 +2398,29 @@
       });
     });
 
-    // Bind Environment Sliders
+    // Bind Engine & Environment Controls
+    document.getElementById('engineMode').addEventListener('change', ev => { state.engine.mode = ev.target.value; syncSliders(); renderAll(); });
+    document.getElementById('sEngMW').addEventListener('input', ev => { state.engine.powerMW = Number(ev.target.value); syncSliders(); renderAll(); });
     document.getElementById('sUpdraft').addEventListener('input', ev => { state.env.updraft = Number(ev.target.value); syncSliders(); renderAll(); });
     document.getElementById('sRH').addEventListener('input', ev => { state.env.rh = Number(ev.target.value) / 100; syncSliders(); renderAll(); });
     document.getElementById('sBgNd').addEventListener('input', ev => { state.env.bgNd = Number(ev.target.value); syncSliders(); renderAll(); });
     document.getElementById('targetForcing').addEventListener('change', ev => { state.env.targetForcing = Number(ev.target.value); renderAll(); });
-    document.getElementById('wasteHeatToggle').addEventListener('change', ev => { state.freeWasteHeat = ev.target.checked; renderAll(); });
     document.getElementById('xAxisSelect').addEventListener('change', ev => { state.xAxis = ev.target.value; renderAll(); });
+    document.getElementById('runGdBtn').addEventListener('click', runGradientDescent);
     document.getElementById('runRlBtn').addEventListener('click', runLiveQLearning);
+
+    // Click Engine Heat-vs-Temperature plot to set Slider 3 directly
+    document.getElementById('engineHeatCanvas').addEventListener('click', ev => {
+      const rect = ev.target.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const frac = Math.max(0, Math.min(1, (mx - heatChartPad.l) / Math.max(1, heatChartPad.pw)));
+      const newTemp = Math.round((20 + frac * 360) / 2) * 2;
+      if (state.rlTimer) { clearInterval(state.rlTimer); state.rlTimer = null; }
+      state.params.tempC = Math.max(20, Math.min(380, newTemp));
+      state.activePreset = null;
+      syncSliders();
+      renderAll();
+    });
 
     // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {

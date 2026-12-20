@@ -64,6 +64,9 @@ class AtomizerResult:
     p_liq_kw: float
     p_therm_kw: float
     p_therm_net_kw: float
+    p_therm_free_kw: float
+    engine_preheat_c: float
+    engine_heat_avail_pct: float
     p_volt_kw: float
     p_aero_kw: float
     rotor_drag_kw: float
@@ -97,6 +100,135 @@ class _Mechanism:
     strength: float
 
 
+# Marine diesel engine waste-heat streams (% of rated shaft power rejected over [t_min, t_max])
+# Calibrated to MAN B&W / WinGD 2-stroke slow-speed (~50% shaft eff) and Wärtsilä 4-stroke (~45% eff).
+ENGINE_PROFILES: Dict[str, Dict[str, object]] = {
+    "2stroke": {
+        "name": "2-Stroke Slow-Speed Diesel (Cargo)",
+        "pinch_c": 15.0,
+        "hx_eff": 0.80,
+        "streams": (
+            ("exhaust", 270.0, 110.0, 0.46),
+            ("charge_air", 185.0, 45.0, 0.30),
+            ("jacket", 90.0, 72.0, 0.16),
+            ("lube_oil", 62.0, 45.0, 0.08),
+        ),
+    },
+    "4stroke": {
+        "name": "4-Stroke Medium-Speed Diesel (Vessel/Ferry)",
+        "pinch_c": 15.0,
+        "hx_eff": 0.80,
+        "streams": (
+            ("exhaust", 380.0, 120.0, 0.56),
+            ("charge_air", 195.0, 50.0, 0.28),
+            ("jacket", 92.0, 75.0, 0.22),
+            ("lube_oil", 65.0, 48.0, 0.10),
+        ),
+    },
+}
+
+
+def _seawater_enthalpy_rel(temp_c: float) -> float:
+    """Relative seawater enthalpy rise from 20 C (including near-critical cp boost above 280 C)."""
+    if temp_c <= 20.0:
+        return 0.0
+    boost = 1.0 + 1.15 * ((temp_c - 280.0) / 100.0) if temp_c > 280.0 else 1.0
+    return (temp_c - 20.0) * boost
+
+
+def engine_heat_availability(engine_type: str, temp_c: float) -> Dict[str, float]:
+    """Fraction of rated engine shaft power available as waste heat at seawater delivery temp >= temp_c.
+
+    Lower delivery temperatures unlock charge-air, jacket-water, and lube-oil streams in addition
+    to post-turbocharger exhaust gas.
+    """
+    prof = ENGINE_PROFILES.get(engine_type, ENGINE_PROFILES["2stroke"])
+    pinch = float(prof["pinch_c"])  # type: ignore[arg-type]
+    streams = prof["streams"]  # type: ignore[assignment]
+    out: Dict[str, float] = {}
+    total = 0.0
+    for name, t_max, t_min, frac in streams:
+        share = max(0.0, min(1.0, (t_max - (temp_c + pinch)) / (t_max - t_min)))
+        val = frac * share
+        out[name] = val
+        total += val
+    out["total"] = total
+    return out
+
+
+_CASCADED_CAP_CACHE: Dict[tuple[str, int], float] = {}
+
+
+def engine_cascaded_capacity_frac(engine_type: str, temp_c: float) -> float:
+    """Maximum seawater heating power (as fraction of shaft power) deliverable from 20 C -> temp_c
+    via multi-stage preheating (oil -> jacket -> charge-air -> exhaust) with finite-NTU economizer."""
+    key = (engine_type, int(round(temp_c * 2.0)))
+    cached = _CASCADED_CAP_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    prof = ENGINE_PROFILES.get(engine_type, ENGINE_PROFILES["2stroke"])
+    pinch = float(prof["pinch_c"])  # type: ignore[arg-type]
+    hx_eff = float(prof["hx_eff"])  # type: ignore[arg-type]
+    streams = prof["streams"]  # type: ignore[assignment]
+    t_cap = streams[0][1] - pinch
+
+    if temp_c <= 20.0:
+        val = engine_heat_availability(engine_type, 20.0)["total"] * hx_eff
+    elif temp_c >= t_cap:
+        val = 0.0
+    else:
+        h_target = _seawater_enthalpy_rel(temp_c)
+        pinch_lim = engine_heat_availability(engine_type, 20.0)["total"]
+        for i in range(1, 16):
+            t_star = 20.0 + (temp_c - 20.0) * (i / 16.0)
+            f_above = (h_target - _seawater_enthalpy_rel(t_star)) / h_target
+            if f_above > 0.01:
+                pinch_lim = min(pinch_lim, engine_heat_availability(engine_type, t_star)["total"] / f_above)
+        margin = max(0.0, t_cap - temp_c)
+        ntu_factor = margin / (margin + 20.0)
+        val = hx_eff * pinch_lim * ntu_factor
+
+    _CASCADED_CAP_CACHE[key] = val
+    return val
+
+
+def compute_waste_heat_coverage(
+    engine_type: str,
+    engine_power_mw: float,
+    temp_c: float,
+    demand_kw: float,
+) -> tuple[float, float, float, float]:
+    """Compute (free_kw, net_paid_kw, preheat_temp_c, avail_pct_at_t) for a marine engine."""
+    avail_pct = engine_heat_availability(engine_type, temp_c)["total"] * 100.0
+    if demand_kw <= 0.0 or temp_c <= 22.0 or engine_power_mw <= 0.0:
+        return 0.0, demand_kw, 20.0, avail_pct
+
+    prof = ENGINE_PROFILES.get(engine_type, ENGINE_PROFILES["2stroke"])
+    pinch = float(prof["pinch_c"])  # type: ignore[arg-type]
+    streams = prof["streams"]  # type: ignore[assignment]
+    t_cap = streams[0][1] - pinch
+    t_hi = min(temp_c, t_cap)
+    h_tot = _seawater_enthalpy_rel(temp_c)
+    p_eng_kw = engine_power_mw * 1000.0
+
+    best_free_kw = 0.0
+    best_t_pre = 20.0
+    if t_hi > 20.0 and h_tot > 0.0:
+        for i in range(1, 25):
+            t_pre = 20.0 + (t_hi - 20.0) * (i / 24.0)
+            cap_kw = p_eng_kw * engine_cascaded_capacity_frac(engine_type, t_pre)
+            req_kw = demand_kw * (_seawater_enthalpy_rel(t_pre) / h_tot)
+            got = min(cap_kw, req_kw)
+            if got > best_free_kw:
+                best_free_kw = got
+                best_t_pre = t_pre
+
+    # 5% parasitic pumping/HX overhead on free recovered heat + 100% of any unpaid top-up heat
+    net_paid_kw = (demand_kw - best_free_kw) + 0.05 * best_free_kw
+    return best_free_kw, net_paid_kw, best_t_pre, avail_pct
+
+
 def lognormal_cdf(d_nm: float, cmd_nm: float, gsd: float) -> float:
     """Cumulative probability P(D <= d_nm) for a lognormal size distribution."""
     s = max(0.05, math.log(gsd))
@@ -123,7 +255,12 @@ def saturation_pressure_mpa(temp_c: float) -> float:
     return min(26.0, p)
 
 
-def evaluate_design(params: AtomizerParams, free_waste_heat: bool = False) -> AtomizerResult:
+def evaluate_design(
+    params: AtomizerParams,
+    free_waste_heat: bool = False,
+    engine_type: str = "2stroke",
+    engine_power_mw: float = 15.0,
+) -> AtomizerResult:
     """Evaluate a 5-lever operating point normalized to 1e15 usable CCN/s."""
     air_p = max(0.0, params.air_pressure_mpa)
     liq_p = max(0.05, params.liquid_pressure_mpa)
@@ -263,12 +400,15 @@ def evaluate_design(params: AtomizerParams, free_waste_heat: bool = False) -> At
     w_gsd = 0.0
     w_tail = 0.0
     w_sum = 0.0
+    w_es = 0.0
     for m in mechanisms:
         w = m.strength / ((m.d_wet_nm / mechanisms[0].d_wet_nm) ** 1.35)
         inv_d += w / m.d_wet_nm
         w_gsd += w * m.gsd
         w_tail += w * m.tail_mult
         w_sum += w
+        if "Electrospray" in m.name:
+            w_es += w
 
     active_strong = sum(1 for m in mechanisms if m.strength > 0.7)
     synergy = 0.88 if active_strong >= 2 else 1.0
@@ -330,21 +470,29 @@ def evaluate_design(params: AtomizerParams, free_waste_heat: bool = False) -> At
         strong_orifs = [m.orifice_um for m in mechanisms if m.strength > 0.5]
         min_orifice_um = min(strong_orifs) if strong_orifs else mechanisms[0].orifice_um
 
-    # 3. Thermal Heating
+    # 3. Thermal Heating (with real marine engine heat-vs-temperature availability curve)
     p_therm_kw = 0.0
     if temp_c > 22.0:
         delta_t = temp_c - 20.0
         crit_boost = 1.0 + 1.15 * ((temp_c - 280.0) / 100.0) if temp_c > 280.0 else 1.0
         p_therm_kw = (m_dot_water * CP_WATER_J_KG_K * delta_t * crit_boost) / 1000.0
-    p_therm_net_kw = p_therm_kw * 0.05 if free_waste_heat else p_therm_kw
+    if free_waste_heat:
+        p_therm_free_kw, p_therm_net_kw, engine_preheat_c, engine_heat_avail_pct = (
+            compute_waste_heat_coverage(engine_type, engine_power_mw, temp_c, p_therm_kw)
+        )
+    else:
+        p_therm_free_kw = 0.0
+        p_therm_net_kw = p_therm_kw
+        engine_preheat_c = 20.0
+        engine_heat_avail_pct = engine_heat_availability(engine_type, temp_c)["total"] * 100.0
 
-    # 4. High Voltage (Electrospray)
+    # 4. High Voltage (Electrospray — seawater Taylor-cone current scales with sqrt(Q))
     p_volt_kw = 0.0
     if volt_kv >= 1.5:
-        es_m = next((m for m in mechanisms if "Electrospray" in m.name), None)
-        es_share = min(1.0, (es_m.strength if es_m else 0.5) / total_strength)
+        es_share = min(1.0, w_es / max(1e-9, w_sum))
         tips_needed = (total_drops_s / 1.0e9) * es_share
-        i_per_tip = 6.5e-6 * ((volt_kv / 6.0) ** 1.3)
+        flow_boost = max(1.0, math.sqrt((q_water_m3_s * 60000.0) / 0.60))
+        i_per_tip = 6.5e-6 * ((volt_kv / 6.0) ** 1.3) * flow_boost
         p_volt_kw = (tips_needed * i_per_tip * (volt_kv * 1000.0)) / 0.65 / 1000.0
         p_volt_kw += 0.25 * p_volt_kw + (max(0.0, volt_kv - 8.0) * 3.0)
 
@@ -366,7 +514,7 @@ def evaluate_design(params: AtomizerParams, free_waste_heat: bool = False) -> At
         p_aero_kw = 2.0 if is_bubble else 8.0
     elif wind_v <= 60.0:
         v_fan = wind_v - 10.0
-        p_aero_kw = 8.0 + 0.008 * (v_fan ** 2.7)
+        p_aero_kw = 8.0 + 0.002 * (v_fan ** 2.4)
     else:
         mach = wind_v / 343.0
         if mach < 0.78:
@@ -381,7 +529,8 @@ def evaluate_design(params: AtomizerParams, free_waste_heat: bool = False) -> At
         # Euler turbomachinery shaft work accelerating hub-fed air & water to tip speed U
         m_dot_air_rotor = min(1.5, m_dot_water * 0.6)
         rotor_euler_kw = ((m_dot_air_rotor + m_dot_water) * wind_v * wind_v) / 0.78 / 1000.0
-        p_aero_kw = rotor_drag_kw + rotor_euler_kw
+        # Include 8 kW baseline plume-dispersal / bearing / hub-feed floor so spinning never beats still wind
+        p_aero_kw = 8.0 + rotor_drag_kw + rotor_euler_kw
         # Centrifugal self-pressurization credit inside a hollow spinning arm
         if rotor_centrif_liq_mpa >= liq_p_eff:
             p_liq_kw *= 0.15
@@ -469,6 +618,9 @@ def evaluate_design(params: AtomizerParams, free_waste_heat: bool = False) -> At
         p_liq_kw=p_liq_kw,
         p_therm_kw=p_therm_kw,
         p_therm_net_kw=p_therm_net_kw,
+        p_therm_free_kw=p_therm_free_kw,
+        engine_preheat_c=engine_preheat_c,
+        engine_heat_avail_pct=engine_heat_avail_pct,
         p_volt_kw=p_volt_kw,
         p_aero_kw=p_aero_kw,
         rotor_drag_kw=rotor_drag_kw,
