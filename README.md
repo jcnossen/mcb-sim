@@ -40,9 +40,9 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 ![MCB 5-Factor Pareto Map](docs/pareto_waste_heat.svg)
 
-## Full-Page Interactive Simulator (`docs/index.html`)
+## Full-Page Interactive Simulator (GitHub Pages)
 
-* Open [`docs/index.html`](docs/index.html) directly in any browser (zero build step, zero external CDNs), or enable **GitHub Pages** (`Settings -> Pages -> Branch: main, /docs` once the repository is public or on a plan supporting private Pages).
+* **Live Workbench:** https://jcnossen.github.io/mcb-sim/ (`docs/index.html`)
 * Features a sticky 5-lever control rail with live per-slider power readouts (`kW`), marine diesel waste-heat temperature guidance, rotating-system Euler + drag + tip-pressure telemetry, an animated ocean-to-stratocumulus plume cross-section, Köhler activation curve, 5D Pareto map, live in-browser Q-learning optimizer, and IMO 2020 fleet scaling.
 
 ## Repository Layout
