@@ -66,6 +66,10 @@ class AtomizerResult:
     p_therm_net_kw: float
     p_volt_kw: float
     p_aero_kw: float
+    rotor_drag_kw: float
+    rotor_euler_kw: float
+    rotor_tip_air_bar: float
+    rotor_centrif_liq_mpa: float
     p_total_kw: float
     p_gross_kw: float
     clog_risk: float
@@ -344,7 +348,20 @@ def evaluate_design(params: AtomizerParams, free_waste_heat: bool = False) -> At
         p_volt_kw = (tips_needed * i_per_tip * (volt_kv * 1000.0)) / 0.65 / 1000.0
         p_volt_kw += 0.25 * p_volt_kw + (max(0.0, volt_kv - 8.0) * 3.0)
 
-    # 5. Aerodynamic / Fan / Rotor Drag
+    # 5. Aerodynamic / Fan / Rotor Drag + Euler Turbomachinery Work
+    rotor_drag_kw = 0.0
+    rotor_euler_kw = 0.0
+    rotor_tip_air_bar = (
+        (1.0 + 0.78 * (wind_v * wind_v) / (1005.0 * 293.0)) ** 3.5
+        if wind_v > 60.0
+        else 1.0 + (0.5 * RHO_AIR_0_KG_M3 * wind_v * wind_v) / 1.0e5
+    )
+    rotor_centrif_liq_mpa = (
+        0.5 * RHO_WATER_KG_M3 * wind_v * wind_v / 1.0e6
+        if wind_v > 60.0
+        else 0.0
+    )
+
     if wind_v <= 15.0:
         p_aero_kw = 2.0 if is_bubble else 8.0
     elif wind_v <= 60.0:
@@ -360,10 +377,13 @@ def evaluate_design(params: AtomizerParams, free_waste_heat: bool = False) -> At
             cd = 0.145
         blades = max(2, min(16, math.ceil(q_water_m3_s / 0.0005)))
         p_per_blade_kw = (0.125 * RHO_AIR_0_KG_M3 * cd * 0.05 * 1.0 * (wind_v ** 3)) / 1000.0
-        p_aero_kw = (blades * p_per_blade_kw) / 0.85
+        rotor_drag_kw = (blades * p_per_blade_kw) / 0.85
+        # Euler turbomachinery shaft work accelerating hub-fed air & water to tip speed U
+        m_dot_air_rotor = min(1.5, m_dot_water * 0.6)
+        rotor_euler_kw = ((m_dot_air_rotor + m_dot_water) * wind_v * wind_v) / 0.78 / 1000.0
+        p_aero_kw = rotor_drag_kw + rotor_euler_kw
         # Centrifugal self-pressurization credit inside a hollow spinning arm
-        p_centrif_mpa = 0.5 * RHO_WATER_KG_M3 * wind_v * wind_v / 1.0e6
-        if p_centrif_mpa >= liq_p_eff:
+        if rotor_centrif_liq_mpa >= liq_p_eff:
             p_liq_kw *= 0.15
 
     p_total_kw = p_air_kw + p_liq_kw + p_therm_net_kw + p_volt_kw + p_aero_kw
@@ -451,6 +471,10 @@ def evaluate_design(params: AtomizerParams, free_waste_heat: bool = False) -> At
         p_therm_net_kw=p_therm_net_kw,
         p_volt_kw=p_volt_kw,
         p_aero_kw=p_aero_kw,
+        rotor_drag_kw=rotor_drag_kw,
+        rotor_euler_kw=rotor_euler_kw,
+        rotor_tip_air_bar=rotor_tip_air_bar,
+        rotor_centrif_liq_mpa=rotor_centrif_liq_mpa,
         p_total_kw=p_total_kw,
         p_gross_kw=p_gross_kw,
         clog_risk=clog_risk,
