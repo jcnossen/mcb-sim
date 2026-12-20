@@ -523,6 +523,15 @@
       font-size: 12.5px;
       color: var(--text);
     }
+    .comp-2col tbody tr { cursor: pointer; transition: background 0.14s; }
+    .comp-2col tbody tr:hover { background: var(--surface-alt); }
+    .comp-2col td { padding: 10px 12px; vertical-align: middle; }
+    .comp-2col .m-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .comp-2col .m-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+    .comp-2col .c-right { text-align: right; white-space: nowrap; }
+    .comp-2col .c-cop { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+    .comp-2col .c-sub { font-size: 11.2px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .comp-2col .c-go { font-size: 11px; color: var(--accent); font-weight: 600; margin-left: 6px; }
     @media (max-width: 900px) {
       .winner-hero { grid-template-columns: 1fr; }
       .winner-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -773,27 +782,23 @@
             </div>
           </div>
 
-          <div id="regimeSwitcher" class="regime-switcher">
-            <button type="button" class="regime-pill active" data-regime="diesel_4stroke_waste_heat">4-Stroke Diesel Waste Heat (&le;365 °C)</button>
-            <button type="button" class="regime-pill" data-regime="diesel_2stroke_waste_heat">2-Stroke Diesel Waste Heat (&le;255 °C)</button>
-            <button type="button" class="regime-pill" data-regime="electric_zero_heat">Electric / Wind (Zero Waste Heat)</button>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+            <div id="regimeSwitcher" class="regime-switcher" style="margin-bottom:0;">
+              <button type="button" class="regime-pill active" data-regime="diesel_4stroke_waste_heat">4-Stroke Diesel (&le;365 °C Exhaust)</button>
+              <button type="button" class="regime-pill" data-regime="diesel_2stroke_waste_heat">2-Stroke Diesel (&le;255 °C Exhaust)</button>
+              <button type="button" class="regime-pill" data-regime="electric_zero_heat">Electric / Wind (Zero Waste Heat)</button>
+            </div>
+            <span style="font-size:12px;color:var(--muted);">Click any method row to open its interactive 3D cutaway nozzle</span>
           </div>
 
           <div id="winnerHero" class="winner-hero"></div>
 
           <div style="overflow-x:auto;">
-            <table class="data-table">
+            <table class="data-table comp-2col">
               <thead>
                 <tr>
-                  <th>Status</th>
-                  <th>Architecture &amp; Tier</th>
-                  <th>Total Power</th>
-                  <th>kW / 10<sup>15</sup> Act.</th>
-                  <th>Nom / Rob kW/GW</th>
-                  <th>10k GPU MC P50 [P10–P90]</th>
-                  <th>MC Feas</th>
-                  <th>Nozzle Spec</th>
-                  <th>Clog / Comp / Deck</th>
+                  <th>Method &amp; Single-Nozzle Details (Click any row for 3D model)</th>
+                  <th style="text-align:right;">Cooling Factor (W<sub>cool</sub> / W<sub>el</sub>) &middot; kW<sub>el</sub>/GW &middot; Motor Heat Taken</th>
                 </tr>
               </thead>
               <tbody id="winnersTableBody"></tbody>
@@ -1639,79 +1644,101 @@
       activePreset: 'flash',
       activeTab: 'winners',
       activeRegime: 'diesel_4stroke_waste_heat',
+      boatBudget: '100',
       xAxis: 'clogRisk',
       rlHistory: null,
       rlTimer: null
     };
 
-    // Exact Critic-verified Iteration 5 results from docs/benchmark_results.json (40-bin CUDA GPU, 10,000 MC samples)
+    // Exact Critic-verified Iteration 5 results from docs/benchmark_results.json (all 9 architectures, 40-bin CUDA GPU, 10k MC)
     const CRITIC_BENCHMARKS = {
       diesel_4stroke_waste_heat: {
-        title: '4-Stroke Marine Diesel Waste Heat (T_exh ≤ 365 °C)',
+        title: '4-Stroke Marine Diesel Waste Heat (Post-Turbo Exhaust 320–380 °C, ≤365 °C after 15 K pinch)',
         hero: {
-          name: '2-Stage NF Flash de Laval (Tier 1 Shop-Buildable Winner)',
-          summary: 'Zero air compressor, zero ultrasonics. 364 rugged 220 µm CNC/DMLS Inconel 625 or Ti-6Al-4V de Laval nozzles (area ratio 14.9, 6° half-angle) fed by 2-stage FilmTec SR90 NF + HCl/CO₂ degassing at 286.6 °C and 8.14 MPa (ΔT_sub = 9.6 K). Runs almost entirely on engine waste heat (695.5 kW free, only 57.8 kW total electrical!).',
-          power: '57.8 kW', powerSub: '84.2 kW / 10¹⁵ act.',
-          mc: '13.7 kW/GW', mcSub: 'MC P10–P90: 7.4–24.4',
-          cop: '79,783×', copSub: '79.6% MC feasible',
+          name: '2-Stage NF Flash de Laval (Tier 1 ROBUST Winner)',
+          summary: 'Each single 220 µm CNC/DMLS Inconel 625 or Ti-6Al-4V nozzle draws just 158.7 W of ship electricity (+1,911 W free engine waste heat), sprays 100.1 mL/min, and generates 12.7 MW of reflected solar cooling equivalent! Zero air compressor, zero ultrasonics. Because 4-stroke marine diesels (e.g. Wärtsilä 32/46F) reject 320–380 °C post-turbo exhaust up the funnel, direct thermal flash-boiling captures ~70% of the clean-room MEMS ceiling.',
+          wNoz: '158.7 W', wNozSub: '100.1 mL/m · 12.7 MW cool/noz',
+          mc: '13.7 kW/GW', mcSub: 'Nom 12.5 · P10–P90: 7.4–24.4',
+          cop: '79,783×', copSub: '84.2 pJ/act CCN · 79.6% feas',
           analogPreset: { engineMode: '4stroke', powerMW: 10.0, softened: true, steam: false, airP: 0, liqP: 8.1, tempC: 286, glr: 0 }
         },
-        memsGap: 'Clean-Room MEMS Gap: An 85.4-million-pore 0.87 µm silicon MEMS wafer (56.3 kW, MC P50 9.5 kW/GW, 0% feasible) unlocks only ~1.44× lower kW/GW (and 1.03× total kW) over 364 rugged 3D-printed metal flash de Laval nozzles on a 4-stroke diesel ship.',
+        memsGap: 'Why 4-Stroke Ships Have 365 °C Exhaust & Why Flash Wins: Medium-speed 4-stroke marine diesels (Wärtsilä 32/46F) discharge 320–380 °C post-turbocharger exhaust (too costly to convert via steam turbines at ~15–20% Carnot efficiency, so most ships vent it). Using that heat directly at ~80% HX effectiveness lets rugged 220 µm metal Flash de Laval nozzles reach 13.7 kW/GW — within 1.44× of an unbuildable 85.4-million-pore clean-room silicon MEMS wafer (9.5 kW/GW, 0% feasible)!',
         rows: [
-          { status: 'ROBUST', arch: '2-Stage NF Flash de Laval', tier: 'Tier 1 CNC/DMLS', kw: '57.8 kW', act: '84.2', nomRob: '12.5 / 17.8', mc: '13.7 [7.4–24.4]', feas: '79.6%', spec: '286.6 °C · 8.14 MPa · 220 µm · N=364', risk: '4.25 / 5.43 / 36.0 m²' },
-          { status: 'ROBUST', arch: 'Warm Effervescent (22 MPa)', tier: 'Tier 1 CNC/DMLS', kw: '230.1 kW', act: '453.9', nomRob: '64.3 / 104.1', mc: '67.7 [34.3–126.9]', feas: '88.2%', spec: '150.1 °C · 22 MPa · GLR 0.61 · 150 µm · N=1,028', risk: '2.82 / 5.77 / 38.4 m²' },
-          { status: 'MARG', arch: 'Air-Seeded Flash de Laval', tier: 'Tier 1 R&D Hybrid', kw: '123.8 kW', act: '160.4', nomRob: '23.9 / 32.8', mc: '26.2 [13.1–50.6]', feas: '39.5%', spec: '241.5 °C · 3.9 MPa · GLR 0.19 · 519 µm · N=368', risk: '1.90 / 6.00 / 38.1 m²' },
-          { status: 'MARG', arch: 'Hot-RO Blend Flash (Zero NF)', tier: 'Tier 1 R&D Hybrid', kw: '83.8 kW', act: '177.5', nomRob: '22.7 / 39.1', mc: '23.7 [11.8–45.0]', feas: '69.5%', spec: '315 °C RO 6.9:1 · 257 µm · N=250', risk: '4.05 / 4.59 / 43.2 m²' },
-          { status: 'BENCH', arch: 'Crossflow Rayleigh MEMS', tier: 'Tier 2 Cleanroom MEMS', kw: '56.3 kW', act: '67.0', nomRob: '8.6 / 8.6', mc: '9.5 [5.6–16.0]', feas: '0.0%', spec: '46.6 °C · 8.0 MPa · 0.87 µm · 85.4M pores', risk: '4.88 / 6.13 / 50.0 m²' },
-          { status: 'BENCH', arch: 'COTS Track-Etched Membrane', tier: 'Tier 2 Exotic Membrane', kw: '95.6 kW', act: '119.6', nomRob: '15.2 / 15.2', mc: '— (infeas)', feas: '0.0%', spec: '78.0 °C · 8.0 MPa · 0.82 µm · 162.6M pores', risk: '4.93 / 5.31 / 67.8 m²' },
-          { status: 'BENCH', arch: 'Aerodynamic Flow-Focusing', tier: 'Tier 2 Cleanroom MEMS', kw: '308.6 kW', act: '376.6', nomRob: '47.9 / 47.9', mc: '— (infeas)', feas: '0.0%', spec: '20 °C · 0.08 MPa + 7.2 kV · 55 µm · 2.90M tips', risk: '4.01 / 10.0 / 15.9 m²' }
+          { id: 'flash_delaval', status: 'ROBUST', arch: '2-Stage NF Flash de Laval', tier: 'Tier 1 CNC/DMLS (220 µm)', nRef: 364, kwRef: 57.77, whRef: 695.55, coolMwRef: 4608.9, qLpmRef: 36.43, kwGwNom: 12.53, mcP50: '13.7', cop: 79783, pjAct: 84.2, feas: '79.6%', why: 'Winner: 287 °C waste heat, 0 kW compressor.' },
+          { id: 'warm_effervescent', status: 'ROBUST', arch: 'Warm Effervescent (22 MPa)', tier: 'Tier 1 CNC/DMLS (150 µm)', nRef: 1028, kwRef: 230.15, whRef: 218.4, coolMwRef: 3580.4, qLpmRef: 24.56, kwGwNom: 64.28, mcP50: '67.7', cop: 15557, pjAct: 453.9, feas: '88.2%', why: 'Robust backup, but 22 MPa air compression costs 4× more electricity.' },
+          { id: 'hybrid_flash_effervescent', status: 'MARG', arch: 'Air-Seeded Flash de Laval', tier: 'Tier 1 R&D Hybrid (519 µm)', nRef: 368, kwRef: 123.79, whRef: 674.9, coolMwRef: 5189.2, qLpmRef: 42.18, kwGwNom: 23.85, mcP50: '26.2', cop: 41920, pjAct: 160.4, feas: '39.5%', why: 'Adds 4 MPa compressor + hot-O₂ chloride corrosion.' },
+          { id: 'hot_ro_flash', status: 'MARG', arch: 'Hot-RO Blend Flash (Zero NF)', tier: 'Tier 1 R&D Hybrid (257 µm)', nRef: 250, kwRef: 83.79, whRef: 1040.1, coolMwRef: 3685.4, qLpmRef: 53.96, kwGwNom: 22.73, mcP50: '23.7', cop: 43985, pjAct: 177.5, feas: '69.5%', why: 'Zero NF membranes, but 6.9:1 RO dilution lowers activation & draws high motor heat.' },
+          { id: 'preheated_flow_blurring', status: 'INFEAS', arch: 'Preheated CNC Flow-Blurring', tier: 'Tier 1 CNC (D=794/H=199 µm)', nRef: 896, kwRef: 1060.52, whRef: 542.6, coolMwRef: 4082.5, qLpmRef: 76.44, kwGwNom: 259.77, mcP50: '—', cop: 3850, pjAct: 1528.3, feas: '0.0%', why: 'Fails deck (66 m²): rugged H≥150 µm needs >1 MW air.' },
+          { id: 'steam_ejector_flash', status: 'INFEAS', arch: 'EGE Steam Ejector Flash', tier: 'Tier 1 CNC (766 µm)', nRef: 3000, kwRef: 2523.94, whRef: 3270.9, coolMwRef: 4714.7, qLpmRef: 113.66, kwGwNom: 535.33, mcP50: '—', cop: 1868, pjAct: 3203.4, feas: '0.0%', why: 'Fails deck (130 m²): steam condenses & consumes huge boiler heat.' },
+          { id: 'crossflow_rayleigh', status: 'BENCH', arch: 'Crossflow Rayleigh MEMS', tier: 'Tier 2 Silicon MEMS (0.87 µm)', nRef: 85430533, kwRef: 56.26, whRef: 183.1, coolMwRef: 6571.0, qLpmRef: 100.82, kwGwNom: 8.56, mcP50: '9.5', cop: 116796, pjAct: 67.0, feas: '0.0%', why: 'Theoretical ceiling, but 85.4M 0.87 µm pores clog & need silicon fabs.' },
+          { id: 'cots_membrane_rayleigh', status: 'BENCH', arch: 'COTS Track-Etched Membrane', tier: 'Tier 2 Membrane (0.82 µm)', nRef: 162615477, kwRef: 95.56, whRef: 563.0, coolMwRef: 6273.1, qLpmRef: 142.05, kwGwNom: 15.23, mcP50: '—', cop: 65646, pjAct: 119.6, feas: '0.0%', why: '162.6M 0.82 µm pores fail clog (4.9) & deck (68 m²).' },
+          { id: 'flow_focusing', status: 'BENCH', arch: 'Aerodynamic Flow-Focusing', tier: 'Tier 2 MEMS (55 µm + 7.2 kV)', nRef: 2902230, kwRef: 308.65, whRef: 0.0, coolMwRef: 6439.9, qLpmRef: 0.79, kwGwNom: 47.93, mcP50: '—', cop: 20866, pjAct: 376.6, feas: '0.0%', why: 'Complexity 10/10: needs 2.90 million HV micro-tips.' }
         ]
       },
       diesel_2stroke_waste_heat: {
-        title: '2-Stroke Cargo Diesel Waste Heat (T_exh ≤ 255 °C)',
+        title: '2-Stroke Slow-Speed Cargo Diesel (Post-Turbo Exhaust 230–275 °C, ≤255 °C after 15 K pinch)',
         hero: {
           name: '2-Stage NF Flash de Laval + Electric Trim (Tier 1 ROBUST Winner)',
-          summary: '259 rugged 220 µm DMLS/CNC Ti-6Al-4V / Inconel 625 nozzles at 282.0 °C / 10.2 MPa (581 kW free engine preheat to 244.5 °C + 140 kW electric trim). Total electrical power is 164.6 kW with 87.2% Monte Carlo feasibility. High-upside R&D option: Air-Seeded Flash (240 °C, 122.8 kW) eliminates electric trim if bench testing shrinks its ±22% droplet uncertainty.',
-          power: '164.6 kW', powerSub: '242.7 kW / 10¹⁵ act.',
-          mc: '39.2 kW/GW', mcSub: 'MC P10–P90: 20.7–71.5',
-          cop: '27,683×', copSub: '87.2% MC feasible',
+          summary: 'Each single 220 µm nozzle draws 635.4 W electrical (427 W electric trim above the 255 °C exhaust cap + 2,244 W free engine preheat), sprays 142.8 mL/min, and generates 17.6 MW of reflected solar cooling equivalent! Achieves 87.2% Monte Carlo feasibility. High-upside R&D alternative: Air-Seeded Flash (272 W/noz at 240 °C) stays below the 2-stroke exhaust cap if bench tests tighten its ±22% droplet uncertainty.',
+          wNoz: '635.4 W', wNozSub: '142.8 mL/m · 17.6 MW cool/noz',
+          mc: '39.2 kW/GW', mcSub: 'Nom 36.1 · P10–P90: 20.7–71.5',
+          cop: '27,683×', copSub: '242.7 pJ/act CCN · 87.2% feas',
           analogPreset: { engineMode: '2stroke', powerMW: 15.0, softened: true, steam: false, airP: 0, liqP: 10.2, tempC: 282, glr: 0 }
         },
-        memsGap: 'Clean-Room MEMS Gap: On 2-stroke ships (exhaust capped at 255 °C), clean-room Rayleigh MEMS (MC P50 9.4 kW/GW) unlocks ~4.17× over pure Flash de Laval (39.2 kW/GW), or ~2.77× if Air-Seeded Flash (26.0 kW/GW) validates on the bench.',
+        memsGap: '2-Stroke Trade-Off: Because slow-speed 2-stroke engines (MAN B&W / WinGD) already extract more mechanical work (~50% shaft efficiency), their post-turbo exhaust is cooler (~250–270 °C). Pure Flash uses small electric trim (39.2 kW/GW, 87% feasible), while Air-Seeded Flash (26.0 kW/GW, 40.5% feasible) is our #1 bench-test R&D target for 2-stroke fleets.',
         rows: [
-          { status: 'ROBUST', arch: '2-Stage NF Flash de Laval', tier: 'Tier 1 CNC/DMLS', kw: '164.6 kW', act: '242.7', nomRob: '36.1 / 51.2', mc: '39.2 [20.7–71.5]', feas: '87.2%', spec: '282.0 °C · 10.2 MPa · 220 µm · N=259', risk: '3.92 / 5.44 / 38.4 m²' },
-          { status: 'ROBUST', arch: 'Warm Effervescent (22 MPa)', tier: 'Tier 1 CNC/DMLS', kw: '230.2 kW', act: '453.9', nomRob: '64.3 / 104.1', mc: '67.7 [34.3–127.0]', feas: '88.1%', spec: '150.1 °C · 22 MPa · GLR 0.61 · 150 µm · N=1,028', risk: '2.82 / 5.77 / 38.4 m²' },
-          { status: 'MARG', arch: 'Air-Seeded Flash de Laval', tier: 'Tier 1 R&D Hybrid', kw: '122.8 kW', act: '159.6', nomRob: '23.7 / 32.7', mc: '26.0 [13.0–50.2]', feas: '40.5%', spec: '240.3 °C · 3.9 MPa · GLR 0.19 · 472 µm · N=451', risk: '2.00 / 5.97 / 42.5 m²' },
-          { status: 'MARG', arch: 'Hot-RO Blend Flash (Zero NF)', tier: 'Tier 1 R&D Hybrid', kw: '371.6 kW', act: '731.4', nomRob: '96.1 / 157.3', mc: '100.7 [49.6–194.1]', feas: '59.9%', spec: '323.5 °C RO 4.6:1 · 225 µm · N=262', risk: '4.25 / 4.70 / 43.6 m²' },
-          { status: 'BENCH', arch: 'Crossflow Rayleigh MEMS', tier: 'Tier 2 Cleanroom MEMS', kw: '56.3 kW', act: '66.6', nomRob: '8.5 / 8.5', mc: '9.4 [5.6–15.9]', feas: '0.0%', spec: '46.6 °C · 8.0 MPa · 0.87 µm · 85.4M pores', risk: '4.88 / 6.13 / 50.0 m²' },
-          { status: 'BENCH', arch: 'COTS Track-Etched Membrane', tier: 'Tier 2 Exotic Membrane', kw: '95.6 kW', act: '118.9', nomRob: '15.2 / 15.2', mc: '— (infeas)', feas: '0.0%', spec: '78.0 °C · 8.0 MPa · 0.82 µm · 162.6M pores', risk: '4.93 / 5.31 / 67.8 m²' }
+          { id: 'flash_delaval', status: 'ROBUST', arch: '2-Stage NF Flash de Laval', tier: 'Tier 1 CNC/DMLS (220 µm)', nRef: 259, kwRef: 164.56, whRef: 581.1, coolMwRef: 4555.6, qLpmRef: 36.98, kwGwNom: 36.12, mcP50: '39.2', cop: 27683, pjAct: 242.7, feas: '87.2%', why: 'Robust winner: 84% free WH + electric trim beats Effervescent.' },
+          { id: 'warm_effervescent', status: 'ROBUST', arch: 'Warm Effervescent (22 MPa)', tier: 'Tier 1 CNC/DMLS (150 µm)', nRef: 1028, kwRef: 230.15, whRef: 218.5, coolMwRef: 3580.4, qLpmRef: 24.57, kwGwNom: 64.28, mcP50: '67.7', cop: 15557, pjAct: 453.9, feas: '88.1%', why: 'High reliability (88% feas), low motor heat, 1.7× higher kW/GW.' },
+          { id: 'hybrid_flash_effervescent', status: 'MARG', arch: 'Air-Seeded Flash de Laval', tier: 'Tier 1 R&D Hybrid (472 µm)', nRef: 451, kwRef: 122.79, whRef: 658.9, coolMwRef: 5178.3, qLpmRef: 41.39, kwGwNom: 23.71, mcP50: '26.0', cop: 42172, pjAct: 159.6, feas: '40.5%', why: 'Highest 2-stroke upside (240 °C, zero trim); needs bench validation.' },
+          { id: 'hot_ro_flash', status: 'MARG', arch: 'Hot-RO Blend Flash (Zero NF)', tier: 'Tier 1 R&D Hybrid (225 µm)', nRef: 262, kwRef: 371.56, whRef: 633.1, coolMwRef: 3867.2, qLpmRef: 49.07, kwGwNom: 96.08, mcP50: '100.7', cop: 10408, pjAct: 731.4, feas: '59.9%', why: '323 °C RO core exceeds 255 °C exhaust, requiring 335 kW electric.' },
+          { id: 'preheated_flow_blurring', status: 'INFEAS', arch: 'Preheated CNC Flow-Blurring', tier: 'Tier 1 CNC (D=794/H=199 µm)', nRef: 896, kwRef: 1060.52, whRef: 542.6, coolMwRef: 4082.5, qLpmRef: 76.44, kwGwNom: 259.77, mcP50: '—', cop: 3850, pjAct: 1528.3, feas: '0.0%', why: 'Fails deck (66 m²) & needs 1,184 W/noz air compression.' },
+          { id: 'steam_ejector_flash', status: 'INFEAS', arch: 'EGE Steam Ejector Flash', tier: 'Tier 1 CNC (766 µm)', nRef: 3000, kwRef: 3408.15, whRef: 2340.2, coolMwRef: 4785.0, qLpmRef: 113.65, kwGwNom: 712.25, mcP50: '—', cop: 1404, pjAct: 4236.8, feas: '0.0%', why: 'Fails deck (130 m²): steam condensation collapses breakup.' },
+          { id: 'crossflow_rayleigh', status: 'BENCH', arch: 'Crossflow Rayleigh MEMS', tier: 'Tier 2 Silicon MEMS (0.87 µm)', nRef: 85430533, kwRef: 56.26, whRef: 183.1, coolMwRef: 6609.7, qLpmRef: 100.82, kwGwNom: 8.51, mcP50: '9.4', cop: 117480, pjAct: 66.6, feas: '0.0%', why: '4.15× ceiling, but 85.4M 0.87 µm pores clog & need silicon fabs.' },
+          { id: 'cots_membrane_rayleigh', status: 'BENCH', arch: 'COTS Track-Etched Membrane', tier: 'Tier 2 Membrane (0.82 µm)', nRef: 162615477, kwRef: 95.56, whRef: 563.0, coolMwRef: 6305.9, qLpmRef: 142.05, kwGwNom: 15.15, mcP50: '—', cop: 65987, pjAct: 118.9, feas: '0.0%', why: '162.6M fragile 0.82 µm pores fail clog (4.9) & deck (68 m²).' },
+          { id: 'flow_focusing', status: 'BENCH', arch: 'Aerodynamic Flow-Focusing', tier: 'Tier 2 MEMS (55 µm + 7.2 kV)', nRef: 2902230, kwRef: 308.65, whRef: 0.0, coolMwRef: 6439.9, qLpmRef: 0.79, kwGwNom: 47.93, mcP50: '—', cop: 20866, pjAct: 376.6, feas: '0.0%', why: 'Complexity 10/10: 2.90 million HV micro-tips.' }
         ]
       },
       electric_zero_heat: {
         title: 'Electric / Wind Vessel (Zero Engine Waste Heat)',
         hero: {
           name: 'Lorenz-HP Warm Effervescent (Tier 1 ROBUST Winner)',
-          summary: '956 rugged 150 µm CNC orifices (L/D = 1.50) running 22.0 MPa 4-stage intercooled air (GLR 0.844) + transcritical CO₂ Lorenz gliding-T marine heat pump preheating seawater to 98.8 °C with HCl/CO₂ degassing (zero NF membranes required below 100 °C!). Beats Harrison et al. (2025) 417 kW ambient effervescent by 1.57× at 89.4% Monte Carlo feasibility.',
-          power: '265.3 kW', powerSub: '550.1 kW / 10¹⁵ act.',
-          mc: '80.0 kW/GW', mcSub: 'MC P10–P90: 40.3–150.9',
-          cop: '13,069×', copSub: '89.4% MC feasible',
+          summary: 'Each single 150 µm CNC orifice (L/D = 1.50) draws 277.5 W electrical (223 W air compressor + 35 W transcritical CO₂ heat pump to 98.8 °C + 19 W pump/aux), sprays 20.2 mL/min with zero NF membranes needed below 100 °C, and generates 3.63 MW of reflected solar cooling equivalent! Beats Harrison (2025) ambient effervescent by 1.57× at 89.4% Monte Carlo feasibility.',
+          wNoz: '277.5 W', wNozSub: '20.2 mL/m · 3.63 MW cool/noz',
+          mc: '80.0 kW/GW', mcSub: 'Nom 76.5 · P10–P90: 40.3–150.9',
+          cop: '13,069×', copSub: '550.1 pJ/act CCN · 89.4% feas',
           analogPreset: { engineMode: 'none', powerMW: 0.0, softened: true, steam: false, airP: 20.0, liqP: 20.0, tempC: 99, glr: 0.85 }
         },
-        memsGap: 'Clean-Room MEMS Gap: With zero free waste heat, clean-room Rayleigh MEMS (61.0 kW, MC P50 11.8 kW/GW) unlocks a massive ~6.78× advantage over shop-buildable Warm Effervescent — proving exotic micro-fabrication only pays off decisively on electric/wind vessels.',
+        memsGap: 'Zero-Waste-Heat Takeaway: Without free engine heat, paying direct electricity to flash-boil water costs 2,905 W/nozzle (164 kW/GW). A CO₂ heat pump to 98.8 °C + 22 MPa effervescent cuts that in half (80 kW/GW, 89.4% feas). This is the one regime where future anti-fouling sub-micron micro-jet arrays (~11.8 kW/GW) would unlock a massive ~6.8× leap.',
         rows: [
-          { status: 'ROBUST', arch: 'Lorenz-HP Warm Effervescent', tier: 'Tier 1 CNC/DMLS', kw: '265.3 kW', act: '550.1', nomRob: '76.5 / 127.9', mc: '80.0 [40.3–150.9]', feas: '89.4%', spec: '98.8 °C CO₂ HP · 22 MPa · GLR 0.84 · 150 µm · N=956', risk: '2.82 / 5.56 / 39.3 m²' },
-          { status: 'ROBUST', arch: '2-Stage NF Flash de Laval (Elec)', tier: 'Tier 1 CNC/DMLS', kw: '685.5 kW', act: '1024.3', nomRob: '150.9 / 221.0', mc: '164.1 [85.9–303.5]', feas: '84.4%', spec: '286.6 °C Elec · 10.9 MPa · 220 µm · N=236', risk: '4.25 / 5.49 / 32.5 m²' },
-          { status: 'MARG', arch: 'Air-Seeded Flash de Laval (Elec)', tier: 'Tier 1 R&D Hybrid', kw: '771.8 kW', act: '1013.0', nomRob: '150.2 / 213.2', mc: '164.3 [79.3–328.2]', feas: '39.8%', spec: '241.5 °C Elec · 3.9 MPa · GLR 0.19 · 531 µm · N=357', risk: '1.87 / 6.00 / 37.9 m²' },
-          { status: 'MARG', arch: 'Hot-RO Blend Flash (Elec)', tier: 'Tier 1 R&D Hybrid', kw: '992.8 kW', act: '2014.8', nomRob: '262.2 / 452.9', mc: '275.1 [133.2–540.0]', feas: '70.6%', spec: '322.7 °C RO 5.0:1 · 241 µm · N=236', risk: '4.25 / 5.47 / 39.1 m²' },
-          { status: 'BENCH', arch: 'Crossflow Rayleigh MEMS', tier: 'Tier 2 Cleanroom MEMS', kw: '61.0 kW', act: '85.2', nomRob: '10.6 / 10.6', mc: '11.8 [6.8–20.2]', feas: '0.0%', spec: '20 °C · 13.5 MPa · 0.87 µm · 83.1M pores', risk: '4.88 / 6.13 / 50.0 m²' },
-          { status: 'BENCH', arch: 'Aerodynamic Flow-Focusing', tier: 'Tier 2 Cleanroom MEMS', kw: '310.4 kW', act: '376.1', nomRob: '47.9 / 47.9', mc: '— (infeas)', feas: '0.0%', spec: '21 °C · 0.08 MPa + 7.2 kV · 55 µm · 2.92M tips', risk: '4.01 / 10.0 / 15.9 m²' }
+          { id: 'warm_effervescent', status: 'ROBUST', arch: 'Lorenz-HP Warm Effervescent', tier: 'Tier 1 CNC/DMLS (150 µm)', nRef: 956, kwRef: 265.28, whRef: 0.0, coolMwRef: 3466.9, qLpmRef: 19.32, kwGwNom: 76.52, mcP50: '80.0', cop: 13069, pjAct: 550.1, feas: '89.4%', why: 'Winner: CO₂ HP (99 °C, no NF) beats electric Flash by 2.05×.' },
+          { id: 'flash_delaval', status: 'ROBUST', arch: '2-Stage NF Flash de Laval (Elec)', tier: 'Tier 1 CNC/DMLS (220 µm)', nRef: 236, kwRef: 685.54, whRef: 0.0, coolMwRef: 4542.8, qLpmRef: 34.63, kwGwNom: 150.91, mcP50: '164.1', cop: 6627, pjAct: 1024.3, feas: '84.4%', why: 'Paying 2.9 kW/nozzle of pure electricity to flash-boil doubles kW/GW.' },
+          { id: 'hybrid_flash_effervescent', status: 'MARG', arch: 'Air-Seeded Flash (Elec)', tier: 'Tier 1 R&D Hybrid (531 µm)', nRef: 357, kwRef: 771.76, whRef: 0.0, coolMwRef: 5139.6, qLpmRef: 42.47, kwGwNom: 150.16, mcP50: '164.3', cop: 6660, pjAct: 1013.0, feas: '39.8%', why: 'Same electric heating penalty (2.16 kW/noz) + 4 MPa compressor.' },
+          { id: 'hot_ro_flash', status: 'MARG', arch: 'Hot-RO Blend Flash (Elec)', tier: 'Tier 1 R&D Hybrid (241 µm)', nRef: 236, kwRef: 992.77, whRef: 0.0, coolMwRef: 3786.6, qLpmRef: 49.59, kwGwNom: 262.18, mcP50: '275.1', cop: 3814, pjAct: 2014.8, feas: '70.6%', why: 'Heating 41 L/min RO water electrically to 323 °C costs 4.2 kW/noz.' },
+          { id: 'preheated_flow_blurring', status: 'INFEAS', arch: 'Preheated CNC Flow-Blurring', tier: 'Tier 1 CNC (D=794/H=199 µm)', nRef: 897, kwRef: 1575.14, whRef: 0.0, coolMwRef: 3899.7, qLpmRef: 76.42, kwGwNom: 403.91, mcP50: '—', cop: 2476, pjAct: 2415.9, feas: '0.0%', why: 'Fails deck (66 m²) & needs 1,756 W/noz.' },
+          { id: 'steam_ejector_flash', status: 'INFEAS', arch: 'EGE Steam Ejector Flash', tier: 'Tier 1 CNC (766 µm)', nRef: 3000, kwRef: 5633.75, whRef: 0.0, coolMwRef: 4593.3, qLpmRef: 113.38, kwGwNom: 1226.51, mcP50: '—', cop: 815, pjAct: 7416.9, feas: '0.0%', why: 'Fails deck (130 m²): 5.6 MW electric steam boiler.' },
+          { id: 'crossflow_rayleigh', status: 'BENCH', arch: 'Crossflow Rayleigh MEMS', tier: 'Tier 2 Silicon MEMS (0.87 µm)', nRef: 83079605, kwRef: 61.02, whRef: 0.0, coolMwRef: 5738.3, qLpmRef: 100.87, kwGwNom: 10.63, mcP50: '11.8', cop: 94046, pjAct: 85.2, feas: '0.0%', why: '6.8× zero-heat ceiling, but 83.1M 0.87 µm pores clog & need silicon fabs.' },
+          { id: 'flow_focusing', status: 'BENCH', arch: 'Aerodynamic Flow-Focusing', tier: 'Tier 2 MEMS (55 µm + 7.2 kV)', nRef: 2919184, kwRef: 310.39, whRef: 0.0, coolMwRef: 6478.6, qLpmRef: 0.80, kwGwNom: 47.91, mcP50: '—', cop: 20872, pjAct: 376.1, feas: '0.0%', why: 'Complexity 10/10: 2.92M HV micro-tips.' },
+          { id: 'cots_membrane_rayleigh', status: 'BENCH', arch: 'COTS Track-Etched Membrane', tier: 'Tier 2 Membrane (0.82 µm)', nRef: 162614424, kwRef: 630.42, whRef: 0.0, coolMwRef: 5635.2, qLpmRef: 142.05, kwGwNom: 111.87, mcP50: '—', cop: 8939, pjAct: 895.2, feas: '0.0%', why: '162.6M 0.82 µm pores fail clog (4.9) & deck (68 m²).' }
         ]
       }
     };
 
+    function fmtPerNozzlePower(w) {
+      if (w >= 1000) return `${(w / 1000).toFixed(2)} kW`;
+      if (w >= 1) return `${w.toFixed(1)} W`;
+      if (w >= 0.001) return `${(w * 1000).toFixed(1)} mW`;
+      return `${(w * 1e6).toFixed(2)} µW`;
+    }
+    function fmtPerNozzleCool(mw) {
+      if (mw >= 1) return `${mw.toFixed(2)} MW`;
+      if (mw >= 0.001) return `${(mw * 1000).toFixed(1)} kW`;
+      return `${(mw * 1e6).toFixed(0)} W`;
+    }
+
     function renderWinnersTab() {
       const cfg = CRITIC_BENCHMARKS[state.activeRegime] || CRITIC_BENCHMARKS.diesel_4stroke_waste_heat;
       const h = cfg.hero;
+
       document.getElementById('winnerHero').innerHTML = `
         <div>
           <span class="badge badge-robust">ROBUST TIER 1 WINNER</span>
@@ -1720,13 +1747,13 @@
           <p>${h.summary}</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="loadWinnerAnalogBtn" type="button" class="btn btn-primary">Load Analog in 7-Lever Plume View</button>
-            <a class="btn" href="nozzles.html">Open 3D Cutaway</a>
+            <a class="btn" href="nozzles.html">Inspect All 9 3D Cutaways</a>
           </div>
         </div>
         <div class="winner-metrics">
-          <div class="wm-box"><div class="wm-k">Shipboard Power</div><div class="wm-v">${h.power}</div><div class="wm-s">${h.powerSub}</div></div>
-          <div class="wm-box"><div class="wm-k">10k GPU MC P50</div><div class="wm-v">${h.mc}</div><div class="wm-s">${h.mcSub}</div></div>
-          <div class="wm-box"><div class="wm-k">Climate COP</div><div class="wm-v">${h.cop}</div><div class="wm-s">${h.copSub}</div></div>
+          <div class="wm-box"><div class="wm-k">Power / Single Nozzle</div><div class="wm-v">${h.wNoz}</div><div class="wm-s">${h.wNozSub}</div></div>
+          <div class="wm-box"><div class="wm-k">Cooling Efficiency (MC P50)</div><div class="wm-v">${h.mc}</div><div class="wm-s">${h.mcSub}</div></div>
+          <div class="wm-box"><div class="wm-k">Atmospheric Cooling COP</div><div class="wm-v">${h.cop}</div><div class="wm-s">${h.copSub}</div></div>
         </div>
       `;
       document.getElementById('loadWinnerAnalogBtn').onclick = () => {
@@ -1745,20 +1772,31 @@
         renderAll();
       };
       const badgeCls = s => s === 'ROBUST' ? 'badge-robust' : (s === 'MARG' ? 'badge-marg' : 'badge-bench');
-      const badgeLbl = s => s === 'BENCH' ? 'TIER 2' : s;
-      document.getElementById('winnersTableBody').innerHTML = cfg.rows.map(r => `
-        <tr>
-          <td><span class="badge ${badgeCls(r.status)}">${badgeLbl(r.status)}</span></td>
-          <td><strong>${r.arch}</strong><div style="font-size:11px;color:var(--muted);">${r.tier}</div></td>
-          <td><strong>${r.kw}</strong></td>
-          <td>${r.act}</td>
-          <td>${r.nomRob}</td>
-          <td>${r.mc}</td>
-          <td>${r.feas}</td>
-          <td style="font-size:11.5px;">${r.spec}</td>
-          <td style="font-size:11.5px;">${r.risk}</td>
-        </tr>
-      `).join('');
+      const badgeLbl = s => s === 'BENCH' ? 'TIER 2' : (s === 'INFEAS' ? 'REJECTED' : s);
+      document.getElementById('winnersTableBody').innerHTML = cfg.rows.map(r => {
+        const wPerNoz = (r.kwRef * 1000) / r.nRef;
+        const mlPerNoz = (r.qLpmRef * 1000) / r.nRef;
+        const coolMwPerNoz = r.coolMwRef / r.nRef;
+        const whPerGw = r.whRef / Math.max(1e-6, r.coolMwRef / 1000);
+        const flowTxt = mlPerNoz >= 0.1 ? `${mlPerNoz.toFixed(1)} mL/m` : `${(mlPerNoz * 1000).toFixed(2)} µL/m`;
+        const mcTxt = r.mcP50 === '—' ? '' : ` (MC ${r.mcP50})`;
+        const whTxt = whPerGw > 0.5 ? `${whPerGw.toFixed(0)} kW<sub>th</sub>/GW motor heat` : `0 kW<sub>th</sub>/GW motor heat`;
+        return `
+        <tr onclick="window.location.href='nozzles.html#${r.id}'" title="Click to inspect ${r.arch} in interactive 3D">
+          <td>
+            <div class="m-title">
+              <span>${r.arch}</span>
+              <span class="badge ${badgeCls(r.status)}">${badgeLbl(r.status)}</span>
+              <span style="font-size:11px;font-weight:500;color:var(--muted);">${r.tier}</span>
+            </div>
+            <div class="m-sub">${fmtPerNozzlePower(wPerNoz)}/noz &middot; ${flowTxt}/noz &middot; ${fmtPerNozzleCool(coolMwPerNoz)} cool/noz &middot; Feas ${r.feas} &mdash; ${r.why}</div>
+          </td>
+          <td class="c-right">
+            <div class="c-cop">${r.cop.toLocaleString()}&times; <span class="c-go">3D &rarr;</span></div>
+            <div class="c-sub"><strong>${r.kwGwNom.toFixed(1)} kW<sub>el</sub>/GW</strong>${mcTxt} &middot; ${whTxt}</div>
+          </td>
+        </tr>`;
+      }).join('');
       document.getElementById('memsGapNote').innerHTML = cfg.memsGap;
     }
 

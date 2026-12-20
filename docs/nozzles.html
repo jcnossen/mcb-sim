@@ -164,8 +164,17 @@
     }
     .tier-head .th-sub { font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 11px; }
 
-    .nozzle-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .nozzle-grid-4 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
     .nozzle-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .comp-2col tbody tr { cursor: pointer; transition: background 0.14s; }
+    .comp-2col tbody tr:hover { background: var(--surface-alt); }
+    .comp-2col tbody tr.active { background: var(--surface-alt); box-shadow: inset 3px 0 0 var(--accent); }
+    .comp-2col td { padding: 10px 12px; vertical-align: middle; }
+    .comp-2col .m-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .comp-2col .m-sub { font-size: 11.2px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+    .comp-2col .c-right { text-align: right; white-space: nowrap; }
+    .comp-2col .c-cop { font-size: 15.5px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+    .comp-2col .c-sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
     .nozzle-tab {
       appearance: none;
@@ -463,17 +472,17 @@
 
         <div class="card pad">
           <h2 class="sec-title">
-            <span>Live Performance (10¹⁵ CCN/s)</span>
+            <span>Single-Nozzle &amp; Cooling Efficiency</span>
             <span id="kpiScenarioTag" style="font-size:11px;color:var(--muted);font-weight:600;">—</span>
           </h2>
           <div class="kpi-grid">
             <div class="kpi">
-              <div class="kpi-lbl">Cooling Power Cost</div>
+              <div class="kpi-lbl">Cooling Factor &amp; kW<sub>el</sub>/GW</div>
               <div id="kpiKwGw" class="kpi-val">—</div>
               <div id="kpiKwGwSub" class="kpi-sub">—</div>
             </div>
             <div class="kpi">
-              <div class="kpi-lbl">Dry Salt CMD / GSD</div>
+              <div class="kpi-lbl">Single-Nozzle Power &amp; Cool</div>
               <div id="kpiDrop" class="kpi-val">—</div>
               <div id="kpiDropSub" class="kpi-sub">—</div>
             </div>
@@ -483,7 +492,7 @@
               <div id="kpiOrifSub" class="kpi-sub">—</div>
             </div>
             <div class="kpi">
-              <div class="kpi-lbl">Array Scale &amp; Flow</div>
+              <div class="kpi-lbl">Single-Nozzle Flow &amp; Salt</div>
               <div id="kpiFlow" class="kpi-val">—</div>
               <div id="kpiFlowSub" class="kpi-sub">—</div>
             </div>
@@ -511,24 +520,18 @@
       </aside>
     </section>
 
-    <!-- Bottom Quick-Compare Table -->
+    <!-- Bottom Quick-Compare 2-Column Table (All 9 Architectures) -->
     <section class="card">
       <div class="card-head">
-        <strong style="font-size:13.5px;">Critic Iteration 5 Architecture Matrix (Click any row to inspect in 3D)</strong>
-        <span style="font-size:12px;color:var(--muted);">VERDICT: SIMULATION_OPTIMUM_REACHED · 10¹⁵ usable CCN/s · 10,000-draw Monte Carlo verification</span>
+        <strong style="font-size:13.5px;">All 9 Evaluated Methods — Simple 2-Column Efficiency Comparison (Click any row for 3D model)</strong>
+        <span style="font-size:12px;color:var(--muted);">Cooling Factor (W<sub>cool</sub> / W<sub>el</sub>) &middot; kW<sub>el</sub>/GW &middot; Engine Waste Heat Taken (kW<sub>th</sub>/GW)</span>
       </div>
       <div class="comp-wrap">
-        <table class="comp">
+        <table class="comp comp-2col">
           <thead>
             <tr>
-              <th>Nozzle Architecture</th>
-              <th>Tier &amp; Status</th>
-              <th>Lead Scenario</th>
-              <th>Net Power</th>
-              <th>Cooling Cost (Nom / MC P50)</th>
-              <th>10k MC Feas</th>
-              <th>Orifice &amp; Count</th>
-              <th>Engineering Role</th>
+              <th>Method &amp; Single-Nozzle Details (Click to inspect 3D cutaway)</th>
+              <th style="text-align:right;">Cooling Factor &middot; kW<sub>el</sub>/GW &middot; Motor Heat Taken</th>
             </tr>
           </thead>
           <tbody id="compBody"></tbody>
@@ -795,6 +798,120 @@
             regime: `Hot-RO (${p.ratio.toFixed(1)}:1, ${salPct.toFixed(2)}%) Flash`,
             capTitle: 'Zero-Scale 315 °C RO Core + Millisecond Cold Seawater Blend',
             capBody: `Salt-free ${p.roTemp.toFixed(0)} °C RO water flows down the core while cold raw seawater side-injects at ${p.ratio.toFixed(1)}:1 (mix ${mixTemp.toFixed(0)} °C, ${salPct.toFixed(2)}% salt) milliseconds ahead of the ${p.throatUm.toFixed(0)} µm throat.`
+          };
+        }
+      },
+      {
+        id: 'preheated_flow_blurring',
+        tier: 1,
+        tierLabel: 'Tier 1 · Shop-Buildable',
+        status: 'REJECTED',
+        mfgTier: 'cnc_dmls_cots',
+        name: 'Preheated CNC Flow-Blurring',
+        cardMetric: '3,850× · 259.8 kW/GW',
+        cardMeta: 'D=794 / H=199 µm · 1,184 W/noz · INFEAS',
+        color: '#f59e0b',
+        subtitle: 'Rejected Tier 1 Hybrid — Rugged H≥150 µm gap forces huge D≥600 µm & >1 MW air',
+        leadScenario: 'Diesel (Rejected)',
+        bestRole: 'Rejected: coaxial gap constraint kills low-P advantage (66.2 m² deck)',
+        verifiedRows: [
+          { label: 'Diesel Waste Heat (INFEAS)', val: '1,060.5 kW · 259.8 kW/GW · 3,850× COP · 66.2 m² deck (>50 m²)' },
+          { label: 'Electric / Wind (INFEAS)', val: '1,575.1 kW · 403.9 kW/GW · 2,476× COP · 1,756 W/nozzle' },
+          { label: 'Why Rejected', val: 'H = 0.25·D ≥ 150 µm forces D ≥ 600 µm; above 1.8 MPa loses flow-blurring advantage' }
+        ],
+        intuition: 'Flow-blurring forces coaxial gas radially backward into the liquid tube tip when standoff H/D ≤ 0.25. However, enforcing a rugged CNC gap H ≥ 150 µm forces orifice D ≥ 600 µm, where sub-micron breakup requires 4.8 MPa air at GLR 1.45 — losing the low-pressure flow-blurring benefit.',
+        pro: 'Very open internal passages (D=794 µm, H=199 µm, low clog risk 2.48) and simple CNC machining.',
+        con: 'REJECTED (INFEAS): demands 1,184 W/nozzle (1,005 kW air compressor for 10¹⁵ CCN/s) and 66.2 m² deck space — 20× worse kW/GW than Flash de Laval.',
+        sliders: [
+          { key: 'dUm', label: 'Orifice Diameter D (H = 0.25 D)', min: 600, max: 1000, step: 10, val: 794, unit: 'µm', lo: '600 µm (H=150)', hi: '1000 µm (H=250)' },
+          { key: 'dpAir', label: 'Coaxial Air Pressure', min: 0.5, max: 5.0, step: 0.1, val: 4.8, unit: 'MPa', lo: '0.5 MPa blur', hi: '5.0 MPa shear' },
+          { key: 'tempC', label: 'Brine Preheat Temp', min: 20, max: 180, step: 2, val: 124, unit: '°C', lo: '20 °C cold', hi: '180 °C warm' }
+        ],
+        eval(p) {
+          const hUm = 0.25 * p.dUm;
+          const dWet = 292.6 * Math.pow(p.dUm / 794, 0.18) * Math.pow(4.8 / p.dpAir, 0.34);
+          const dDry = 71.9 * (dWet / 292.6);
+          const gsd = 1.98;
+          const flowLmin = 76.44 * Math.pow(dWet / 292.6, 1.3);
+          const nNoz = Math.max(200, Math.round(896 * (flowLmin / 76.44) * Math.pow(794 / p.dUm, 1.6)));
+          const pTotal = 1060.5 * (flowLmin / 76.44) * Math.pow(p.dpAir / 4.8, 0.45);
+          const kwPerGw = 259.77 * (pTotal / 1060.5);
+          return {
+            scenarioTag: 'Diesel (REJECTED)',
+            powerKW: pTotal,
+            whKW: 542.6,
+            kwPerGw,
+            mcP50: kwPerGw,
+            robObj: kwPerGw,
+            feasPct: 0.0,
+            kwGwSub: `259.8 kW/GW · 133 kW_th/GW WH · INFEAS (66 m²)`,
+            dDry, dWet, gsd,
+            dropSub: `Wet ${dWet.toFixed(0)} nm · Clog 2.48 · Deck 66.2 m²`,
+            orifText: `${hUm.toFixed(0)} µm gap`,
+            orifSub: `D=${p.dUm.toFixed(0)} µm · H/D=0.25 · Comp 4.50`,
+            flowText: `${flowLmin.toFixed(1)} L/min`,
+            flowSub: `N=${nNoz} · ${(flowLmin * 1000 / nNoz).toFixed(1)} mL/m/noz`,
+            nNoz,
+            hUm,
+            regime: `Flow-Blurring (H=${hUm.toFixed(0)} µm, ${p.dpAir.toFixed(1)} MPa)`,
+            capTitle: 'Coaxial Radial Air Backflow (H/D = 0.25) — Crushed by Rugged CNC Scale',
+            capBody: `Keeping coaxial gap H = ${hUm.toFixed(0)} µm ≥ 150 µm for CNC metal forces D = ${p.dUm.toFixed(0)} µm. At ${p.dpAir.toFixed(1)} MPa air, breakup degrades toward standard pneumatic shear, costing 1,184 W/nozzle.`
+          };
+        }
+      },
+      {
+        id: 'steam_ejector_flash',
+        tier: 1,
+        tierLabel: 'Tier 1 · Shop-Buildable',
+        status: 'REJECTED',
+        mfgTier: 'cnc_dmls_cots',
+        name: 'EGE Steam Ejector Flash',
+        cardMetric: '1,868× · 535.3 kW/GW',
+        cardMeta: '1.8 MPa steam · 766 µm · 841 W/noz · INFEAS',
+        color: '#ef4444',
+        subtitle: 'Rejected Tier 1 Hybrid — Steam condenses into subcooled brine & exhausts boiler heat',
+        leadScenario: '4-Stroke (Rejected)',
+        bestRole: 'Rejected: steam condensation collapse & 130 m² deck (>3 MW_th steam)',
+        verifiedRows: [
+          { label: '4-Stroke Diesel (INFEAS)', val: '2,523.9 kW · 535.3 kW/GW · 1,868× COP · 3.27 MW_th free WH + 2.47 MW paid' },
+          { label: '2-Stroke Diesel (INFEAS)', val: '3,408.2 kW · 712.3 kW/GW · 1,404× COP · 130.1 m² deck' },
+          { label: 'Why Rejected', val: '1.8 MPa steam condenses into brine & demands 96 kg/min pure RO makeup steam' }
+        ],
+        intuition: 'Uses 1.8 MPa saturated exhaust-economizer steam as the motive gas in a coaxial venturi ejector to atomize 195 °C seawater through a 766 µm throat. Under exact 1st-law energy balance, the massive latent heat of 96 kg/min steam exhausts the entire ship engine and collapses on contact with cooler brine.',
+        pro: 'Zero air compressor, ultra-wide 766 µm throat (lowest clogging risk 1.39/10).',
+        con: 'REJECTED (INFEAS): demands 3.3–5.7 MW thermal steam (130.1 m² deck) and 96 kg/min desalinated boiler makeup water — 43× worse kW/GW than direct liquid Flash de Laval.',
+        sliders: [
+          { key: 'pSteam', label: 'Motive Steam Pressure', min: 0.6, max: 1.8, step: 0.1, val: 1.8, unit: 'MPa', lo: '0.6 MPa low', hi: '1.8 MPa EGE max' },
+          { key: 'glrS', label: 'Steam-to-Water Mass Ratio', min: 0.25, max: 1.25, step: 0.05, val: 0.83, unit: 'kg/kg', lo: '0.25 lean', hi: '1.25 steam-heavy' },
+          { key: 'throatUm', label: 'Ejector Throat Diameter', min: 400, max: 950, step: 15, val: 766, unit: 'µm', lo: '400 µm', hi: '950 µm' }
+        ],
+        eval(p) {
+          const dWet = 383.1 * Math.pow(1.8 / p.pSteam, 0.28) * Math.pow(0.83 / p.glrS, 0.30);
+          const dDry = 95.7 * (dWet / 383.1);
+          const gsd = 1.89;
+          const flowLmin = 113.7 * Math.pow(dWet / 383.1, 1.35);
+          const nNoz = 3000;
+          const pTotal = 2523.9 * (flowLmin / 113.7) * (p.glrS / 0.83);
+          const kwPerGw = 535.33 * (pTotal / 2523.9);
+          return {
+            scenarioTag: '4-Stroke (REJECTED)',
+            powerKW: pTotal,
+            whKW: 3270.9,
+            kwPerGw,
+            mcP50: kwPerGw,
+            robObj: kwPerGw,
+            feasPct: 0.0,
+            kwGwSub: `535.3 kW/GW · 694 kW_th/GW WH · INFEAS (130 m²)`,
+            dDry, dWet, gsd,
+            dropSub: `Wet ${dWet.toFixed(0)} nm · Clog 1.39 · Deck 130.1 m²`,
+            orifText: `${p.throatUm.toFixed(0)} µm`,
+            orifSub: `Clog 1.39 · Comp 5.95 · 130.1 m² deck`,
+            flowText: `${flowLmin.toFixed(1)} L/min`,
+            flowSub: `N=${nNoz} · 96.4 kg/m RO boiler steam`,
+            nNoz,
+            regime: `Steam Ejector (${p.pSteam.toFixed(1)} MPa, GLR ${p.glrS.toFixed(2)})`,
+            capTitle: '1.8 MPa Steam Venturi Ejector — Fails 1st-Law Steam Enthalpy & Condensation',
+            capBody: `Injecting ${p.pSteam.toFixed(1)} MPa steam at GLR ${p.glrS.toFixed(2)} into 195 °C brine condenses part of the steam before the ${p.throatUm.toFixed(0)} µm throat and exhausts >3 MW_th of boiler heat (841 W/nozzle electrical deficit).`
           };
         }
       },
@@ -1686,6 +1803,16 @@
       ], th);
     }
 
+    // 8. Preheated CNC Flow-Blurring (Rejected Tier 1)
+    function renderFlowBlurring(w, h, cam, p, th, t) {
+      renderFlowFocus(w, h, cam, { hd: 0.22, dP: Math.min(0.30, p.dpAir * 0.06), volt: 0.0 }, th, t);
+    }
+
+    // 9. EGE Steam Ejector Flash (Rejected Tier 1)
+    function renderSteamEjector(w, h, cam, p, th, t) {
+      renderAirSeededFlash(w, h, cam, { tempC: 195, glr: Math.min(0.28, p.glrS * 0.25), throatUm: Math.min(550, p.throatUm * 0.65) }, th, t);
+    }
+
     // =========================================================================
     // 5. UI CONSTRUCTION & EVENT WIRING
     // =========================================================================
@@ -1718,14 +1845,14 @@
       el.innerHTML = `
         <div class="tier-group t1">
           <div class="tier-head">
-            <span style="color:var(--green);">Tier 1 · Shop-Buildable Metal (4)</span>
-            <span class="th-sub">CNC / 3D-Printed DMLS + COTS</span>
+            <span style="color:var(--green);">Tier 1 · Shop-Buildable Metal (${tier1.length})</span>
+            <span class="th-sub">CNC / 3D-Printed DMLS + COTS (4 Viable + 2 Rejected)</span>
           </div>
           <div class="nozzle-grid-4">${tier1.map(renderNozzleCard).join('')}</div>
         </div>
         <div class="tier-group t2">
           <div class="tier-head">
-            <span style="color:var(--violet);">Tier 2 · Exotic / Clean-Room Benchmarks (3)</span>
+            <span style="color:var(--violet);">Tier 2 · Exotic / Clean-Room Benchmarks (${tier2.length})</span>
             <span class="th-sub">Infeasible for Shop · Theoretical Ceiling</span>
           </div>
           <div class="nozzle-grid-3">${tier2.map(renderNozzleCard).join('')}</div>
@@ -1763,10 +1890,47 @@
       return `${v.toFixed(dec)} ${unit}`;
     }
 
+    const WH_BY_ID = {
+      flash_delaval: 695.55,
+      warm_effervescent: 0.0,
+      hybrid_flash_effervescent: 658.85,
+      hot_ro_flash: 1040.1,
+      preheated_flow_blurring: 542.6,
+      steam_ejector_flash: 3270.9,
+      crossflow_rayleigh: 183.1,
+      cots_membrane_rayleigh: 563.0,
+      flow_focusing: 0.0
+    };
+    function fmtWNoz(w) {
+      if (w >= 1000) return `${(w / 1000).toFixed(2)} kW`;
+      if (w >= 1) return `${w.toFixed(1)} W`;
+      if (w >= 0.001) return `${(w * 1000).toFixed(1)} mW`;
+      return `${(w * 1e6).toFixed(2)} µW`;
+    }
+    function fmtCoolNoz(mw) {
+      if (mw >= 1) return `${mw.toFixed(2)} MW`;
+      if (mw >= 0.001) return `${(mw * 1000).toFixed(1)} kW`;
+      return `${(mw * 1e6).toFixed(0)} W`;
+    }
+    function getNozMetrics(n, r) {
+      const count = r.nNoz ? r.nNoz : (r.poresM ? r.poresM * 1e6 : (r.nNozM ? r.nNozM * 1e6 : 1));
+      const cop = Math.round(1e6 / Math.max(0.1, r.kwPerGw));
+      const coolMwTot = (r.powerKW / Math.max(0.1, r.kwPerGw)) * 1000.0;
+      const whKw = (typeof r.whKW === 'number') ? r.whKW : (WH_BY_ID[n.id] || 0);
+      const whPerGw = whKw / Math.max(1e-6, coolMwTot / 1000.0);
+      const wPerNoz = (r.powerKW * 1000.0) / count;
+      const whPerNoz = (whKw * 1000.0) / count;
+      const coolMwPerNoz = coolMwTot / count;
+      const qLpm = parseFloat(r.flowText) || 0;
+      const mlPerNoz = (qLpm * 1000.0) / count;
+      return { count, cop, coolMwTot, whKw, whPerGw, wPerNoz, whPerNoz, coolMwPerNoz, mlPerNoz };
+    }
+
     function updateInspector() {
       const n = getActiveNozzle();
       const p = state.paramsById[n.id];
       const r = n.eval(p);
+      const m = getNozMetrics(n, r);
 
       n.sliders.forEach(s => {
         const el = document.getElementById(`val_${s.key}`);
@@ -1793,14 +1957,15 @@
       document.getElementById('capBody').textContent = r.capBody;
       document.getElementById('kpiScenarioTag').textContent = r.scenarioTag;
 
-      document.getElementById('kpiKwGw').textContent = `${r.kwPerGw.toFixed(1)} kW/GW`;
-      document.getElementById('kpiKwGwSub').textContent = r.kwGwSub;
-      document.getElementById('kpiDrop').textContent = `${r.dDry.toFixed(1)} nm · σ ${r.gsd.toFixed(2)}`;
-      document.getElementById('kpiDropSub').textContent = r.dropSub;
+      document.getElementById('kpiKwGw').textContent = `${m.cop.toLocaleString()}× · ${r.kwPerGw.toFixed(1)} kW/GW`;
+      document.getElementById('kpiKwGwSub').textContent = `Motor heat: ${m.whPerGw.toFixed(0)} kW_th/GW · MC P50 ${r.mcP50.toFixed(1)}`;
+      document.getElementById('kpiDrop').textContent = `${fmtWNoz(m.wPerNoz)}/noz · ${fmtCoolNoz(m.coolMwPerNoz)}`;
+      document.getElementById('kpiDropSub').textContent = `Motor heat ${fmtWNoz(m.whPerNoz)}/noz · Feas ${r.feasPct.toFixed(1)}%`;
       document.getElementById('kpiOrif').textContent = r.orifText;
       document.getElementById('kpiOrifSub').textContent = r.orifSub;
-      document.getElementById('kpiFlow').textContent = r.flowText;
-      document.getElementById('kpiFlowSub').textContent = r.flowSub;
+      const flowNozTxt = m.mlPerNoz >= 0.1 ? `${m.mlPerNoz.toFixed(1)} mL/m` : `${(m.mlPerNoz * 1000).toFixed(2)} µL/m`;
+      document.getElementById('kpiFlow').textContent = `${flowNozTxt}/noz · ${r.dDry.toFixed(0)} nm`;
+      document.getElementById('kpiFlowSub').textContent = `GSD ${r.gsd.toFixed(2)} · ${r.flowSub}`;
 
       document.getElementById('benchList').innerHTML = n.verifiedRows.map(row => `
         <div class="bench-row">
@@ -1819,23 +1984,27 @@
       const body = document.getElementById('compBody');
       body.innerHTML = NOZZLES.map(n => {
         const r = n.eval(state.paramsById[n.id]);
+        const m = getNozMetrics(n, r);
         const tCls = n.tier === 1 ? 'pill-t1' : 'pill-t2';
         const sCls = statusClass(n.status);
-        const feasTxt = n.tier === 2 ? '0% (INFEAS)' : `${r.feasPct.toFixed(1)}%`;
-        const costTxt = n.id === 'cots_membrane_rayleigh' || n.id === 'flow_focusing'
-          ? `${r.kwPerGw.toFixed(1)} nom`
-          : `${r.kwPerGw.toFixed(1)} / ${r.mcP50.toFixed(1)}`;
-        const countTxt = r.nNoz ? `N=${r.nNoz}` : (r.poresM ? `${r.poresM.toFixed(1)}M` : `${r.nNozM.toFixed(2)}M`);
+        const flowNozTxt = m.mlPerNoz >= 0.1 ? `${m.mlPerNoz.toFixed(1)} mL/m` : `${(m.mlPerNoz * 1000).toFixed(2)} µL/m`;
+        const whTxt = m.whPerGw > 0.5 ? `${m.whPerGw.toFixed(0)} kW<sub>th</sub>/GW motor heat` : `0 kW<sub>th</sub>/GW motor heat`;
         return `
           <tr data-id="${n.id}" class="${n.id === state.activeId ? 'active' : ''}">
-            <td><span style="display:inline-block;width:8px;height:8px;border-radius:99px;background:${n.color};margin-right:7px;"></span><strong>${n.name}</strong></td>
-            <td><span class="pill ${tCls}">T${n.tier}</span> <span class="pill ${sCls}">${n.status}</span></td>
-            <td>${n.leadScenario}</td>
-            <td class="mono">${r.powerKW.toFixed(1)} kW</td>
-            <td class="mono">${costTxt} kW/GW</td>
-            <td class="mono">${feasTxt}</td>
-            <td class="mono">${r.orifText} · ${countTxt}</td>
-            <td style="color:var(--muted);">${n.bestRole}</td>
+            <td>
+              <div class="m-title">
+                <span style="display:inline-block;width:8px;height:8px;border-radius:99px;background:${n.color};"></span>
+                <span>${n.name}</span>
+                <span class="pill ${tCls}">T${n.tier}</span>
+                <span class="pill ${sCls}">${n.status}</span>
+                <span style="font-size:11px;font-weight:500;color:var(--muted);">${n.leadScenario}</span>
+              </div>
+              <div class="m-sub">${fmtWNoz(m.wPerNoz)}/noz &middot; ${flowNozTxt}/noz &middot; ${fmtCoolNoz(m.coolMwPerNoz)} cool/noz &middot; ${r.orifText} &mdash; ${n.bestRole}</div>
+            </td>
+            <td class="c-right">
+              <div class="c-cop">${m.cop.toLocaleString()}&times;</div>
+              <div class="c-sub"><strong>${r.kwPerGw.toFixed(1)} kW<sub>el</sub>/GW</strong> &middot; ${whTxt}</div>
+            </td>
           </tr>
         `;
       }).join('');
@@ -1934,6 +2103,8 @@
       else if (state.activeId === 'warm_effervescent') renderWarmEffervescent(w, h, state.cam, p, th, state.t);
       else if (state.activeId === 'hybrid_flash_effervescent') renderAirSeededFlash(w, h, state.cam, p, th, state.t);
       else if (state.activeId === 'hot_ro_flash') renderHotRO(w, h, state.cam, p, th, state.t);
+      else if (state.activeId === 'preheated_flow_blurring') renderFlowBlurring(w, h, state.cam, p, th, state.t);
+      else if (state.activeId === 'steam_ejector_flash') renderSteamEjector(w, h, state.cam, p, th, state.t);
       else if (state.activeId === 'crossflow_rayleigh') renderCrossflowRayleigh(w, h, state.cam, p, th, state.t);
       else if (state.activeId === 'cots_membrane_rayleigh') renderTrackEtchedMembrane(w, h, state.cam, p, th, state.t);
       else if (state.activeId === 'flow_focusing') renderFlowFocus(w, h, state.cam, p, th, state.t);
@@ -1941,7 +2112,13 @@
       requestAnimationFrame(frame);
     }
 
-    selectNozzle('flash_delaval');
+    const hashId = (window.location.hash || '').replace('#', '').trim();
+    const initId = NOZZLES.some(n => n.id === hashId) ? hashId : 'flash_delaval';
+    selectNozzle(initId);
+    window.addEventListener('hashchange', () => {
+      const hid = (window.location.hash || '').replace('#', '').trim();
+      if (NOZZLES.some(n => n.id === hid)) selectNozzle(hid);
+    });
     requestAnimationFrame(frame);
   </script>
 </body>
