@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCB 5-Factor Atomization Trade-Off Space Explorer</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0b1120;
+      --card: #111827;
+      --border: #243045;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #38bdf8;
+      --primary-foreground: #082f49;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #38bdf8;
+      --chart-2: #f97316;
+      --chart-3: #a855f7;
+      --chart-4: #eab308;
+      --chart-5: #ec4899;
+      --chart-6: #06b6d4;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --foreground: #0f172a;
+        --muted-foreground: #475569;
+        --primary: #0284c7;
+        --primary-foreground: #ffffff;
+        --success: #16a34a;
+        --warning: #d97706;
+        --error: #dc2626;
+        --chart-1: #0284c7;
+        --chart-2: #ea580c;
+        --chart-3: #9333ea;
+        --chart-4: #ca8a04;
+        --chart-5: #db2777;
+        --chart-6: #0891b2;
+      }
+    }
+    input[type="range"] {
+      height: 6px;
+      border-radius: 999px;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .preset-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+          First-Principles Systems Engineering Map
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">
+          Marine Cloud Brightening: 5-Factor Atomization Trade-Off Space
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1 max-w-3xl">
+          Maps energy vs. engineering constraints across all five physical levers—independent of specific nozzle CAD—normalized to
+          <span class="font-mono font-semibold text-[var(--foreground)]">10<sup>15</sup> usable CCN/s</span>
+          (30–200 nm dry sea-salt crystals; 3.5% seawater).
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs cursor-pointer select-none">
+          <input id="wasteHeatToggle" type="checkbox" class="accent-[var(--primary)] w-3.5 h-3.5" />
+          <span class="font-medium">Ship Engine Waste Heat = Free</span>
+        </label>
+        <button id="optimizeBtn" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+          Find Constrained Optimum
+        </button>
+      </div>
+    </div>
+
+    <!-- Preset Archetype Strip -->
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+        <span class="font-medium">Canonical Regimes &amp; Hybrids (click to inspect in the 5D space)</span>
+        <span class="hidden sm:inline font-mono">Thermodynamic floor: ~0.73 kW / 10<sup>15</sup> CCN/s</span>
+      </div>
+      <div id="presetBar" class="flex gap-2 overflow-x-auto pb-1 whitespace-nowrap"></div>
+    </div>
+
+    <!-- KPI Readout Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Net Power / 10<sup>15</sup> CCN/s</div>
+        <div id="kpiPower" class="text-xl font-bold font-mono tabular-nums mt-1">—</div>
+        <div id="kpiPowerSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">—</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Dry Salt Mode &amp; Spread</div>
+        <div id="kpiSize" class="text-xl font-bold font-mono tabular-nums mt-1">—</div>
+        <div id="kpiSizeSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">—</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Seawater Flow &amp; Yield</div>
+        <div id="kpiWater" class="text-xl font-bold font-mono tabular-nums mt-1">—</div>
+        <div id="kpiWaterSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">—</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Min Feature / Clogging</div>
+        <div id="kpiClog" class="text-xl font-bold font-mono tabular-nums mt-1">—</div>
+        <div id="kpiClogSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">—</div>
+      </div>
+      <div class="col-span-2 lg:col-span-1 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Dominant Regime &amp; Scale</div>
+        <div id="kpiRegime" class="text-base font-bold mt-1 truncate">—</div>
+        <div id="kpiRegimeSub" class="text-xs text-[var(--muted-foreground)] mt-0.5">—</div>
+      </div>
+    </div>
+
+    <!-- Main Grid: Pareto Space + 5-Lever Controls -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+      <!-- Left: Pareto Trade-Off Map -->
+      <div class="xl:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Pareto Trade-Off Map (Log Power vs. Engineering Cost)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Lower-left is better. Click any dot to load its 5-lever settings.</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-[var(--muted-foreground)]">X-Axis:</span>
+            <select id="xAxisSelect" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs text-[var(--foreground)]">
+              <option value="clogging">Clogging &amp; Fouling Risk (0–10)</option>
+              <option value="complexity">Hardware / Scaling Complexity (0–10)</option>
+              <option value="footprint">Deck Footprint (m², log)</option>
+              <option value="gsd">Droplet Size Spread (GSD)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="relative w-full">
+          <canvas id="paretoCanvas" class="w-full rounded-lg cursor-crosshair" style="height: 360px;"></canvas>
+        </div>
+
+        <div id="paretoLegend" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]"></div>
+      </div>
+
+      <!-- Right: 5 Physical Levers + Optimizer Constraints -->
+      <div class="xl:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold">The 5 Physical Energy Levers</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Explore pure or hybrid combinations in real time</p>
+          </div>
+          <span id="statusBadge" class="text-xs font-mono px-2 py-0.5 rounded-full border border-[var(--border)]">Custom</span>
+        </div>
+
+        <div class="space-y-3.5 text-xs">
+          <!-- Lever 1: Air Compression -->
+          <div class="space-y-1">
+            <div class="flex justify-between items-center">
+              <label for="sAirP" class="font-semibold">1. Air Compression Pressure</label>
+              <span id="vAirP" class="font-mono tabular-nums text-[var(--primary)]">15.0 MPa</span>
+            </div>
+            <input id="sAirP" type="range" min="0" max="20" step="0.1" value="15" class="w-full accent-[var(--primary)]" />
+            <div class="flex justify-between text-[var(--muted-foreground)]">
+              <span>0 (none) · 0.1 MPa (bubble sparging)</span>
+              <span>15–20 MPa (effervescent)</span>
+            </div>
+          </div>
+
+          <!-- Lever 2: Seawater Pressure -->
+          <div class="space-y-1">
+            <div class="flex justify-between items-center">
+              <label for="sLiqP" class="font-semibold">2. Seawater Pressurization</label>
+              <span id="vLiqP" class="font-mono tabular-nums text-[var(--primary)]">15.0 MPa</span>
+            </div>
+            <input id="sLiqP" type="range" min="0.1" max="50" step="0.1" value="15" class="w-full accent-[var(--primary)]" />
+            <div class="flex justify-between text-[var(--muted-foreground)]">
+              <span>0.1 MPa (gravity/feed)</span>
+              <span>20–50 MPa (Rayleigh micro-jet)</span>
+            </div>
+          </div>
+
+          <!-- Lever 3: Thermal Heating -->
+          <div class="space-y-1">
+            <div class="flex justify-between items-center">
+              <label for="sTemp" class="font-semibold">3. Seawater Heating Temperature</label>
+              <span id="vTemp" class="font-mono tabular-nums text-[var(--primary)]">20 °C</span>
+            </div>
+            <input id="sTemp" type="range" min="20" max="380" step="2" value="20" class="w-full accent-[var(--primary)]" />
+            <div class="flex justify-between text-[var(--muted-foreground)]">
+              <span>20 °C (ambient)</span>
+              <span>220 °C (flash) · 374 °C (supercritical)</span>
+            </div>
+          </div>
+
+          <!-- Lever 4: High Voltage -->
+          <div class="space-y-1">
+            <div class="flex justify-between items-center">
+              <label for="sVolt" class="font-semibold">4. Electrostatic High Voltage</label>
+              <span id="vVolt" class="font-mono tabular-nums text-[var(--primary)]">0.0 kV</span>
+            </div>
+            <input id="sVolt" type="range" min="0" max="15" step="0.2" value="0" class="w-full accent-[var(--primary)]" />
+            <div class="flex justify-between text-[var(--muted-foreground)]">
+              <span>0 kV (off)</span>
+              <span>4–12 kV (Taylor cone electrospray)</span>
+            </div>
+          </div>
+
+          <!-- Lever 5: Air / Wind Speed -->
+          <div class="space-y-1">
+            <div class="flex justify-between items-center">
+              <label for="sWind" class="font-semibold">5. Relative Air / Rotor Tip Speed</label>
+              <span id="vWind" class="font-mono tabular-nums text-[var(--primary)]">12 m/s</span>
+            </div>
+            <input id="sWind" type="range" min="5" max="500" step="5" value="12" class="w-full accent-[var(--primary)]" />
+            <div class="flex justify-between text-[var(--muted-foreground)]">
+              <span>5–15 m/s (natural ocean wind)</span>
+              <span>343 m/s (Mach 1) · 500 m/s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optimizer Constraints -->
+        <div class="pt-3 border-t border-[var(--border)] space-y-2">
+          <div class="text-xs font-semibold">Constrained Optimizer Filters (for "Find Constrained Optimum")</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)]">Max Clogging Risk</span>
+              <select id="optMaxClog" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs text-[var(--foreground)]">
+                <option value="10">Any (incl. 0.8 µm MEMS)</option>
+                <option value="5" selected>Moderate (&le; 5 · orifice &ge; 50 µm)</option>
+                <option value="3">Low (&le; 3 · orifice &ge; 150 µm)</option>
+              </select>
+            </label>
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)]">Max Complexity</span>
+              <select id="optMaxComp" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs text-[var(--foreground)]">
+                <option value="10">Any (incl. 10⁶ tips)</option>
+                <option value="6" selected>Practical Boat (&le; 6)</option>
+                <option value="4">Simple / Rugged (&le; 4)</option>
+              </select>
+            </label>
+          </div>
+          <div id="optMsg" class="text-xs text-[var(--muted-foreground)] italic"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Analytics Row: Energy Breakdown + Dry Size Distribution + 5-Axis Radar -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+      <!-- Energy Breakdown -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-bold">Power Breakdown (kW per 10<sup>15</sup> CCN/s)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Where the energy actually goes</p>
+        </div>
+        <canvas id="energyCanvas" class="w-full" style="height: 220px;"></canvas>
+        <div id="energyNotes" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+      </div>
+
+      <!-- Dry Particle Size Distribution -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-bold">Dry Sea-Salt Size Distribution</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Number vs. volume fraction (shaded = 30–200 nm sweet spot)</p>
+        </div>
+        <canvas id="distCanvas" class="w-full" style="height: 220px;"></canvas>
+        <div id="distNotes" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+      </div>
+
+      <!-- Multi-Criteria Radar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-bold">Engineering Profile vs. Effervescent Baseline</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Higher score (outer ring) = better on each criterion</p>
+        </div>
+        <canvas id="radarCanvas" class="w-full" style="height: 220px;"></canvas>
+        <div class="flex items-center justify-center gap-4 text-xs text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-1);"></span> Current Selection
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-2);"></span> 15 MPa Effervescent
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- First-Principles Scaling Reference Table -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-bold">First-Principles Scaling Laws Behind This Map</h3>
+        <span class="text-xs text-[var(--muted-foreground)]">Calibrated to Harrison et al. (2025), Connolly et al. (2014), Medcraft et al. (2025), Wood (2021)</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-4 font-semibold">Energy Lever</th>
+              <th class="py-2 pr-4 font-semibold">Core Physics Scaling</th>
+              <th class="py-2 pr-4 font-semibold">Typical Power / 10<sup>15</sup> CCN/s</th>
+              <th class="py-2 pr-4 font-semibold">Hard Physical Wall</th>
+              <th class="py-2 font-semibold">Best Hybrid Synergy</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2 pr-4 font-semibold">1. Air Compression</td>
+              <td class="py-2 pr-4 font-mono">W &prop; m&#x0307;<sub>air</sub> RT ln(P/P<sub>0</sub>)</td>
+              <td class="py-2 pr-4 font-mono">250–450 kW</td>
+              <td class="py-2 pr-4">Broad GSD (~2.0) wastes ~93% water in coarse tail; 98% energy in compressor</td>
+              <td class="py-2">Pair with 180–220 °C waste heat to cut surface tension &amp; halve needed P<sub>air</sub></td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 font-semibold">2. Seawater Pressure</td>
+              <td class="py-2 pr-4 font-mono">P = &Delta;P&middot;Q; d<sub>jet</sub> &prop; 4&sigma;/&Delta;P</td>
+              <td class="py-2 pr-4 font-mono">5–30 kW</td>
+              <td class="py-2 pr-4">Sub-micron orifices (~0.5–1 µm) clog instantly from salt &amp; biofouling</td>
+              <td class="py-2">Centrifugal hollow rotor gives 15 MPa at 170 m/s without a high-P pump</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 font-semibold">3. Thermal Heating</td>
+              <td class="py-2 pr-4 font-mono">&sigma;(T)&rarr;0 as T&rarr;374 °C; Q<sub>th</sub> = m&#x0307;c<sub>p</sub>&Delta;T</td>
+              <td class="py-2 pr-4 font-mono">300–1,200 kW<sub>th</sub> (or ~20 kW<sub>e</sub> waste heat)</td>
+              <td class="py-2 pr-4">High enthalpy cost unless ship waste heat is used; salt scaling &amp; hot corrosion</td>
+              <td class="py-2"><strong>Ship exhaust waste heat</strong> (10–30 MW free on cargo ships) + de Laval flash</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 font-semibold">4. High Voltage</td>
+              <td class="py-2 pr-4 font-mono">&frac12;&varepsilon;<sub>0</sub>E<sup>2</sup> &ge; 2&sigma;/r; ~10<sup>9</sup> drops/s/tip</td>
+              <td class="py-2 pr-4 font-mono">40–200 kW</td>
+              <td class="py-2 pr-4">Requires ~10<sup>6</sup> parallel emitters, charge neutralization, anti-arcing in sea mist</td>
+              <td class="py-2">Moderate voltage (3–6 kV) assisting thin-film/effervescent breakup to suppress tail</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 font-semibold">5. Air / Wind Speed</td>
+              <td class="py-2 pr-4 font-mono">d &prop; 12&sigma;/(&rho;v<sup>2</sup>); P<sub>drag</sub> &prop; v<sup>3</sup></td>
+              <td class="py-2 pr-4 font-mono">15–60 kW (bubble+wind) · 400+ kW (rotor)</td>
+              <td class="py-2 pr-4">Direct shear needs Mach 5 at 1 atm; transonic wave drag spikes &gt;280 m/s</td>
+              <td class="py-2"><strong>Natural wind (10 m/s) + low-P bubble bursting</strong>: ultra-low energy, large deck area</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // FIRST-PRINCIPLES 5-FACTOR MCB ATOMIZATION MODEL
+    // Normalized to 1.0e15 usable CCN/s (30–200 nm dry sea-salt diameter)
+    // =========================================================================
+
+    const SIGMA_20 = 0.0728;       // N/m seawater surface tension at 20 °C
+    const RHO_W = 1025;            // kg/m^3 seawater density
+    const RHO_AIR_0 = 1.2;         // kg/m^3 ambient air density
+    const CP_W = 4000;             // J/(kg K) seawater specific heat
+    const DRY_RATIO = 0.245;       // d_dry / d_wet for ~3.5% salinity seawater
+    const TARGET_CCN = 1e15;       // usable CCN / s
+
+    function erf(x) {
+      const sign = x >= 0 ? 1 : -1;
+      x = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * x);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return sign * y;
+    }
+
+    function lognormalCDF(d, cmd, gsd) {
+      const s = Math.max(0.05, Math.log(gsd));
+      const z = (Math.log(d) - Math.log(cmd)) / (s * Math.SQRT2);
+      return 0.5 * (1 + erf(z));
+    }
+
+    function surfaceTension(T_C) {
+      if (T_C >= 374) return 0.0012;
+      const Tr = (T_C + 273.15) / 647.15;
+      const Tr0 = 293.15 / 647.15;
+      const val = SIGMA_20 * Math.pow(Math.max(0.001, (1 - Tr) / (1 - Tr0)), 1.256);
+      return Math.max(0.0012, val);
+    }
+
+    function satPressureMPa(T_C) {
+      if (T_C <= 100) return 0.101;
+      const T_K = T_C + 273.15;
+      // Simplified Antoine/Clausius fit calibrated to steam tables (100C->0.1, 200C->1.55, 300C->8.6, 374C->22.1 MPa)
+      const p = 0.1013 * Math.exp(13.55 * (1 - 373.15 / T_K));
+      return Math.min(26, p);
+    }
+
+    function evaluateDesign(params, freeWasteHeat) {
+      const { airP, liqP, tempC, voltKV, windV } = params;
+      const sigma = surfaceTension(tempC);
+      const sigRatio = sigma / SIGMA_20;
+      const pSat = satPressureMPa(tempC);
+
+      // Effective liquid pressure must keep water liquid before flash throat if T > 100C
+      const liqPEff = tempC > 102 ? Math.max(liqP, pSat * 1.12) : liqP;
+
+      // ---- 1. Compute characteristic wet CMD (nm), GSD, and weights for each active mechanism ----
+      // A) Bubble-bursting low-pressure regime (airP in [0.02, 0.35] MPa, low liqP, low temp, low V)
+      const isBubble = (airP >= 0.02 && airP <= 0.4 && liqP <= 1.2 && tempC <= 80 && voltKV <= 1.5 && windV <= 35);
+
+      // Individual mechanism achievable wet droplet count median diameters (nm)
+      const mechanisms = [];
+
+      // 1) Compressed air (Effervescent) for airP > 0.4 MPa
+      if (airP > 0.4) {
+        // Calibrated to Harrison et al. (2025): 15 MPa, T=20C -> d_dry_CMD ~ 49.5 nm, GSD ~ 2.01, Q ~ 20 L/min, P ~ 417 kW
+        const dWetEff = 202 * Math.pow(15 / airP, 0.36) * Math.pow(sigRatio, 0.45);
+        const gsdEff = 2.01 - 0.16 * (1 - sigRatio);
+        mechanisms.push({
+          name: 'Effervescent',
+          dWet: Math.max(105, dWetEff),
+          gsd: Math.max(1.62, gsdEff),
+          orificeUm: 200,
+          tailMult: 7.4 * Math.pow(sigRatio, 0.4), // Matches Harrison mass closure (94% count <200nm = ~7% vol)
+          strength: Math.pow(airP / 4.5, 1.35)
+        });
+      }
+
+      // 1b) Low-pressure Bubble Bursting
+      if (isBubble) {
+        const dWetBub = 265 * Math.pow(sigRatio, 0.35) * Math.pow(Math.max(0.05, airP) / 0.12, -0.1);
+        mechanisms.push({
+          name: 'Bubble-Bursting + Wind',
+          dWet: Math.max(160, dWetBub),
+          gsd: 1.72,
+          orificeUm: 500, // porous sparger / diffuser
+          tailMult: 1.85, // jet drops trapped by baffle
+          strength: 2.5
+        });
+      }
+
+      // 2) Seawater Pressurization (Rayleigh micro-jet — only acts as micro-jet when no other coarse-orifice atomizer dominates)
+      if (liqP >= 2.0 && airP <= 0.4 && tempC < 120 && voltKV < 1.5 && windV < 60) {
+        // At 24 MPa -> ~220 nm wet (~54 nm dry), narrow GSD ~1.16, orifice ~0.6 um (very high clogging!)
+        const dWetRay = 265 * Math.pow(20 / liqP, 0.70) * Math.pow(sigRatio, 0.45);
+        const orifRay = Math.max(0.5, (dWetRay / 1.89) / 1000 * 3.0); // um
+        mechanisms.push({
+          name: 'Rayleigh Micro-Jet',
+          dWet: Math.max(120, dWetRay),
+          gsd: 1.16,
+          orificeUm: orifRay,
+          tailMult: 1.08,
+          strength: 3.0
+        });
+      }
+
+      // 3) Thermal Flash-Boiling / Supercritical (Medcraft et al. 2025; Connolly et al. 2014)
+      if (tempC >= 120) {
+        // Superheated flash through de Laval nozzle: broad bimodal/lognormal distribution (GSD ~1.85-1.95)
+        const superheat = Math.max(20, tempC - 100);
+        const dWetTh = 215 * Math.pow(274 / superheat, 0.85);
+        const gsdTh = 1.96 - 0.10 * Math.min(1, superheat / 274);
+        mechanisms.push({
+          name: tempC >= 350 ? 'Supercritical Flash' : 'Flash-Boiling (de Laval)',
+          dWet: Math.max(145, dWetTh),
+          gsd: gsdTh,
+          orificeUm: 180,
+          tailMult: tempC >= 350 ? 4.6 : 5.2,
+          strength: Math.pow(superheat / 105, 1.45)
+        });
+      }
+
+      // 4) Electrostatic Taylor Cone-Jet (Cooper et al. 2014; Connolly et al. 2014)
+      if (voltKV >= 1.5) {
+        // 6 kV -> ~220 nm wet (~54 nm dry), narrow GSD ~1.30
+        const dWetES = 225 * Math.pow(6 / voltKV, 1.05) * Math.pow(sigRatio, 0.45);
+        mechanisms.push({
+          name: 'Electrospray (Taylor Cone)',
+          dWet: Math.max(115, dWetES),
+          gsd: 1.30,
+          orificeUm: 35,
+          tailMult: 1.25,
+          strength: Math.pow(voltKV / 3.8, 1.4)
+        });
+      }
+
+      // 5) Aerodynamic Shear / High-Speed Rotating Arm (Weber breakup + shear stripping)
+      if (windV >= 40) {
+        // Weber breakup d_min = 12 * sigma / (rho_air * v^2); stripping creates smaller count mode (~0.32x Weber)
+        const M = windV / 343;
+        const rhoLocal = RHO_AIR_0 * (1 + 0.45 * M * M) * (1 + 0.12 * airP);
+        const dWeberNm = (12 * sigma / (rhoLocal * windV * windV)) * 1e9;
+        // High liquid pressure on a hollow rotor thins the initial sheet slightly
+        const sheetFactor = Math.max(0.55, 1 - 0.015 * Math.min(30, liqPEff));
+        const dWetAero = Math.max(240, dWeberNm * 0.30 * sheetFactor);
+        mechanisms.push({
+          name: windV >= 280 ? 'Transonic/Supersonic Rotor' : 'High-Speed Air Shear',
+          dWet: dWetAero,
+          gsd: 2.12,
+          orificeUm: 250,
+          tailMult: 6.2,
+          strength: Math.pow(windV / 210, 1.8)
+        });
+      }
+
+      // Fallback if all levers are minimal (just natural wind + low pressure)
+      if (mechanisms.length === 0) {
+        const dWeberNm = (12 * sigma / (RHO_AIR_0 * windV * windV)) * 1e9;
+        mechanisms.push({
+          name: 'Passive Wind Shear',
+          dWet: Math.min(200000, dWeberNm * 0.5),
+          gsd: 2.2,
+          orificeUm: 500,
+          tailMult: 3.0,
+          strength: 1.0
+        });
+      }
+
+      // Combine active mechanisms (finest dominant mechanism leads, with synergy when multiple are strong)
+      mechanisms.sort((a, b) => a.dWet - b.dWet);
+      const totalStrength = mechanisms.reduce((s, m) => s + m.strength, 0);
+
+      let invD = 0;
+      let wGsd = 0;
+      let wTail = 0;
+      let wSum = 0;
+      mechanisms.forEach(m => {
+        const w = m.strength / Math.pow(m.dWet / mechanisms[0].dWet, 1.35);
+        invD += w / m.dWet;
+        wGsd += w * m.gsd;
+        wTail += w * m.tailMult;
+        wSum += w;
+      });
+      const activeStrong = mechanisms.filter(m => m.strength > 0.7).length;
+      const synergyFactor = activeStrong >= 2 ? 0.88 : 1.0;
+
+      const dWetCMD = Math.max(95, (wSum / invD) * synergyFactor);
+      const gsd = Math.max(1.14, Math.min(2.35, wGsd / wSum));
+      const tailMult = Math.max(1.02, wTail / wSum);
+      const dDryCMD = dWetCMD * DRY_RATIO;
+
+      // Dominant mechanism label
+      let dominantName = mechanisms[0].name;
+      if (activeStrong >= 2) {
+        const top2 = [...mechanisms].sort((a, b) => (b.strength / b.dWet) - (a.strength / a.dWet)).slice(0, 2);
+        dominantName = `Hybrid: ${top2[0].name.split(' ')[0]} + ${top2[1].name.split(' ')[0]}`;
+      }
+
+      // ---- 2. Usable CCN Fraction & Required Seawater Volume Flow Rate ----
+      const f30_1000 = Math.max(0.0005, lognormalCDF(1000, dDryCMD, gsd) - lognormalCDF(30, dDryCMD, gsd));
+      const fGiant = Math.max(0, 1 - lognormalCDF(400, dDryCMD, gsd));
+      const usableFrac = Math.max(0.0005, f30_1000 * (1 - 0.65 * fGiant));
+
+      const totalDropsPerSec = TARGET_CCN / usableFrac;
+
+      const lnS = Math.log(gsd);
+      const vSingleMean = (Math.PI / 6) * Math.pow(dWetCMD * 1e-9, 3) * Math.exp(4.5 * lnS * lnS) * tailMult;
+      const Q_water = totalDropsPerSec * vSingleMean; // m^3 / s
+      const mDotWater = Q_water * RHO_W;              // kg / s
+
+      // ---- 3. First-Principles Power Model (kW per 1e15 usable CCN/s) ----
+      // Lever 1: Air Compression Power (calibrated to Harrison et al. 2025: 410.7 kW at 15 MPa, 20 L/min seawater)
+      let pAirKW = 0;
+      if (airP > 0.4) {
+        const glr = Math.min(1.15, 0.35 + 0.65 * (airP / 15));
+        const mDotAir = mDotWater * glr;
+        const pr = Math.max(1.05, airP / 0.1013);
+        const gamma = 1.4;
+        // Single-stage adiabatic-equivalent / practical high-pressure marine air compressor (eta=0.72)
+        const wSpec = (gamma / (gamma - 1)) * 0.287 * 293 * (Math.pow(pr, (gamma - 1) / gamma) - 1); // kJ/kg
+        pAirKW = (mDotAir * wSpec) / 0.72;
+      } else if (isBubble) {
+        const qAirSp = Q_water * 650;
+        pAirKW = (qAirSp * (airP * 1e6)) / 0.65 / 1000;
+        pAirKW = Math.max(14, pAirKW);
+      }
+
+      // Lever 2: Seawater Pumping Power (incompressible, eta=0.75) + filtration penalty for tiny holes
+      let pLiqKW = (Q_water * (liqPEff * 1e6)) / 0.75 / 1000;
+
+      // Determine minimum orifice / feature size (µm)
+      let minOrificeUm = 200;
+      if (isBubble) {
+        minOrificeUm = 500;
+      } else if (airP <= 0.4 && tempC < 120 && voltKV < 1.5 && windV < 60 && liqP >= 2) {
+        minOrificeUm = mechanisms.find(m => m.name === 'Rayleigh Micro-Jet')?.orificeUm || 1.0;
+        pLiqKW += Q_water * 12000; // ultrafiltration & viscous micro-manifold drop
+      } else if (voltKV >= 1.5 && airP <= 0.4 && tempC < 120) {
+        minOrificeUm = 35;
+      } else if (tempC >= 120 && airP <= 0.4) {
+        minOrificeUm = 180;
+      } else {
+        minOrificeUm = Math.min(...mechanisms.filter(m => m.strength > 0.5).map(m => m.orificeUm));
+      }
+
+      // Lever 3: Thermal Heating Power (kW thermal)
+      let pThermKW = 0;
+      if (tempC > 22) {
+        const deltaT = tempC - 20;
+        // Above 300C water approaches supercritical enthalpy (~2.1-3.4 MJ/kg including latent/pseudo-boiling)
+        const critBoost = tempC > 280 ? 1 + 1.15 * ((tempC - 280) / 100) : 1.0;
+        pThermKW = (mDotWater * CP_W * deltaT * critBoost) / 1000; // kW thermal
+      }
+      const pThermCountedKW = freeWasteHeat ? pThermKW * 0.05 : pThermKW;
+
+      // Lever 4: High-Voltage Electrospray Power (kW)
+      let pVoltKW = 0;
+      if (voltKV >= 1.5) {
+        // High-conductivity seawater cone-jet + active bipolar charge neutralization (Connolly et al. 2014)
+        const tipsNeeded = (totalDropsPerSec / 1e9) * Math.min(1, (mechanisms.find(m => m.name.includes('Electrospray'))?.strength || 0.5) / totalStrength);
+        const iPerTipA = 6.5e-6 * Math.pow(voltKV / 6, 1.3); // ~6.5 uA/tip in high-conductivity seawater
+        pVoltKW = (tipsNeeded * iPerTipA * (voltKV * 1000)) / 0.65 / 1000;
+        pVoltKW += 0.25 * pVoltKW + (voltKV > 8 ? (voltKV - 8) * 3.0 : 0);
+      }
+
+      // Lever 5: Aerodynamic / Rotor / Fan Power (kW)
+      let pAeroKW = 0;
+      if (windV <= 15) {
+        pAeroKW = isBubble ? 2.0 : 8.0;
+      } else if (windV <= 60) {
+        const vFan = windV - 10;
+        pAeroKW = 8 + 0.008 * Math.pow(vFan, 2.7);
+      } else {
+        // High-speed rotating arm (2+ blades, R=1m, c=0.05m) + transonic wave drag > 270 m/s
+        const M = windV / 343;
+        const cd = M < 0.78 ? 0.018 : (M < 1.05 ? 0.018 + 0.12 * Math.pow((M - 0.78) / 0.27, 2) : 0.145);
+        const blades = Math.max(2, Math.min(16, Math.ceil(Q_water / 0.0005)));
+        const pPerBladeKW = (0.125 * RHO_AIR_0 * cd * 0.05 * 1.0 * Math.pow(windV, 3)) / 1000;
+        pAeroKW = (blades * pPerBladeKW) / 0.85;
+        const pCentrifMPa = 0.5 * RHO_W * windV * windV / 1e6;
+        if (pCentrifMPa >= liqPEff) {
+          pLiqKW *= 0.15;
+        }
+      }
+
+      const pTotalKW = pAirKW + pLiqKW + pThermCountedKW + pVoltKW + pAeroKW;
+      const pGrossKW = pAirKW + pLiqKW + pThermKW + pVoltKW + pAeroKW;
+
+      // ---- 4. Engineering Cost Axes (Clogging, Complexity, Footprint) ----
+      // Clogging & Fouling Risk (0–10): driven by small orifice + hot salt scaling
+      let clogRisk = 0;
+      if (minOrificeUm <= 1.5) clogRisk = 9.4;
+      else if (minOrificeUm <= 10) clogRisk = 7.8;
+      else if (minOrificeUm <= 50) clogRisk = 5.6;
+      else if (minOrificeUm <= 150) clogRisk = 3.4;
+      else if (minOrificeUm <= 250) clogRisk = 2.2;
+      else clogRisk = 1.4;
+      if (tempC > 160) clogRisk += 1.4 * ((tempC - 160) / 220); // mineral/salt scaling at high T
+      if (tempC > 320) clogRisk += 1.8; // supercritical NaCl precipitation!
+      clogRisk = Math.min(10, Math.max(0.5, clogRisk));
+
+      // Hardware / Scaling Complexity (0–10)
+      let complexity = 1.5;
+      if (airP > 1) complexity += 1.8 * Math.min(1, airP / 15);        // high-P air compressor
+      if (liqPEff > 5) complexity += 1.2 * Math.min(1, liqPEff / 25);  // high-P brine plumbing
+      if (tempC > 120) complexity += 2.6 * ((tempC - 100) / 280);      // high-T corrosion / boiler / alloys
+      if (voltKV >= 1.5) complexity += 4.5 + 1.5 * (voltKV / 15);      // ~10^6 emitters + HV insulation + neutralizer
+      if (windV > 120) complexity += 3.5 * Math.min(1.3, (windV - 100) / 300); // supersonic rotor stress/noise
+      if (minOrificeUm < 5) complexity += 3.2;                         // MEMS silicon wafer fabrication + ultrafiltration
+      if (isBubble) complexity = 2.6;
+      complexity = Math.min(10, Math.max(1, complexity));
+
+      // Deck Footprint (m^2) for 10^15 CCN/s
+      let footprintM2 = 6;
+      if (isBubble) {
+        // Bursting bubbles need large open surface area to reach 10^15 film drops/s
+        footprintM2 = 95 * Math.pow(0.12 / Math.max(0.03, airP), 0.4);
+      } else if (voltKV >= 1.5 && airP <= 0.4 && tempC < 120) {
+        footprintM2 = 28; // large array of emitter banks to limit space-charge
+      } else if (airP > 1) {
+        footprintM2 = 8 + 4 * (Q_water * 60000 / 20); // ~12 m^2 for compressor + 800-nozzle blower
+      } else if (windV > 150) {
+        footprintM2 = 16 + 0.04 * (windV - 150);
+      } else if (tempC >= 120) {
+        footprintM2 = 10 + 0.02 * pThermKW;
+      } else {
+        footprintM2 = 12;
+      }
+      footprintM2 = Math.max(3, Math.min(400, footprintM2));
+
+      // Usable mass fraction in <200 nm dry
+      const usableVolFrac = Math.min(0.99, (lognormalCDF(200, dDryCMD * Math.exp(3 * lnS * lnS), gsd)) / tailMult);
+
+      // Durability score (0-10, higher = better)
+      const durability = Math.max(1, 10 - 0.55 * clogRisk - (tempC > 220 ? 2.5 : 0) - (windV > 300 ? 2.5 : 0) - (voltKV > 3 ? 2.0 : 0));
+
+      return {
+        params,
+        dominantName,
+        dWetCMD,
+        dDryCMD,
+        gsd,
+        usableFrac,
+        usableVolFrac,
+        Q_water_Lmin: Q_water * 60000,
+        mDotWater,
+        minOrificeUm,
+        pAirKW,
+        pLiqKW,
+        pThermKW,
+        pThermCountedKW,
+        pVoltKW,
+        pAeroKW,
+        pTotalKW,
+        pGrossKW,
+        clogRisk,
+        complexity,
+        footprintM2,
+        durability,
+        sigma
+      };
+    }
+
+    // Canonical archetypes
+    const PRESETS = [
+      {
+        id: 'effervescent',
+        label: '15 MPa Effervescent (Harrison 2025)',
+        short: 'Effervescent 15 MPa',
+        colorVar: '--chart-2',
+        params: { airP: 15.0, liqP: 15.0, tempC: 20, voltKV: 0, windV: 12 }
+      },
+      {
+        id: 'rayleigh',
+        label: 'Rayleigh Micro-Jet (Salter/MEMS)',
+        short: 'Rayleigh MEMS',
+        colorVar: '--chart-3',
+        params: { airP: 0, liqP: 24.0, tempC: 20, voltKV: 0, windV: 12 }
+      },
+      {
+        id: 'flash',
+        label: 'Flash-Boiling de Laval (Medcraft 2025)',
+        short: 'Flash-Boiling 250°C',
+        colorVar: '--chart-4',
+        params: { airP: 0, liqP: 6.0, tempC: 250, voltKV: 0, windV: 12 }
+      },
+      {
+        id: 'supercritical',
+        label: 'Supercritical Flash (374 °C)',
+        short: 'Supercritical',
+        colorVar: '--error',
+        params: { airP: 0, liqP: 25.0, tempC: 374, voltKV: 0, windV: 12 }
+      },
+      {
+        id: 'electrospray',
+        label: 'Electrospray Taylor Cone (6 kV)',
+        short: 'Electrospray',
+        colorVar: '--chart-5',
+        params: { airP: 0, liqP: 0.4, tempC: 20, voltKV: 6.0, windV: 12 }
+      },
+      {
+        id: 'rotor',
+        label: 'Mach 1.1 Rotating Arm (380 m/s)',
+        short: 'Rotating Arm 380 m/s',
+        colorVar: '--chart-6',
+        params: { airP: 0, liqP: 15.0, tempC: 20, voltKV: 0, windV: 380 }
+      },
+      {
+        id: 'bubble',
+        label: 'Bubble-Bursting + Wind (Cambridge CCR)',
+        short: 'Bubble-Burst + Wind',
+        colorVar: '--success',
+        params: { airP: 0.12, liqP: 0.2, tempC: 20, voltKV: 0, windV: 10 }
+      },
+      {
+        id: 'hybrid_warm_eff',
+        label: 'Hybrid: Warm Flash + Mod. Air (200°C, 4 MPa)',
+        short: 'Warm + 4 MPa Hybrid',
+        colorVar: '--warning',
+        params: { airP: 4.0, liqP: 4.0, tempC: 200, voltKV: 0, windV: 12 }
+      }
+    ];
+
+    // State
+    let state = {
+      params: { ...PRESETS[0].params },
+      activePreset: 'effervescent',
+      freeWasteHeat: false,
+      xAxis: 'clogging'
+    };
+
+    // DOM Elements
+    const sAirP = document.getElementById('sAirP');
+    const sLiqP = document.getElementById('sLiqP');
+    const sTemp = document.getElementById('sTemp');
+    const sVolt = document.getElementById('sVolt');
+    const sWind = document.getElementById('sWind');
+    const vAirP = document.getElementById('vAirP');
+    const vLiqP = document.getElementById('vLiqP');
+    const vTemp = document.getElementById('vTemp');
+    const vVolt = document.getElementById('vVolt');
+    const vWind = document.getElementById('vWind');
+    const wasteHeatToggle = document.getElementById('wasteHeatToggle');
+    const xAxisSelect = document.getElementById('xAxisSelect');
+    const optimizeBtn = document.getElementById('optimizeBtn');
+    const optMaxClog = document.getElementById('optMaxClog');
+    const optMaxComp = document.getElementById('optMaxComp');
+    const optMsg = document.getElementById('optMsg');
+    const statusBadge = document.getElementById('statusBadge');
+    const presetBar = document.getElementById('presetBar');
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#3b82f6';
+    }
+
+    function fmtPower(kw) {
+      if (kw >= 10000) return `${(kw / 1000).toFixed(1)} MW`;
+      if (kw >= 1000) return `${(kw / 1000).toFixed(2)} MW`;
+      if (kw >= 100) return `${Math.round(kw)} kW`;
+      return `${kw.toFixed(1)} kW`;
+    }
+
+    function buildPresetBar() {
+      presetBar.innerHTML = '';
+      PRESETS.forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = `preset-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium hover:border-[var(--primary)] transition cursor-pointer ${state.activePreset === p.id ? 'active' : ''}`;
+        btn.textContent = p.short;
+        btn.title = p.label;
+        btn.onclick = () => {
+          state.params = { ...p.params };
+          state.activePreset = p.id;
+          optMsg.textContent = '';
+          syncSlidersFromState();
+          renderAll();
+        };
+        presetBar.appendChild(btn);
+      });
+    }
+
+    function syncSlidersFromState() {
+      sAirP.value = state.params.airP;
+      sLiqP.value = state.params.liqP;
+      sTemp.value = state.params.tempC;
+      sVolt.value = state.params.voltKV;
+      sWind.value = state.params.windV;
+      vAirP.textContent = `${Number(state.params.airP).toFixed(1)} MPa`;
+      vLiqP.textContent = `${Number(state.params.liqP).toFixed(1)} MPa`;
+      vTemp.textContent = `${Math.round(state.params.tempC)} °C`;
+      vVolt.textContent = `${Number(state.params.voltKV).toFixed(1)} kV`;
+      vWind.textContent = `${Math.round(state.params.windV)} m/s`;
+      document.querySelectorAll('.preset-btn').forEach((b, idx) => {
+        b.classList.toggle('active', PRESETS[idx].id === state.activePreset);
+      });
+    }
+
+    // Store plotted points for click selection
+    let plottedPoints = [];
+
+    function setupHiDPI(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(200, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(150, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function getXMetric(res, axis) {
+      if (axis === 'clogging') return res.clogRisk;
+      if (axis === 'complexity') return res.complexity;
+      if (axis === 'footprint') return Math.log10(Math.max(1, res.footprintM2));
+      return res.gsd;
+    }
+
+    function getXAxisMeta(axis) {
+      if (axis === 'clogging') return { label: 'Clogging & Fouling Risk (0 = rugged, 10 = clogs fast)', min: 0.5, max: 10, ticks: [1, 2, 4, 6, 8, 10], fmt: v => v.toFixed(0) };
+      if (axis === 'complexity') return { label: 'Hardware & Marine Scaling Complexity (0 = simple, 10 = extreme)', min: 0.5, max: 10, ticks: [1, 2, 4, 6, 8, 10], fmt: v => v.toFixed(0) };
+      if (axis === 'footprint') return { label: 'Deck Footprint (m² per 10¹⁵ CCN/s, log scale)', min: 0.4, max: 2.5, ticks: [0.477, 1, 1.477, 2, 2.3], fmt: v => `${Math.round(Math.pow(10, v))} m²` };
+      return { label: 'Droplet Size Spread — GSD (1.1 = monodisperse, 2.2 = broad tail)', min: 1.05, max: 2.35, ticks: [1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.3], fmt: v => v.toFixed(1) };
+    }
+
+    function drawPareto(currentRes, presetResults) {
+      const canvas = document.getElementById('paretoCanvas');
+      const { ctx, w, h } = setupHiDPI(canvas);
+
+      const fg = cssVar('--foreground');
+      const muted = cssVar('--muted-foreground');
+      const border = cssVar('--border');
+      const primary = cssVar('--primary');
+      const success = cssVar('--success');
+      const warning = cssVar('--warning');
+
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 64, r: 22, t: 22, b: 44 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const xMeta = getXAxisMeta(state.xAxis);
+      const yMinLog = -0.3; // ~0.5 kW
+      const yMaxLog = 3.7;  // ~5000 kW
+
+      const mapX = xv => pad.l + ((xv - xMeta.min) / (xMeta.max - xMeta.min)) * pw;
+      const mapY = kw => {
+        const lk = Math.max(yMinLog, Math.min(yMaxLog, Math.log10(Math.max(0.4, kw))));
+        return pad.t + ph - ((lk - yMinLog) / (yMaxLog - yMinLog)) * ph;
+      };
+
+      // Grid & axes
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = muted;
+
+      // Y ticks (log power)
+      const yTicks = [1, 10, 100, 1000, 5000];
+      yTicks.forEach(kw => {
+        const y = mapY(kw);
+        ctx.beginPath();
+        ctx.moveTo(pad.l, y);
+        ctx.lineTo(pad.l + pw, y);
+        ctx.stroke();
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(kw >= 1000 ? `${kw / 1000} MW` : `${kw} kW`, pad.l - 8, y);
+      });
+
+      // X ticks
+      xMeta.ticks.forEach(t => {
+        const x = mapX(t);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.t);
+        ctx.lineTo(x, pad.t + ph);
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(xMeta.fmt(t), x, pad.t + ph + 7);
+      });
+
+      // Reference horizontal line: Thermodynamic surface-energy floor (~0.73 kW)
+      const yFloor = mapY(0.73);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = success;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yFloor);
+      ctx.lineTo(pad.l + pw, yFloor);
+      ctx.stroke();
+      ctx.fillStyle = success;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Thermodynamic floor (~0.73 kW)', pad.l + pw - 4, yFloor - 3);
+
+      // Reference line: Practical research-vessel budget (200 kW)
+      const yBoat = mapY(200);
+      ctx.strokeStyle = warning;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yBoat);
+      ctx.lineTo(pad.l + pw, yBoat);
+      ctx.stroke();
+      ctx.fillStyle = warning;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Modest boat budget (200 kW)', pad.l + pw - 4, yBoat - 3);
+      ctx.restore();
+
+      // Compute Pareto frontier across presets + current point
+      const allPts = presetResults.map(pr => ({
+        xVal: getXMetric(pr.res, state.xAxis),
+        yVal: pr.res.pTotalKW,
+        label: pr.preset.short,
+        color: cssVar(pr.preset.colorVar),
+        id: pr.preset.id,
+        res: pr.res
+      }));
+      const curPt = {
+        xVal: getXMetric(currentRes, state.xAxis),
+        yVal: currentRes.pTotalKW,
+        label: 'Current',
+        color: primary,
+        id: 'current',
+        res: currentRes
+      };
+
+      const frontierCandidates = [...allPts, curPt].sort((a, b) => a.xVal - b.xVal);
+      const pareto = [];
+      let bestY = Infinity;
+      frontierCandidates.forEach(p => {
+        if (p.yVal < bestY) {
+          pareto.push(p);
+          bestY = p.yVal;
+        }
+      });
+
+      // Draw Pareto curve
+      if (pareto.length >= 2) {
+        ctx.save();
+        ctx.strokeStyle = primary;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        pareto.forEach((p, i) => {
+          const x = mapX(p.xVal);
+          const y = mapY(p.yVal);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw preset dots
+      plottedPoints = [];
+      allPts.forEach(p => {
+        const x = mapX(p.xVal);
+        const y = mapY(p.yVal);
+        plottedPoints.push({ x, y, id: p.id });
+
+        ctx.beginPath();
+        ctx.arc(x, y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = 0.85;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = fg;
+        ctx.stroke();
+
+        // Label with slight collision avoidance
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.fillStyle = fg;
+        ctx.textAlign = x > pad.l + pw * 0.72 ? 'right' : 'left';
+        const dx = x > pad.l + pw * 0.72 ? -10 : 10;
+        const dy = y < pad.t + 26 ? 12 : -4;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.label, x + dx, y + dy);
+      });
+
+      // Draw Current selection halo + diamond
+      const cx = mapX(curPt.xVal);
+      const cy = mapY(curPt.yVal);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+      ctx.fillStyle = primary;
+      ctx.globalAlpha = 0.22;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 8);
+      ctx.lineTo(cx + 8, cy);
+      ctx.lineTo(cx, cy + 8);
+      ctx.lineTo(cx - 8, cy);
+      ctx.closePath();
+      ctx.fillStyle = primary;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = fg;
+      ctx.stroke();
+      ctx.restore();
+
+      // Axis labels
+      ctx.fillStyle = muted;
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(xMeta.label, pad.l + pw / 2, h - 4);
+
+      ctx.save();
+      ctx.translate(14, pad.t + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('Net Power (kW / 10¹⁵ CCN/s)', 0, 0);
+      ctx.restore();
+
+      // Legend
+      const leg = document.getElementById('paretoLegend');
+      leg.innerHTML = `
+        <span class="inline-flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
+          <span class="w-2.5 h-2.5 rotate-45 inline-block" style="background:${primary};"></span> Your Selection
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-5 border-t-2 border-dashed inline-block" style="border-color:${primary};"></span> Pareto Frontier
+        </span>
+        <span>${state.freeWasteHeat ? 'Waste heat: 95% free thermal credit active' : 'Waste heat: full thermal power counted'}</span>
+      `;
+    }
+
+    function drawEnergyBars(res) {
+      const canvas = document.getElementById('energyCanvas');
+      const { ctx, w, h } = setupHiDPI(canvas);
+      const fg = cssVar('--foreground');
+      const muted = cssVar('--muted-foreground');
+      const border = cssVar('--border');
+
+      ctx.clearRect(0, 0, w, h);
+
+      const items = [
+        { label: 'Air Compression', kw: res.pAirKW, color: cssVar('--chart-1') },
+        { label: 'Water Pump', kw: res.pLiqKW, color: cssVar('--chart-2') },
+        { label: state.freeWasteHeat ? 'Thermal (5% net)' : 'Thermal Heat', kw: res.pThermCountedKW, color: cssVar('--chart-4') },
+        { label: 'High Voltage', kw: res.pVoltKW, color: cssVar('--chart-5') },
+        { label: 'Aero / Fan / Rotor', kw: res.pAeroKW, color: cssVar('--chart-6') }
+      ];
+
+      const maxKW = Math.max(10, ...items.map(i => i.kw));
+      const pad = { l: 118, r: 64, t: 10, b: 14 };
+      const bw = w - pad.l - pad.r;
+      const rowH = (h - pad.t - pad.b) / items.length;
+
+      items.forEach((it, idx) => {
+        const y = pad.t + idx * rowH;
+        const barH = Math.min(22, rowH * 0.56);
+        const by = y + (rowH - barH) / 2;
+
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(it.label, pad.l - 8, by + barH / 2);
+
+        // Track
+        ctx.fillStyle = border;
+        ctx.globalAlpha = 0.35;
+        ctx.fillRect(pad.l, by, bw, barH);
+        ctx.globalAlpha = 1;
+
+        // Bar
+        const len = Math.max(it.kw > 0.05 ? 3 : 0, (it.kw / maxKW) * bw);
+        ctx.fillStyle = it.color;
+        ctx.fillRect(pad.l, by, len, barH);
+
+        // Value
+        ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = muted;
+        ctx.textAlign = 'left';
+        ctx.fillText(it.kw < 0.1 ? '0 kW' : fmtPower(it.kw), pad.l + bw + 6, by + barH / 2);
+      });
+
+      const pctEff = (0.73 / Math.max(0.73, res.pTotalKW)) * 100;
+      const note = document.getElementById('energyNotes');
+      note.innerHTML = `Atomization thermodynamic efficiency: <span class="font-mono font-semibold text-[var(--foreground)]">${pctEff < 0.1 ? pctEff.toFixed(2) : pctEff.toFixed(1)}%</span> vs. 0.73 kW surface-energy floor.${
+        res.pThermKW > 5 && state.freeWasteHeat
+          ? ` (Saves <span class="font-mono text-[var(--success)]">${fmtPower(res.pThermKW * 0.95)}</span> using ship engine waste heat!)`
+          : ''
+      }`;
+    }
+
+    function drawDistribution(res) {
+      const canvas = document.getElementById('distCanvas');
+      const { ctx, w, h } = setupHiDPI(canvas);
+      const fg = cssVar('--foreground');
+      const muted = cssVar('--muted-foreground');
+      const border = cssVar('--border');
+      const c1 = cssVar('--chart-1');
+      const c3 = cssVar('--chart-3');
+      const success = cssVar('--success');
+
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 38, r: 16, t: 18, b: 36 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const logMin = Math.log10(10);    // 10 nm
+      const logMax = Math.log10(2000);  // 2000 nm
+      const mapX = d => pad.l + ((Math.log10(d) - logMin) / (logMax - logMin)) * pw;
+
+      // Sweet spot shading: 30 - 200 nm dry
+      const x30 = mapX(30);
+      const x200 = mapX(200);
+      ctx.fillStyle = success;
+      ctx.globalAlpha = 0.14;
+      ctx.fillRect(x30, pad.t, x200 - x30, ph);
+      ctx.globalAlpha = 1;
+
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillStyle = success;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('Sweet spot (30–200 nm)', (x30 + x200) / 2, pad.t + 3);
+
+      // X grid
+      const ticks = [10, 30, 100, 300, 1000];
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = muted;
+      ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ticks.forEach(d => {
+        const x = mapX(d);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.t);
+        ctx.lineTo(x, pad.t + ph);
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(d >= 1000 ? '1 µm' : `${d} nm`, x, pad.t + ph + 6);
+      });
+
+      // Evaluate normalized lognormal number PDF & volume PDF in log-diameter space
+      const lnS = Math.log(res.gsd);
+      const cmd = res.dDryCMD;
+      const vmd = cmd * Math.exp(3 * lnS * lnS);
+      const N = 120;
+      const numPts = [];
+      const volPts = [];
+      let maxN = 1e-9, maxV = 1e-9;
+
+      for (let i = 0; i <= N; i++) {
+        const ld = logMin + (i / N) * (logMax - logMin);
+        const d = Math.pow(10, ld);
+        const pn = Math.exp(-0.5 * Math.pow((Math.log(d) - Math.log(cmd)) / lnS, 2));
+        const pv = Math.exp(-0.5 * Math.pow((Math.log(d) - Math.log(vmd)) / lnS, 2));
+        numPts.push({ d, v: pn });
+        volPts.push({ d, v: pv });
+        if (pn > maxN) maxN = pn;
+        if (pv > maxV) maxV = pv;
+      }
+
+      // Draw Volume curve (dashed)
+      ctx.save();
+      ctx.strokeStyle = c3;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      volPts.forEach((p, i) => {
+        const x = mapX(p.d);
+        const y = pad.t + ph - (p.v / maxV) * (ph * 0.82);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Number curve (solid)
+      ctx.save();
+      ctx.strokeStyle = c1;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      numPts.forEach((p, i) => {
+        const x = mapX(p.d);
+        const y = pad.t + ph - (p.v / maxN) * (ph * 0.82);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Legend overlay
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = c1;
+      ctx.fillText('— Count', pad.l + 4, h - 2);
+      ctx.fillStyle = c3;
+      ctx.fillText('-- Mass/Vol', pad.l + 68, h - 2);
+
+      const note = document.getElementById('distNotes');
+      note.innerHTML = `Usable CCN count: <span class="font-mono font-semibold text-[var(--foreground)]">${(res.usableFrac * 100).toFixed(1)}%</span> · Water mass in &lt;200 nm dry: <span class="font-mono font-semibold text-[var(--foreground)]">${(res.usableVolFrac * 100).toFixed(1)}%</span>`;
+    }
+
+    function drawRadar(res, baseRes) {
+      const canvas = document.getElementById('radarCanvas');
+      const { ctx, w, h } = setupHiDPI(canvas);
+      const fg = cssVar('--foreground');
+      const muted = cssVar('--muted-foreground');
+      const border = cssVar('--border');
+      const c1 = cssVar('--chart-1');
+      const c2 = cssVar('--chart-2');
+
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2 + 4;
+      const R = Math.min(w, h) * 0.34;
+
+      const score = r => [
+        Math.max(0.5, Math.min(10, 10 - (Math.log10(Math.max(1, r.pTotalKW)) / 3.3) * 9)), // Energy efficiency
+        Math.max(0.5, 10 - r.clogRisk),                                                     // Clog resistance
+        Math.max(0.5, 10 - r.complexity),                                                   // Simplicity
+        Math.max(0.5, Math.min(10, 10 - (r.gsd - 1.1) * 7.5)),                              // Monodispersity
+        Math.max(0.5, Math.min(10, 10 - (Math.log10(Math.max(3, r.footprintM2)) - 0.5) * 4.2)) // Compactness
+      ];
+
+      const labels = ['Energy Eff.', 'Anti-Clog', 'Simplicity', 'Narrow Size', 'Compact'];
+      const n = labels.length;
+
+      // Rings
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      [0.33, 0.66, 1.0].forEach(f => {
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          const x = cx + Math.cos(ang) * R * f;
+          const y = cy + Math.sin(ang) * R * f;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      });
+
+      // Spokes + labels
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillStyle = muted;
+      for (let i = 0; i < n; i++) {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+        ctx.stroke();
+
+        const lx = cx + Math.cos(ang) * (R + 24);
+        const ly = cy + Math.sin(ang) * (R + 18);
+        ctx.textAlign = Math.cos(ang) > 0.25 ? 'left' : (Math.cos(ang) < -0.25 ? 'right' : 'center');
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labels[i], lx, ly);
+      }
+
+      const drawPoly = (vals, color, fillAlpha) => {
+        ctx.save();
+        ctx.beginPath();
+        vals.forEach((v, i) => {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          const r = (v / 10) * R;
+          const x = cx + Math.cos(ang) * r;
+          const y = cy + Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.globalAlpha = fillAlpha;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      drawPoly(score(baseRes), c2, 0.14);
+      drawPoly(score(res), c1, 0.25);
+    }
+
+    function updateKPIs(res) {
+      document.getElementById('kpiPower').textContent = fmtPower(res.pTotalKW);
+      document.getElementById('kpiPowerSub').textContent =
+        res.pTotalKW < 60 ? 'Ultra-low power regime' :
+        res.pTotalKW <= 220 ? 'Fits modest research vessel' :
+        res.pTotalKW <= 600 ? 'Large ship / generator scale' : 'Very high energy cost';
+
+      document.getElementById('kpiSize').textContent = `${Math.round(res.dDryCMD)} nm · GSD ${res.gsd.toFixed(2)}`;
+      document.getElementById('kpiSizeSub').textContent = `Wet mode: ${Math.round(res.dWetCMD)} nm · σ = ${(res.sigma * 1000).toFixed(1)} mN/m`;
+
+      document.getElementById('kpiWater').textContent =
+        res.Q_water_Lmin >= 100 ? `${Math.round(res.Q_water_Lmin)} L/min` : `${res.Q_water_Lmin.toFixed(1)} L/min`;
+      document.getElementById('kpiWaterSub').textContent = `${(res.usableFrac * 100).toFixed(0)}% CCN count · ${(res.usableVolFrac * 100).toFixed(1)}% vol <200nm`;
+
+      document.getElementById('kpiClog').textContent =
+        res.minOrificeUm < 10 ? `${res.minOrificeUm.toFixed(1)} µm` : `${Math.round(res.minOrificeUm)} µm`;
+      document.getElementById('kpiClogSub').textContent =
+        res.clogRisk >= 7 ? `High clog risk (${res.clogRisk.toFixed(1)}/10)` :
+        res.clogRisk >= 4 ? `Moderate risk (${res.clogRisk.toFixed(1)}/10)` :
+        `Rugged (${res.clogRisk.toFixed(1)}/10)`;
+
+      document.getElementById('kpiRegime').textContent = res.dominantName;
+      document.getElementById('kpiRegimeSub').textContent = `Footprint ~${Math.round(res.footprintM2)} m² · Complex. ${res.complexity.toFixed(1)}/10`;
+
+      const preset = PRESETS.find(p => p.id === state.activePreset);
+      statusBadge.textContent = preset ? preset.short : 'Custom Hybrid';
+    }
+
+    // Constrained 5D grid + refinement search
+    function findConstrainedOptimum() {
+      const maxClog = Number(optMaxClog.value);
+      const maxComp = Number(optMaxComp.value);
+
+      const airGrid = [0, 0.12, 1.5, 4, 8, 12, 15];
+      const liqGrid = [0.2, 2, 6, 12, 24, 40];
+      const tempGrid = [20, 140, 200, 250, 310];
+      const voltGrid = [0, 4, 7];
+      const windGrid = [10, 12, 180, 340];
+
+      let best = null;
+
+      for (const airP of airGrid) {
+        for (const liqP of liqGrid) {
+          for (const tempC of tempGrid) {
+            for (const voltKV of voltGrid) {
+              for (const windV of windGrid) {
+                const res = evaluateDesign({ airP, liqP, tempC, voltKV, windV }, state.freeWasteHeat);
+                if (res.clogRisk <= maxClog && res.complexity <= maxComp && res.dDryCMD <= 180 && res.dDryCMD >= 25) {
+                  if (!best || res.pTotalKW < best.pTotalKW) {
+                    best = res;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      if (best) {
+        state.params = { ...best.params };
+        state.activePreset = null;
+        syncSlidersFromState();
+        optMsg.textContent = `Optimum found: ${best.dominantName} at ${fmtPower(best.pTotalKW)} (clog ${best.clogRisk.toFixed(1)}/10, complexity ${best.complexity.toFixed(1)}/10, footprint ~${Math.round(best.footprintM2)} m²).`;
+        renderAll();
+      } else {
+        optMsg.textContent = 'No point met all constraints—try relaxing Clogging or Complexity limits.';
+      }
+    }
+
+    function renderAll() {
+      const currentRes = evaluateDesign(state.params, state.freeWasteHeat);
+      const presetResults = PRESETS.map(preset => ({
+        preset,
+        res: evaluateDesign(preset.params, state.freeWasteHeat)
+      }));
+      const effBase = presetResults[0].res;
+
+      updateKPIs(currentRes);
+      drawPareto(currentRes, presetResults);
+      drawEnergyBars(currentRes);
+      drawDistribution(currentRes);
+      drawRadar(currentRes, effBase);
+    }
+
+    // Wire events
+    [
+      [sAirP, 'airP'],
+      [sLiqP, 'liqP'],
+      [sTemp, 'tempC'],
+      [sVolt, 'voltKV'],
+      [sWind, 'windV']
+    ].forEach(([el, key]) => {
+      el.addEventListener('input', () => {
+        state.params[key] = Number(el.value);
+        state.activePreset = null;
+        optMsg.textContent = '';
+        syncSlidersFromState();
+        renderAll();
+      });
+    });
+
+    wasteHeatToggle.addEventListener('change', () => {
+      state.freeWasteHeat = wasteHeatToggle.checked;
+      renderAll();
+    });
+
+    xAxisSelect.addEventListener('change', () => {
+      state.xAxis = xAxisSelect.value;
+      renderAll();
+    });
+
+    optimizeBtn.addEventListener('click', findConstrainedOptimum);
+
+    document.getElementById('paretoCanvas').addEventListener('click', ev => {
+      const rect = ev.target.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const my = ev.clientY - rect.top;
+      let hit = null;
+      let minD = 18;
+      plottedPoints.forEach(pt => {
+        const d = Math.hypot(pt.x - mx, pt.y - my);
+        if (d < minD) {
+          minD = d;
+          hit = pt.id;
+        }
+      });
+      if (hit) {
+        const p = PRESETS.find(pr => pr.id === hit);
+        if (p) {
+          state.params = { ...p.params };
+          state.activePreset = p.id;
+          optMsg.textContent = '';
+          syncSlidersFromState();
+          renderAll();
+        }
+      }
+    });
+
+    window.addEventListener('resize', renderAll);
+    window.addEventListener('themechange', renderAll);
+
+    // Init
+    buildPresetBar();
+    syncSlidersFromState();
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+"""First-principles 5-factor atomization trade-space and Q-learning optimization for Marine Cloud Brightening (MCB)."""
+
+from .physics import (
+    AtomizerParams,
+    AtomizerResult,
+    PRESETS,
+    TARGET_CCN_PER_SEC,
+    evaluate_design,
+    lognormal_cdf,
+    saturation_pressure_mpa,
+    surface_tension,
+)
+from .tradespace import (
+    compute_pareto_frontier,
+    export_results_csv,
+    sweep_5d,
+    write_pareto_svg,
+)
+from .qlearning import (
+    MCBTradeSpaceEnv,
+    QLearningAgent,
+    OptimizationSummary,
+    run_qlearning_optimization,
+)
+
+__all__ = [
+    "AtomizerParams",
+    "AtomizerResult",
+    "PRESETS",
+    "TARGET_CCN_PER_SEC",
+    "evaluate_design",
+    "lognormal_cdf",
+    "saturation_pressure_mpa",
+    "surface_tension",
+    "compute_pareto_frontier",
+    "export_results_csv",
+    "sweep_5d",
+    "write_pareto_svg",
+    "MCBTradeSpaceEnv",
+    "QLearningAgent",
+    "OptimizationSummary",
+    "run_qlearning_optimization",
+]
