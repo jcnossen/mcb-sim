@@ -451,9 +451,9 @@ class TestNozzleArchitecturesPhysics(unittest.TestCase):
                 "steam_ejector_flash",
                 {
                     "p_steam_mpa": 1.8,
-                    "glr_steam": 0.55,
-                    "water_temp_c": 185.0,
-                    "throat_um": 600.0,
+                    "glr_steam": 0.90,
+                    "water_temp_c": 190.0,
+                    "throat_um": 900.0,
                     "softened": 1.0,
                 },
             ),
@@ -471,10 +471,10 @@ class TestNozzleArchitecturesPhysics(unittest.TestCase):
             (
                 "preheated_flow_blurring",
                 {
-                    "d_orifice_um": 300.0,
-                    "dp_gas_mpa": 2.5,
-                    "glr": 0.65,
-                    "temp_c": 150.0,
+                    "d_orifice_um": 900.0,  # H = 0.25*D = 225 um >= 150 um rugged CNC/DMLS!
+                    "dp_gas_mpa": 4.2,
+                    "glr": 0.90,
+                    "temp_c": 165.0,
                     "use_steam": 0.0,
                     "softened": 1.0,
                 },
@@ -494,8 +494,47 @@ class TestNozzleArchitecturesPhysics(unittest.TestCase):
         for arch, params in rugged_cases:
             with self.subTest(arch=arch):
                 res = evaluate_architecture(arch, params, ship)
-                self.assertGreaterEqual(res.min_orifice_um, 220.0)
+                min_req = 150.0 if arch == "preheated_flow_blurring" else 220.0
+                self.assertGreaterEqual(res.min_orifice_um, min_req)
                 self.assertEqual(res.mfg_tier, "cnc_dmls_cots")
+
+        # Sub-150 um Flow-Blurring coaxial gap (D=300 um -> H=75 um) must NOT pass as Tier 1 CNC/DMLS
+        fb_tiny_gap = evaluate_architecture(
+            "preheated_flow_blurring",
+            {"d_orifice_um": 300.0, "dp_gas_mpa": 1.5, "glr": 0.85, "temp_c": 100.0, "use_steam": 0.0, "softened": 1.0},
+            ship,
+        )
+        self.assertAlmostEqual(fb_tiny_gap.min_orifice_um, 75.0, places=3)
+        self.assertNotEqual(fb_tiny_gap.mfg_tier, "cnc_dmls_cots")
+
+    def test_round3_critic_physics_regressions(self) -> None:
+        """Verify Round 3 Critic fixes: mass-ratio GLR energy, air-seeded bell velocity, and CaCO3 68-95 C."""
+        s2 = SHIP_SCENARIOS["diesel_2stroke_waste_heat"]
+        sel = SHIP_SCENARIOS["electric_zero_heat"]
+
+        # 1. Low-GLR pneumatic free-lunch killed: GLR=0.34 at 12.6 MPa, 85 C cannot drop below 240 kW
+        low_glr = evaluate_architecture(
+            "warm_effervescent",
+            {"air_p_mpa": 12.6, "glr": 0.34, "temp_c": 85.0, "orifice_um": 150.0, "l_over_d": 1.5, "softened": 1.0, "use_heat_pump": 1.0},
+            sel,
+        )
+        self.assertGreater(low_glr.p_total_kw, 240.0)
+
+        # 2. Air-seeded flash diverging-bell velocity must accelerate (>150 m/s, not collapse to 39 m/s!)
+        hyb = evaluate_architecture(
+            "hybrid_flash_effervescent",
+            {"temp_c": 252.0, "air_p_mpa": 4.3, "glr": 0.19, "throat_um": 300.0, "area_ratio": 12.0, "nf_stages": 2.0},
+            s2,
+        )
+        self.assertGreater(hyb.exit_velocity_ms, 150.0)
+
+        # 3. Raw unsoftened seawater at 90 C must incur CaCO3 alkaline scaling (scaling_risk > 1.5)
+        raw90 = evaluate_architecture(
+            "warm_effervescent",
+            {"air_p_mpa": 10.0, "glr": 0.80, "temp_c": 90.0, "orifice_um": 200.0, "l_over_d": 1.5, "softened": 0.0},
+            s2,
+        )
+        self.assertGreater(raw90.scaling_risk, 1.5)
 
     def test_reversed_smoothstep_regression_smaller_pores_harder(self) -> None:
         """Smaller pores (0.5 um vs 1.2 um) must strictly increase clog_risk & complexity on membrane & MEMS."""

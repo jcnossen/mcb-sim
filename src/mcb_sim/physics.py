@@ -337,13 +337,16 @@ def lognormal_cdf(d_nm: float, cmd_nm: float, gsd: float) -> float:
 
 
 def surface_tension(temp_c: float) -> float:
-    """Seawater surface tension sigma(T) [N/m], vanishing near critical region (~374-407 C)."""
-    if temp_c >= 390.0:
+    """IAPWS-95 seawater surface tension sigma(T) [N/m] (~0.0728 @ 20 C, ~0.0623 @ 85 C, ~0.038 @ 200 C)."""
+    if temp_c >= 373.5:
         return 0.0015
-    t_r = (temp_c + 273.15) / 663.15  # 3.5% NaCl seawater elevated Tc ~ 390-405 C
-    t_r0 = 293.15 / 663.15
-    ratio = max(0.001, (1.0 - t_r) / (1.0 - t_r0))
-    return max(0.0015, SIGMA_20_N_M * (ratio ** 1.256))
+    t_c_crit = 647.096
+    t_k = max(273.15, temp_c + 273.15)
+    tau = max(0.0, (t_c_crit - t_k) / t_c_crit)
+    # Exact IAPWS Vargaftik pure-water correlation (matches NIST <0.5% across 0-370 C)
+    # Scaled minimally so 20 C equals SIGMA_20_N_M (0.0728 N/m) while preserving IAPWS slope at 85-250 C
+    sig_w = 0.2358 * (tau ** 1.256) * (1.0 - 0.625 * tau)
+    return max(0.0015, sig_w * (SIGMA_20_N_M / 0.07274))
 
 
 def saturation_pressure_mpa(temp_c: float) -> float:

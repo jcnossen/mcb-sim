@@ -102,7 +102,7 @@ HD static void eval_single_sectional(
         v_settle[i] = (RHO_W * G_ACC * dw[i] * dw[i] * cc) / (18.0 * MU_AIR);
     }
 
-    // Two-stage plume dispersion (Ricou-Spalding N-jet near-field -> manifold MBL plume)
+    // Two-stage plume dispersion (Self-similar Ricou-Spalding N-jet near-field -> manifold MBL plume)
     const double a_span = dmax(4.0, plume_span_m2);
     const double n_noz_eff = dmax(1.0, static_cast<double>(n_nozzles));
     const double n_jets_indep = (n_noz_eff > 4000.0) ? (4000.0 + sqrt(n_noz_eff - 4000.0)) : n_noz_eff;
@@ -111,9 +111,6 @@ HD static void eval_single_sectional(
     const double v_plume0 = dmax(5.0, dmin(40.0, dmax(mbl_wind_ms, u_e * 0.18)));
     const double q_air_span = a_span * v_plume0;
     const double tau_dil = dmax(0.8, sqrt(a_span) / dmax(1.0, mbl_wind_ms * 0.35));
-
-    const double s_pitch = sqrt(a_span / n_jets_indep);
-    const double t_merge = dmax(0.015, dmin(0.80, s_pitch / (0.22 * u_e)));
     const double nu_air = MU_AIR / 1.225;
 
     static constexpr int N_STEPS = 17;
@@ -123,7 +120,6 @@ HD static void eval_single_sectional(
     double fallout_usable = 0.0;
 
     // Precompute Fuchs-corrected Brownian & Saffman-Turner geometric kernels ONCE per call
-    // (10x faster on CPU L1 cache and avoids 200k redundant sqrt/div ops per GPU thread!)
     double k_brown[NB][NB];
     double k_turb_g[NB][NB];
     for (int i = 0; i < NB; ++i) {
@@ -146,20 +142,21 @@ HD static void eval_single_sectional(
         double tm = 0.5 * (t0 + t1);
         double dt = t1 - t0;
 
-        // Ricou-Spalding cumulative entrained air across N independent jets (NO premature ambient leak!):
-        // Q_jets(t) grows smoothly until jets fill the manifold span Q_air_span, then MBL dilution takes over.
-        double q_jets = n_jets_indep * (0.25 * PI_VAL * d_jet * d_jet * u_e + 0.32 * d_jet * u_e * u_e * tm);
-        double q_near = dmax(0.05, q_jets);
+        // Critic #3 Fix: Self-similar decelerating turbulent round-jet trajectory
+        // u_c(x) ~ 6.2 * u_e * d_j / x  =>  x_jet(t) = sqrt(d_j^2 + 12.4 * u_e * d_j * t)
+        // Ricou-Spalding cumulative entrained air: Q_jets(t) = N * (0.25*pi*d_j^2*u_e + 0.251*d_j*u_e*x_jet)
+        double x_jet = sqrt(d_jet * d_jet + 12.4 * u_e * d_jet * tm);
+        double q_jets = n_jets_indep * (0.25 * PI_VAL * d_jet * d_jet * u_e + 0.251 * d_jet * u_e * x_jet);
+        double q_near = dmax(0.02, q_jets);
         double merge_f = q_near / (q_near + q_air_span);
         double dil_far = pow(1.0 + tm / tau_dil, 1.45);
-        // Smooth harmonic join (min-like) into span flow, then MBL far-field expansion
         double q_air = (q_near / (1.0 + q_near / q_air_span)) * dil_far;
         double inv_q = 1.0 / q_air;
         double h_plume = dmax(2.0, sqrt(a_span) * sqrt(dil_far));
 
-        // Real turbulent jet-core dissipation eps ~ 0.04 * u_e^3 / x(t) decaying as jets merge into MBL
-        double x_jet = dmax(d_jet * 2.0, 0.35 * u_e * tm);
-        double eps_core = dmin(2.0e5, (0.04 * u_e * u_e * u_e) / x_jet) * coag_eps_mult;
+        // Real self-similar turbulent jet-core dissipation eps(x) ~ 0.048 * u_c(x)^3 / (0.12 * x)
+        double u_c = dmin(u_e, (6.2 * u_e * d_jet) / dmax(d_jet, x_jet));
+        double eps_core = dmin(2.0e5, (0.048 * u_c * u_c * u_c) / dmax(d_jet, 0.12 * x_jet)) * coag_eps_mult;
         double eps_turb = eps_core * (1.0 - merge_f) * (1.0 - merge_f) + (0.08 * coag_eps_mult) / (1.0 + tm / 6.0);
         double shear_pref = sqrt(dmax(0.0, eps_turb) / nu_air);
 

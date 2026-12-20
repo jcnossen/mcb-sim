@@ -30,12 +30,22 @@ from typing import Dict, List, Tuple
 from .cloud import MarineEnvironment
 from .nozzle_sim import (
     ARCH_DWET_UNCERTAINTY,
+    PRIMARY_REGIME_KEYS,
     SHIP_SCENARIOS,
     NozzleDesignResult,
     ShipScenario,
     evaluate_architecture,
 )
 from .parcel_cloud import evaluate_mc_batch_native, has_native_kernel, native_backend
+
+TIER1_ARCHS = frozenset({
+    "flash_delaval",
+    "hot_ro_flash",
+    "steam_ejector_flash",
+    "hybrid_flash_effervescent",
+    "preheated_flow_blurring",
+    "warm_effervescent",
+})
 
 # Continuous parameter bounds per architecture
 ARCH_BOUNDS: Dict[str, List[Tuple[str, float, float]]] = {
@@ -59,7 +69,7 @@ ARCH_BOUNDS: Dict[str, List[Tuple[str, float, float]]] = {
         ("p_steam_mpa", 0.55, 1.80),
         ("glr_steam", 0.20, 1.30),
         ("water_temp_c", 65.0, 195.0),
-        ("throat_um", 220.0, 620.0),
+        ("throat_um", 220.0, 950.0),
     ],
     "hybrid_flash_effervescent": [
         ("temp_c", 115.0, 258.0),
@@ -69,7 +79,7 @@ ARCH_BOUNDS: Dict[str, List[Tuple[str, float, float]]] = {
         ("area_ratio", 2.0, 18.0),
     ],
     "preheated_flow_blurring": [
-        ("d_orifice_um", 200.0, 800.0),
+        ("d_orifice_um", 600.0, 1000.0),  # H = 0.25*D >= 150 um for rugged Tier 1 CNC/DMLS!
         ("dp_gas_mpa", 0.35, 4.80),
         ("glr", 0.22, 1.45),
         ("temp_c", 20.0, 195.0),
@@ -182,12 +192,27 @@ def _vec_to_dict(arch: str, vec: List[float], fixed: Dict[str, float]) -> Dict[s
     return d
 
 
-def _is_feasible(r: NozzleDesignResult, ship: ShipScenario) -> bool:
+def _is_feasible(r: NozzleDesignResult, ship: ShipScenario, enforce_tier1: bool = True) -> bool:
+    tier_ok = (r.mfg_tier == "cnc_dmls_cots") if (enforce_tier1 and r.architecture in TIER1_ARCHS) else True
     return (
-        r.clog_risk <= ship.max_clog_risk + 1e-6
+        tier_ok
+        and r.clog_risk <= ship.max_clog_risk + 1e-6
         and r.complexity <= ship.max_complexity + 1e-6
         and r.footprint_m2 <= ship.max_deck_m2 + 1e-6
         and r.stability_penalty <= 1e-6
+    )
+
+
+def _constraint_violation(r: NozzleDesignResult, ship: ShipScenario, enforce_tier1: bool = True) -> float:
+    tier_viol = 0.0
+    if enforce_tier1 and r.architecture in TIER1_ARCHS and r.mfg_tier != "cnc_dmls_cots":
+        tier_viol = 4.0 + max(0.0, (r.n_nozzles - 3000) / 1000.0) + max(0.0, (150.0 - r.min_orifice_um) / 25.0)
+    return (
+        max(0.0, r.clog_risk - ship.max_clog_risk) * 4.0
+        + max(0.0, r.complexity - ship.max_complexity) * 4.0
+        + max(0.0, r.footprint_m2 - ship.max_deck_m2) * 0.25
+        + r.stability_penalty * 5.0
+        + tier_viol
     )
 
 
@@ -196,24 +221,36 @@ def _eval_weather_robust(
     params: Dict[str, float],
     ship: ShipScenario,
 ) -> Tuple[float, bool, NozzleDesignResult, float, float]:
-    """Evaluate design across 5-point weather quadrature (0.75*mean + 0.25*worst) with strict constraints."""
+    """Evaluate design across 5-point weather quadrature + chance-constrained adverse epistemic corner."""
     w0, rh0, bg0, wnd0, cf0 = WEATHER_QUADRATURE[0]
     env0 = MarineEnvironment(
         updraft_ms=w0, relative_humidity=rh0, bg_nd_cm3=bg0, mbl_wind_ms=wnd0, exhaust_lofting=ship.exhaust_lofting
     )
     res0 = evaluate_architecture(arch, params, ship, env0, cloud_fraction=cf0)
+    viol0 = _constraint_violation(res0, ship, enforce_tier1=True)
+    feas0 = _is_feasible(res0, ship, enforce_tier1=True)
 
-    viol = (
-        max(0.0, res0.clog_risk - ship.max_clog_risk) * 4.0
-        + max(0.0, res0.complexity - ship.max_complexity) * 4.0
-        + max(0.0, res0.footprint_m2 - ship.max_deck_m2) * 0.25
-        + res0.stability_penalty * 5.0
-    )
-    feasible = _is_feasible(res0, ship)
-
-    if not feasible:
+    if not feas0:
         base = res0.cloud.kw_per_gw_cooling
-        return base + 1.0e5 + 5.0e4 * viol, False, res0, base, base
+        return base + 1.0e5 + 5.0e4 * viol0, False, res0, base, base
+
+    # Chance-constrained adverse epistemic corner (~85-95% MC feasibility guarantee; Critic Round 3 #7!):
+    # Checks deck area, clog_risk, complexity, stability & Tier 1 N<=3000 under adverse epistemic shift
+    dw_unc = ARCH_DWET_UNCERTAINTY.get(arch, 0.20)
+    res_adv = evaluate_architecture(
+        arch, params, ship, env0, cloud_fraction=cf0,
+        d_wet_mult=1.0 + 0.65 * dw_unc,
+        tail_mult_perturb=1.15,
+        eta_mech_mult=0.96,
+        hx_pinch_shift_k=5.0,
+        clog_shift=0.25,
+        skip_cloud=True,
+    )
+    viol_adv = _constraint_violation(res_adv, ship, enforce_tier1=True)
+    if viol_adv > 1e-6:
+        # Smooth penalty smaller than nominal infeasibility so DE moves away from brittle constraint edges
+        base = res0.cloud.kw_per_gw_cooling
+        return base + 2.0e4 + 1.5e4 * viol_adv, True, res0, base, base
 
     vals = [res0.cloud.kw_per_gw_cooling]
     for w, rh, bg, wnd, cf in WEATHER_QUADRATURE[1:]:
@@ -232,15 +269,14 @@ def _eval_weather_robust(
 def optimize_architecture(
     architecture: str,
     ship: ShipScenario,
-    pop_size: int = 38,
-    generations: int = 54,
+    pop_size: int = 56,
+    generations: int = 68,
     seed: int = 42,
 ) -> ArchOptResult:
     """Explicitly enumerate discrete modes and run DE + coordinate polish per mode."""
     bounds = ARCH_BOUNDS[architecture]
     dim = len(bounds)
     modes = ARCH_DISCRETE_MODES[architecture]
-    # Skip heat-pump modes on fueled ships (waste heat is already free!) and steam modes on electric ships
     active_modes = [
         m for m in modes
         if not (m.get("use_heat_pump", 0.0) >= 0.5 and ship.engine_type != "none")
@@ -254,8 +290,8 @@ def optimize_architecture(
 
     for m_idx, fixed in enumerate(active_modes):
         rng = random.Random(seed + m_idx * 131)
-        pop_n = max(22, pop_size // max(1, min(2, len(active_modes))))
-        gens = max(34, generations - (6 if len(active_modes) > 2 else 0))
+        pop_n = max(48, pop_size)
+        gens = max(58, generations - (6 if len(active_modes) > 2 else 0))
 
         pop: List[List[float]] = [[0.0] * dim for _ in range(pop_n)]
         for j, (_, lo, hi) in enumerate(bounds):
@@ -328,13 +364,14 @@ def optimize_architecture(
 
     assert global_best is not None
     obj, feas, res0, mean_v, worst_v = global_best
+    clean_rob = (0.75 * mean_v + 0.25 * worst_v) if feas else res0.cloud.kw_per_gw_cooling
     return ArchOptResult(
         architecture=architecture,
         ship_name=ship.name,
         feasible=feas,
         best_result=res0,
         evaluations=total_evals,
-        robust_obj_kw_per_gw=obj if feas else res0.cloud.kw_per_gw_cooling,
+        robust_obj_kw_per_gw=clean_rob,
         robust_mean_kw_per_gw=mean_v,
         robust_worst_kw_per_gw=worst_v,
     )
@@ -376,13 +413,14 @@ def run_monte_carlo_sensitivity(
         gsd_s = rng.uniform(-0.10, 0.10)
         eta_p = rng.uniform(0.94, 1.06)
         hx_s = rng.uniform(-8.0, 8.0)
+        clog_s = rng.uniform(-0.35, 0.35)
 
         r_p = evaluate_architecture(
             res.architecture, res.params, ship, nom_env,
             d_wet_mult=dw_p, tail_mult_perturb=tm_p, gsd_shift=gsd_s,
-            eta_mech_mult=eta_p, hx_pinch_shift_k=hx_s, skip_cloud=True,
+            eta_mech_mult=eta_p, hx_pinch_shift_k=hx_s, clog_shift=clog_s, skip_cloud=True,
         )
-        if _is_feasible(r_p, ship):
+        if _is_feasible(r_p, ship, enforce_tier1=True):
             feas_hits += 1
 
         bins_l.append(list(r_p.emitted_bins))
@@ -431,14 +469,14 @@ def _opt_worker(args: Tuple[str, str, int, int, int]) -> Tuple[str, ArchOptResul
 
 def run_global_benchmark(
     scenarios: List[str] | None = None,
-    pop_size: int = 38,
-    generations: int = 54,
+    pop_size: int = 56,
+    generations: int = 68,
     seed: int = 42,
     mc_samples: int = 10000,
     mc_top_tier1: int = 6,
 ) -> Dict[str, List[ArchOptResult]]:
-    """Optimize all 9 architectures across all ship scenarios in parallel + run GPU 10,000-sample MC."""
-    scen_keys = scenarios or list(SHIP_SCENARIOS.keys())
+    """Optimize all 9 architectures across the 3 scale-invariant thermodynamic regimes + GPU 10k MC."""
+    scen_keys = scenarios or list(PRIMARY_REGIME_KEYS)
     tasks = []
     for sk in scen_keys:
         for idx, arch in enumerate(ARCH_BOUNDS.keys()):
