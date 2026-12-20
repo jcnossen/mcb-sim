@@ -54,7 +54,7 @@ ARCH_BOUNDS: Dict[str, List[Tuple[str, float, float]]] = {
         ("throat_um", 220.0, 550.0),
         ("area_ratio", 2.0, 22.0),
         ("div_half_angle_deg", 5.0, 18.0),
-        ("p_over_psat", 1.08, 1.45),
+        ("p_over_psat", 1.15, 1.55),
         ("us_j_per_l", 0.0, 350.0),
     ],
     "hot_ro_flash": [
@@ -73,8 +73,8 @@ ARCH_BOUNDS: Dict[str, List[Tuple[str, float, float]]] = {
     ],
     "hybrid_flash_effervescent": [
         ("temp_c", 115.0, 258.0),
-        ("air_p_mpa", 0.35, 4.50),
-        ("glr", 0.03, 0.38),
+        ("p_over_psat", 1.15, 1.55),
+        ("glr", 0.03, 0.30),
         ("throat_um", 220.0, 550.0),
         ("area_ratio", 2.0, 18.0),
     ],
@@ -170,6 +170,7 @@ class ArchOptResult:
     architecture: str
     ship_name: str
     feasible: bool
+    adverse_feasible: bool
     best_result: NozzleDesignResult
     evaluations: int
     robust_obj_kw_per_gw: float
@@ -220,7 +221,7 @@ def _eval_weather_robust(
     arch: str,
     params: Dict[str, float],
     ship: ShipScenario,
-) -> Tuple[float, bool, NozzleDesignResult, float, float]:
+) -> Tuple[float, bool, bool, NozzleDesignResult, float, float]:
     """Evaluate design across 5-point weather quadrature + chance-constrained adverse epistemic corner."""
     w0, rh0, bg0, wnd0, cf0 = WEATHER_QUADRATURE[0]
     env0 = MarineEnvironment(
@@ -232,26 +233,10 @@ def _eval_weather_robust(
 
     if not feas0:
         base = res0.cloud.kw_per_gw_cooling
-        return base + 1.0e5 + 5.0e4 * viol0, False, res0, base, base
+        return base + 1.0e5 + 5.0e4 * viol0, False, False, res0, base, base
 
-    # Chance-constrained adverse epistemic corner (~85-95% MC feasibility guarantee; Critic Round 3 #7!):
-    # Checks deck area, clog_risk, complexity, stability & Tier 1 N<=3000 under adverse epistemic shift
-    dw_unc = ARCH_DWET_UNCERTAINTY.get(arch, 0.20)
-    res_adv = evaluate_architecture(
-        arch, params, ship, env0, cloud_fraction=cf0,
-        d_wet_mult=1.0 + 0.65 * dw_unc,
-        tail_mult_perturb=1.15,
-        eta_mech_mult=0.96,
-        hx_pinch_shift_k=5.0,
-        clog_shift=0.25,
-        skip_cloud=True,
-    )
-    viol_adv = _constraint_violation(res_adv, ship, enforce_tier1=True)
-    if viol_adv > 1e-6:
-        # Smooth penalty smaller than nominal infeasibility so DE moves away from brittle constraint edges
-        base = res0.cloud.kw_per_gw_cooling
-        return base + 2.0e4 + 1.5e4 * viol_adv, True, res0, base, base
-
+    # Always compute true 5-point weather quadrature whenever nominal point is feasible
+    # (Critic Round 4 #3 Fix: never return single-point nominal `base` as `robust_obj`!)
     vals = [res0.cloud.kw_per_gw_cooling]
     for w, rh, bg, wnd, cf in WEATHER_QUADRATURE[1:]:
         e = MarineEnvironment(
@@ -262,8 +247,25 @@ def _eval_weather_robust(
 
     mean_v = sum(vals) / len(vals)
     worst_v = max(vals)
-    obj = 0.75 * mean_v + 0.25 * worst_v
-    return obj, True, res0, mean_v, worst_v
+    rob_val = 0.75 * mean_v + 0.25 * worst_v
+
+    # Chance-constrained adverse epistemic corner (~85-95% MC feasibility guarantee; Critic Round 3 & 4):
+    dw_unc = ARCH_DWET_UNCERTAINTY.get(arch, 0.20)
+    res_adv = evaluate_architecture(
+        arch, params, ship, env0, cloud_fraction=cf0,
+        d_wet_mult=1.0 + 0.65 * dw_unc,
+        tail_mult_perturb=1.15,
+        eta_mech_mult=0.96,
+        hx_pinch_shift_k=5.0,
+        clog_shift=0.25,
+        comp_shift=0.12,
+        skip_cloud=True,
+    )
+    viol_adv = _constraint_violation(res_adv, ship, enforce_tier1=True)
+    if viol_adv > 1e-6:
+        return rob_val + 2.0e4 + 1.5e4 * viol_adv, True, False, res0, mean_v, worst_v
+
+    return rob_val, True, True, res0, mean_v, worst_v
 
 
 def optimize_architecture(
@@ -286,7 +288,7 @@ def optimize_architecture(
         active_modes = modes
 
     total_evals = 0
-    global_best: Tuple[float, bool, NozzleDesignResult, float, float] | None = None
+    global_best: Tuple[float, bool, bool, NozzleDesignResult, float, float] | None = None
 
     for m_idx, fixed in enumerate(active_modes):
         rng = random.Random(seed + m_idx * 131)
@@ -363,12 +365,13 @@ def optimize_architecture(
             global_best = cur_sc
 
     assert global_best is not None
-    obj, feas, res0, mean_v, worst_v = global_best
+    obj, feas, adv_feas, res0, mean_v, worst_v = global_best
     clean_rob = (0.75 * mean_v + 0.25 * worst_v) if feas else res0.cloud.kw_per_gw_cooling
     return ArchOptResult(
         architecture=architecture,
         ship_name=ship.name,
         feasible=feas,
+        adverse_feasible=adv_feas,
         best_result=res0,
         evaluations=total_evals,
         robust_obj_kw_per_gw=clean_rob,
@@ -414,11 +417,12 @@ def run_monte_carlo_sensitivity(
         eta_p = rng.uniform(0.94, 1.06)
         hx_s = rng.uniform(-8.0, 8.0)
         clog_s = rng.uniform(-0.35, 0.35)
+        comp_s = rng.uniform(-0.15, 0.15)
 
         r_p = evaluate_architecture(
             res.architecture, res.params, ship, nom_env,
             d_wet_mult=dw_p, tail_mult_perturb=tm_p, gsd_shift=gsd_s,
-            eta_mech_mult=eta_p, hx_pinch_shift_k=hx_s, clog_shift=clog_s, skip_cloud=True,
+            eta_mech_mult=eta_p, hx_pinch_shift_k=hx_s, clog_shift=clog_s, comp_shift=comp_s, skip_cloud=True,
         )
         if _is_feasible(r_p, ship, enforce_tier1=True):
             feas_hits += 1
@@ -488,7 +492,7 @@ def run_global_benchmark(
             out[sk].append(res)
 
     for sk in scen_keys:
-        out[sk].sort(key=lambda r: (0 if r.feasible else 1, r.robust_obj_kw_per_gw))
+        out[sk].sort(key=lambda r: (0 if r.adverse_feasible else (1 if r.feasible else 2), r.robust_obj_kw_per_gw))
         ship = SHIP_SCENARIOS[sk]
         enriched: List[ArchOptResult] = []
         t1_mc_done = 0
@@ -504,6 +508,7 @@ def run_global_benchmark(
                         architecture=r.architecture,
                         ship_name=r.ship_name,
                         feasible=r.feasible,
+                        adverse_feasible=r.adverse_feasible,
                         best_result=r.best_result,
                         evaluations=r.evaluations,
                         robust_obj_kw_per_gw=r.robust_obj_kw_per_gw,
@@ -556,7 +561,7 @@ if __name__ == "__main__":
     print(f"MCB Global Optimizer (40-bin) | Native Backend: {native_backend()} (active={has_native_kernel()}) | MC samples={args.mc_samples}")
     summary = run_global_benchmark(mc_samples=args.mc_samples)
     elapsed = time.perf_counter() - t_start
-    print(f"Completed full 4-ship x 9-arch optimization + {args.mc_samples}-sample GPU MC in {elapsed:.1f} s")
+    print(f"Completed full {len(summary)}-regime x 9-arch optimization + {args.mc_samples}-sample GPU MC in {elapsed:.1f} s")
 
     if args.save_json:
         export_benchmark_json(summary, Path(args.save_json))
@@ -571,7 +576,7 @@ if __name__ == "__main__":
         for r in t1:
             d = r.best_result
             c = d.cloud
-            tag = "FEAS" if r.feasible else "INFEAS"
+            tag = "ROBUST" if r.adverse_feasible else ("MARG" if r.feasible else "INFEAS")
             mc_str = (
                 f"MC({r.mc_samples})[P10={r.mc_p10_kw_per_gw:5.1f}, P50={r.mc_p50_kw_per_gw:5.1f}, P90={r.mc_p90_kw_per_gw:5.1f}, P95={r.mc_p95_kw_per_gw:5.1f} | feas={r.mc_feas_pct:4.1f}%]"
                 if r.mc_samples > 0 else ""

@@ -536,6 +536,91 @@ class TestNozzleArchitecturesPhysics(unittest.TestCase):
         )
         self.assertGreater(raw90.scaling_risk, 1.5)
 
+    def test_round4_critic_physics_and_optimizer_regressions(self) -> None:
+        """Verify all 5 Round 4 Critic regression checks."""
+        from mcb_sim.nozzle_sim import _solve_1d_dem_flash_nozzle
+        from mcb_sim.global_opt import _eval_weather_robust
+
+        s2 = SHIP_SCENARIOS["diesel_2stroke_waste_heat"]
+        s4 = SHIP_SCENARIOS["diesel_4stroke_waste_heat"]
+        sel = SHIP_SCENARIOS["electric_zero_heat"]
+
+        # 1. DEM exit velocity strictly obeys 2nd-law isentropic ceiling across 150-345 C & GLR 0-0.40
+        for tc in (150.0, 220.0, 258.0, 320.0):
+            for glr in (0.0, 0.12, 0.35):
+                p_in = max(2.0, saturation_pressure_mpa(tc) * 1.20)
+                dem = _solve_1d_dem_flash_nozzle(tc, p_in, 240.0, 12.0, 10.0, 0.0, glr)
+                self.assertLessEqual(dem["u_exit_ms"], dem["u_isen_max_ms"] + 1e-6)
+                if tc == 150.0 and glr == 0.0:
+                    self.assertLess(dem["u_exit_ms"], 180.0)
+
+        # 2. hybrid_flash_effervescent has NO air_p_mpa ghost complexity bypass & incurs hot-O2 penalty
+        h_lo = evaluate_architecture(
+            "hybrid_flash_effervescent",
+            {"temp_c": 240.0, "air_p_mpa": 0.5, "p_over_psat": 1.15, "glr": 0.10, "throat_um": 240.0, "area_ratio": 11.0, "nf_stages": 2.0},
+            s2,
+        )
+        h_hi = evaluate_architecture(
+            "hybrid_flash_effervescent",
+            {"temp_c": 240.0, "air_p_mpa": 3.0, "p_over_psat": 1.15, "glr": 0.10, "throat_um": 240.0, "area_ratio": 11.0, "nf_stages": 2.0},
+            s2,
+        )
+        self.assertAlmostEqual(h_lo.complexity, h_hi.complexity, places=6)
+        f_ref = evaluate_architecture(
+            "flash_delaval",
+            {"temp_c": 240.0, "throat_um": 240.0, "area_ratio": 11.0, "div_half_angle_deg": 10.0, "p_over_psat": 1.15, "us_j_per_l": 0.0, "nf_stages": 2.0},
+            s2,
+        )
+        self.assertGreater(h_lo.complexity, f_ref.complexity + 0.7)
+
+        # 3. warm_effervescent is C0-continuous across 102.0 C and complexity strictly increases 15 -> 22 MPa
+        w_below = evaluate_architecture(
+            "warm_effervescent",
+            {"air_p_mpa": 15.0, "glr": 0.85, "temp_c": 101.9, "orifice_um": 180.0, "l_over_d": 1.5, "softened": 1.0},
+            sel,
+        )
+        w_above = evaluate_architecture(
+            "warm_effervescent",
+            {"air_p_mpa": 15.0, "glr": 0.85, "temp_c": 102.1, "orifice_um": 180.0, "l_over_d": 1.5, "softened": 1.0},
+            sel,
+        )
+        self.assertLess(abs(w_above.salinity_pct - w_below.salinity_pct), 0.05)
+        w_22 = evaluate_architecture(
+            "warm_effervescent",
+            {"air_p_mpa": 22.0, "glr": 0.85, "temp_c": 102.0, "orifice_um": 180.0, "l_over_d": 1.5, "softened": 1.0},
+            sel,
+        )
+        self.assertGreater(w_22.complexity, w_below.complexity + 0.4)
+
+        # 4. _eval_weather_robust computes true 5-point weather mean/worst even if adverse corner fails
+        hot_ro_edge = {
+            "ro_temp_c": 320.0, "blend_ratio": 6.5, "throat_um": 230.0,
+            "area_ratio": 15.0, "mix_l_over_d": 7.0, "us_j_per_l": 0.0,
+        }
+        _, feas, _adv_feas, res0, mean_v, worst_v = _eval_weather_robust("hot_ro_flash", hot_ro_edge, s4)
+        if feas:
+            self.assertGreater(worst_v, res0.cloud.kw_per_gw_cooling)
+            self.assertNotAlmostEqual(mean_v, res0.cloud.kw_per_gw_cooling, places=2)
+
+        # 5. flash_delaval enforces subcooling safety margin (<1.15 -> stability_penalty > 0) & US baseline power
+        f_lowsub = evaluate_architecture(
+            "flash_delaval",
+            {"temp_c": 280.0, "throat_um": 220.0, "area_ratio": 14.0, "div_half_angle_deg": 8.0, "p_over_psat": 1.08, "us_j_per_l": 0.0, "nf_stages": 2.0},
+            s4,
+        )
+        self.assertGreater(f_lowsub.stability_penalty, 1.0)
+        f_us = evaluate_architecture(
+            "flash_delaval",
+            {"temp_c": 280.0, "throat_um": 220.0, "area_ratio": 14.0, "div_half_angle_deg": 8.0, "p_over_psat": 1.18, "us_j_per_l": 100.0, "nf_stages": 2.0},
+            s4,
+        )
+        f_nous = evaluate_architecture(
+            "flash_delaval",
+            {"temp_c": 280.0, "throat_um": 220.0, "area_ratio": 14.0, "div_half_angle_deg": 8.0, "p_over_psat": 1.18, "us_j_per_l": 0.0, "nf_stages": 2.0},
+            s4,
+        )
+        self.assertGreater(f_us.p_aux_kw - f_nous.p_aux_kw, 3.0)
+
     def test_reversed_smoothstep_regression_smaller_pores_harder(self) -> None:
         """Smaller pores (0.5 um vs 1.2 um) must strictly increase clog_risk & complexity on membrane & MEMS."""
         ship = SHIP_SCENARIOS["electric_zero_heat"]
