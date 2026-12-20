@@ -706,6 +706,22 @@ class TestMonteCarloSensitivity(unittest.TestCase):
         res2 = run_monte_carlo_sensitivity(design, ship, n_samples=64, seed=2026)
         self.assertEqual((p10, p50, p90, p95, act50, mc_feas_pct), res2)
 
+    def test_steam_mvr_topping_heat_pump_first_and_second_law(self) -> None:
+        """2-stroke Steam-MVR topping heat pump must cut electric trim, draw extra exhaust, and add complexity."""
+        ship = SHIP_SCENARIOS["diesel_2stroke_waste_heat"]
+        base_p = {
+            "temp_c": 282.0, "throat_um": 220.0, "area_ratio": 14.4,
+            "div_half_angle_deg": 6.0, "p_over_psat": 1.45, "us_j_per_l": 0.0,
+            "nf_stages": 2.0, "use_heat_pump": 0.0, "use_mvr_hp": 0.0,
+        }
+        mvr_p = dict(base_p, use_mvr_hp=1.0)
+        r_res = evaluate_architecture("flash_delaval", base_p, ship)
+        r_mvr = evaluate_architecture("flash_delaval", mvr_p, ship)
+        self.assertLess(r_mvr.p_total_kw, r_res.p_total_kw * 0.65)
+        self.assertGreater(r_mvr.p_thermal_free_kw, r_res.p_thermal_free_kw + 50.0)
+        self.assertLess(r_mvr.exhaust_heat_remaining_kw, r_res.exhaust_heat_remaining_kw - 50.0)
+        self.assertGreater(r_mvr.complexity, r_res.complexity + 0.70)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -327,6 +327,15 @@
 
   <script>
     const DETAILS = {
+      flash_delaval_mvr: {
+        desc: 'Replaces the 111 kW resistive electric top-up heater on a 2-stroke ship with a closed-loop Steam MVR (Mechanical Vapor Recompression) heat pump: 2-stroke exhaust boils pure water at 235 °C (3.1 MPa) and a single-stage steam compressor lifts it 2.5:1 to 292 °C (7.7 MPa, real COP ≈ 4.3), heating 2-stage NF softened seawater to 282 °C with zero air injection and zero hot-O₂ corrosion. Beats every other metal nozzle on 2-stroke ships (0.0544 GW/kW_el, 84.1 kW total), flagged COMPLEX (6.36/6.0) because a small 77-bar reciprocating steam compressor is specialized high-pressure machinery best suited to large multi-unit ships.',
+        refs: [
+          { cite: 'Medcraft et al. (2025/2026), "Flash atomisation of saltwater through convergent-divergent nozzles: implications for marine cloud brightening", J. Aerosol Sci. 191, 106677', url: 'https://doi.org/10.1016/j.jaerosci.2025.106677' },
+          { cite: 'Arpagaus et al. (2018), "High temperature heat pumps: Market overview, state of the art, research status, refrigerants, and application potentials", Energy 152, 985–1010', url: 'https://doi.org/10.1016/j.energy.2018.03.166' },
+          { cite: 'Marshall & Slusher (1968), "Solubility of CaSO₄ in sea water concentrates", J. Chem. Eng. Data 13(1), 83–93', url: 'https://doi.org/10.1021/je60036a027' },
+          { cite: 'Wood (2021), "Potential efficacy of marine cloud brightening", Atmos. Chem. Phys. 21, 14507–14533', url: 'https://doi.org/10.5194/acp-21-14507-2021' }
+        ]
+      },
       flash_delaval: {
         desc: 'Pressurized 2-stage nanofiltration-softened seawater (Ca²⁺/SO₄²⁻ removed to prevent anhydrite scaling) is heated to ~282–287 °C by engine waste heat and expanded through a 220 µm CNC/3D-printed metal converging-diverging (de Laval) nozzle. Rapid depressurization boils ~30% of the water from the inside out, shattering the brine into ~73 nm dry sea-salt CCN with zero air compressor and zero ultrasonics.',
         refs: [
@@ -412,6 +421,7 @@
         { id: 'flow_focusing', status: 'TIER 2', name: 'Aerodynamic Flow-Focusing (EFF)', sub: '0.11 W/tip · 55 µm + 7.2 kV · 2.90M tips · complexity 10/10', kwGw: 47.93, mcKwGw: null, whGw: 0, specs: ['20 °C / 0.08 MPa + 7.2 kV', '55 µm · 2.90M tips', '0.11 W/tip', '0 kW_th/GW WH', '0% feas (comp 10)'] }
       ],
       diesel_2stroke_waste_heat: [
+        { id: 'flash_delaval_mvr', status: 'COMPLEX', name: '2-Stage NF Flash + Steam-MVR Heat Pump', sub: '296.1 W/noz · 133.0 mL/m · 220 µm metal · 16.1 MW cool/noz · 77-bar MVR (comp 6.4, 0 O₂)', kwGw: 18.39, mcKwGw: 20.05, whGw: 149, specs: ['282.0 °C / 9.59 MPa', '235→292 °C Steam MVR (COP ~4.3)', '296.1 W/noz · 48.0 m²', '149 kW_th/GW WH', 'Comp 6.36 (>6.0 cap)'] },
         { id: 'flash_delaval', status: 'ROBUST', name: '2-Stage NF Flash de Laval + Trim', sub: '635.4 W/noz · 142.8 mL/m · 220 µm metal · 17.6 MW cool/noz · 84% WH + trim', kwGw: 36.12, mcKwGw: 39.17, whGw: 128, specs: ['282.0 °C / 10.25 MPa', '220 µm throat, AR 14.4', '635.4 W/noz', '128 kW_th/GW WH', '87.2% MC feas'] },
         { id: 'warm_effervescent', status: 'ROBUST', name: 'Warm Effervescent (22 MPa)', sub: '223.9 W/noz · 23.9 mL/m · 150 µm metal · 3.5 MW cool/noz · low motor heat', kwGw: 64.28, mcKwGw: 67.66, whGw: 61, specs: ['150.1 °C / 22.0 MPa', '150 µm orifice, GLR 0.61', '223.9 W/noz', '61 kW_th/GW WH', '88.1% MC feas'] },
         { id: 'hybrid_flash_effervescent', status: 'MARG', name: 'Air-Seeded Flash de Laval', sub: '272.3 W/noz · 91.8 mL/m · 472 µm Ti-Gr7 · 11.5 MW cool/noz · 240 °C (0 trim)', kwGw: 23.71, mcKwGw: 25.99, whGw: 127, specs: ['240.3 °C / 3.87 MPa, GLR 0.19', '472 µm throat, AR 10.6', '272.3 W/noz', '127 kW_th/GW WH', '40.5% MC feas'] },
@@ -478,7 +488,7 @@
 
     function badgeClass(s) {
       if (s === 'ROBUST') return 'b-robust';
-      if (s === 'MARG') return 'b-marg';
+      if (s === 'MARG' || s === 'COMPLEX') return 'b-marg';
       if (s === 'REJECTED') return 'b-rej';
       return 'b-bench';
     }
@@ -562,7 +572,7 @@
     }
 
     function drawNozzle3D(ctx, w, h, id, t) {
-      if (id === 'flash_delaval') {
+      if (id === 'flash_delaval' || id === 'flash_delaval_mvr') {
         const rT = 9, rE = 34;
         drawShell(ctx, w, h, [[56, -120], [56, -34], [rT + 18, -2], [rE + 14, 74]], [[36, -120], [36, -34], [rT, -2], [rE, 74]], TH0, TH1, 18, PAL.metalOuter, PAL.metalCut);
         drawShell(ctx, w, h, [[34, -120], [34, -34], [rT * 0.92, -2]], null, 0, Math.PI * 2, 14, PAL.hot, PAL.hotHi, 0.86);
@@ -756,7 +766,7 @@
         const whTxt = r.whGw > 0 ? `${r.whGw} kW<sub>th</sub>/GW motor heat` : '0 motor heat';
         const refsHtml = det.refs.map(ref => `<li><a href="${ref.url}" target="_blank" rel="noopener">${ref.cite}</a></li>`).join('');
         const specsHtml = r.specs.map(s => `<span class="spec-pill">${s}</span>`).join('');
-        const isFlashSys = (r.id === 'hybrid_flash_effervescent' || r.id === 'flash_delaval');
+        const isFlashSys = (r.id === 'hybrid_flash_effervescent' || r.id === 'flash_delaval' || r.id === 'flash_delaval_mvr');
         const actionsHtml = isFlashSys
           ? `<div class="btn-row">
               <a class="sys-link" href="air_seeded_system.html">System Energy &amp; Flow Design &rarr;</a>

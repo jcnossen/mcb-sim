@@ -242,6 +242,43 @@ def _lorenz_heat_pump_power(
     return p_elec, 1.05, 4.0 + 0.022 * q_hp
 
 
+def _steam_mvr_topping_heat_pump(
+    q_trim_kw: float,
+    temp_c: float,
+    t_evap_c: float,
+    exh_rem_kw: float,
+    eta_mech_mult: float = 1.0,
+) -> Tuple[float, float, float, float, float]:
+    """Closed-loop Steam Mechanical Vapor Recompression (MVR) topping heat pump.
+
+    Lifts 2-stroke exhaust heat from T_evap (~235 C, 3.06 MPa) up to T_cond = temp_c + 10 K
+    to supply high-temperature trim above the 2-stroke exhaust pinch ceiling without pure
+    resistive electric heating. Strictly enforces 1st-law exhaust deduction and high-P steam
+    compressor complexity/footprint penalties.
+    Returns (p_elec_kw, q_exh_extra_kw, comp_add, foot_add_m2, cop_mvr).
+    """
+    if q_trim_kw <= 5.0 or temp_c <= t_evap_c + 5.0 or temp_c > 305.0 or exh_rem_kw <= 20.0:
+        return q_trim_kw, 0.0, 0.0, 0.0, 1.0
+    t_cond_c = min(315.0, temp_c + 10.0)
+    p_evap = saturation_pressure_mpa(t_evap_c)
+    p_cond = saturation_pressure_mpa(t_cond_c)
+    pr = max(1.1, p_cond / max(0.101325, p_evap))
+
+    cop_carnot = (t_cond_c + 273.15) / max(15.0, t_cond_c - t_evap_c)
+    cop_mvr = max(1.6, min(4.8, 0.45 * eta_mech_mult * cop_carnot / (1.0 + 0.08 * max(0.0, pr - 3.0))))
+
+    q_evap_need = q_trim_kw * (1.0 - 1.0 / cop_mvr)
+    cov_frac = min(1.0, max(0.0, exh_rem_kw / max(1e-6, q_evap_need)))
+    q_cov = q_trim_kw * cov_frac
+    q_rem_res = q_trim_kw - q_cov
+    q_exh_extra = q_cov * (1.0 - 1.0 / cop_mvr)
+    # Electrical compressor work + 5% HX parasitic on extra exhaust evaporator duty + resistive fallback
+    p_elec = (q_cov / cop_mvr) + 0.05 * q_exh_extra + q_rem_res
+    comp_add = 0.70 + 0.30 * _smoothstep(p_cond, 4.0, 9.0)
+    foot_add = 4.5 + 0.030 * q_cov
+    return p_elec, q_exh_extra, comp_add, foot_add, cop_mvr
+
+
 def _gvr_and_void_factor(
     p_abs_mpa: float,
     temp_c: float,
@@ -848,6 +885,7 @@ def _eval_flash_delaval(
     us_j_l = max(0.0, min(400.0, p["us_j_per_l"]))
     nf_stages = 2 if p.get("nf_stages", 2.0) >= 1.5 else 1
     use_hp = p.get("use_heat_pump", 0.0) >= 0.5
+    use_mvr = p.get("use_mvr_hp", 0.0) >= 0.5
 
     salinity_in = 2.65 if nf_stages == 2 else 3.0
     p_sat = saturation_pressure_mpa(temp_c)
@@ -884,6 +922,16 @@ def _eval_flash_delaval(
         hp_comp, hp_foot = 0.0, 0.0
         if use_hp and ship.engine_type == "none":
             wh_paid, hp_comp, hp_foot = _lorenz_heat_pump_power(wh_paid, temp_c)
+        elif use_mvr and ship.engine_type == "2stroke":
+            q_trim_raw = max(0.0, p_th_dem - wh_free)
+            hx_par_base = max(0.0, wh_paid - q_trim_raw)
+            t_evap = max(195.0, 235.0 - 0.5 * hx_pinch_shift_k)
+            p_mvr_e, q_exh_extra, hp_comp, hp_foot, _ = _steam_mvr_topping_heat_pump(
+                q_trim_raw, temp_c, t_evap, exh_rem, eta_mech_mult=eta_mech_mult
+            )
+            wh_paid = hx_par_base + p_mvr_e
+            wh_free = wh_free + q_exh_extra
+            exh_rem = max(0.0, exh_rem - q_exh_extra)
 
         # Critic Round 4 #5 Fix: Realistic 28 kHz cooled manifold ultrasonic generator + waveguide draw!
         p_us_base = (2.5 + 0.015 * n_noz) * _smoothstep(us_j_l, 5.0, 30.0)
@@ -912,7 +960,7 @@ def _eval_flash_delaval(
         mach = 6.0 + _hx_footprint_m2(ship, t_pre, wh_free, max(0.0, p_th_dem - wh_free)) + (0.16 if nf_stages == 2 else 0.10) * q_lpm + hp_foot
         return 0.0, p_pump, p_pretreat, wh_paid, wh_free, p_aux, exh_rem, h_in, clog, scale, comp, mach + span, span, stab_subcool
 
-    hp_tag = "HP + " if (use_hp and ship.engine_type == "none") else ""
+    hp_tag = "Steam-MVR + " if (use_mvr and ship.engine_type == "2stroke") else ("HP + " if (use_hp and ship.engine_type == "none") else "")
     regime = f"{hp_tag}{nf_stages}-Stage NF Flash de Laval" + (" + US" if us_j_l >= 30.0 else "")
     return _finalize_conserving(
         "flash_delaval", ship, p, regime, dem["d_wet_cmd_nm"], dem["gsd"], dem["coarse_tail_vol"],
