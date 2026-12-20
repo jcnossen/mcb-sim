@@ -193,11 +193,16 @@
       height: 245px;
       overflow: hidden;
     }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
     .sys-link {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 4px;
       padding: 6px 11px;
       border-radius: 7px;
       background: var(--accent);
@@ -205,9 +210,16 @@
       font-size: 12px;
       font-weight: 600;
       text-decoration: none;
-      align-self: flex-start;
+      border: 1px solid var(--accent);
+      cursor: pointer;
     }
-    .sys-link:hover { opacity: 0.92; }
+    .sys-link:hover { opacity: 0.9; }
+    .sys-link.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .sys-link.secondary:hover { border-color: var(--accent); color: var(--accent); }
     .canvas-box canvas {
       width: 100%;
       height: 100%;
@@ -337,7 +349,9 @@
           { cite: 'Medcraft et al. (2025/2026), "Flash atomisation of saltwater through convergent-divergent nozzles: implications for marine cloud brightening", J. Aerosol Sci. 191, 106677', url: 'https://doi.org/10.1016/j.jaerosci.2025.106677' },
           { cite: 'Harrison et al. (2025), "Effervescent nozzle design to enable outdoor marine cloud brightening experimentation", Environ. Sci.: Atmos. 5, 1071', url: 'https://doi.org/10.1039/D4EA00143E' },
           { cite: 'Sovani, Sojka & Lefebvre (2001), "Effervescent atomization", Prog. Energy Combust. Sci. 27(4), 483–521', url: 'https://doi.org/10.1016/S0360-1285(00)00029-0' },
-          { cite: 'Cooper et al. (2014), "Preliminary results for salt aerosol production intended for MCB using effervescent spray atomization", Phil. Trans. R. Soc. A 372', url: 'https://doi.org/10.1098/rsta.2014.0055' }
+          { cite: 'Cooper et al. (2014), "Preliminary results for salt aerosol production intended for MCB using effervescent spray atomization", Phil. Trans. R. Soc. A 372', url: 'https://doi.org/10.1098/rsta.2014.0055' },
+          { cite: 'Marshall & Slusher (1968), "Solubility of CaSO₄ in sea water concentrates", J. Chem. Eng. Data 13(1), 83–93', url: 'https://doi.org/10.1021/je60036a027' },
+          { cite: 'Wood (2021), "Potential efficacy of marine cloud brightening", Atmos. Chem. Phys. 21, 14507–14533', url: 'https://doi.org/10.5194/acp-21-14507-2021' }
         ]
       },
       hot_ro_flash: {
@@ -421,8 +435,41 @@
       ]
     };
 
+    const REGIME_TO_SLUG = {
+      diesel_4stroke_waste_heat: '4stroke',
+      diesel_2stroke_waste_heat: '2stroke',
+      electric_zero_heat: 'electric'
+    };
+    const SLUG_TO_REGIME = {
+      '4stroke': 'diesel_4stroke_waste_heat',
+      '2stroke': 'diesel_2stroke_waste_heat',
+      'electric': 'electric_zero_heat',
+      'diesel_4stroke_waste_heat': 'diesel_4stroke_waste_heat',
+      'diesel_2stroke_waste_heat': 'diesel_2stroke_waste_heat',
+      'electric_zero_heat': 'electric_zero_heat'
+    };
+
     let activeRegime = 'diesel_4stroke_waste_heat';
     let openId = null;
+
+    function syncUrl() {
+      const params = new URLSearchParams();
+      params.set('ship', REGIME_TO_SLUG[activeRegime] || '4stroke');
+      if (openId) params.set('method', openId);
+      const nextUrl = `${window.location.pathname}?${params.toString()}`;
+      try { window.history.replaceState(null, '', nextUrl); } catch (_) {}
+    }
+
+    function readUrlState() {
+      const params = new URLSearchParams(window.location.search);
+      const s = params.get('ship');
+      if (s && SLUG_TO_REGIME[s]) activeRegime = SLUG_TO_REGIME[s];
+      const m = params.get('method') || (window.location.hash || '').replace('#', '').trim();
+      if (m && DETAILS[m]) openId = m;
+      document.querySelectorAll('.regime-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.regime === activeRegime);
+      });
+    }
     let animReq = null;
     let activeCanvas = null;
     let activeCtx = null;
@@ -709,9 +756,13 @@
         const whTxt = r.whGw > 0 ? `${r.whGw} kW<sub>th</sub>/GW motor heat` : '0 motor heat';
         const refsHtml = det.refs.map(ref => `<li><a href="${ref.url}" target="_blank" rel="noopener">${ref.cite}</a></li>`).join('');
         const specsHtml = r.specs.map(s => `<span class="spec-pill">${s}</span>`).join('');
-        const sysLinkHtml = r.id === 'hybrid_flash_effervescent'
-          ? `<a class="sys-link" href="air_seeded_system.html">Open Full 2-Stroke System Design &amp; Stream Flows &rarr;</a>`
-          : '';
+        const isFlashSys = (r.id === 'hybrid_flash_effervescent' || r.id === 'flash_delaval');
+        const actionsHtml = `
+          <div class="btn-row">
+            ${isFlashSys ? `<a class="sys-link" href="air_seeded_system.html">System Energy &amp; Flow Design &rarr;</a>` : ''}
+            ${isFlashSys ? `<a class="sys-link secondary" href="air_seeded_system.html#bench-rig">Bench-Test Approach &rarr;</a>` : ''}
+            <button type="button" class="sys-link secondary copy-share-btn" data-id="${r.id}">Copy Share Link</button>
+          </div>`;
         return `
           <div class="item ${isOpen ? 'open' : ''}" data-id="${r.id}">
             <div class="row-main">
@@ -735,7 +786,7 @@
               <div class="detail-info">
                 <p class="detail-desc">${det.desc}</p>
                 <div class="spec-strip">${specsHtml}</div>
-                ${sysLinkHtml}
+                ${actionsHtml}
                 <div class="refs-box">
                   <h3>Scientific References</h3>
                   <ul class="refs-list">${refsHtml}</ul>
@@ -750,7 +801,24 @@
         rowEl.addEventListener('click', () => {
           const id = rowEl.parentElement.dataset.id;
           openId = (openId === id) ? null : id;
+          syncUrl();
           render();
+        });
+      });
+
+      container.querySelectorAll('.copy-share-btn').forEach(btn => {
+        btn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          syncUrl();
+          const url = window.location.href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => {
+              btn.textContent = 'Link Copied!';
+              setTimeout(() => { btn.textContent = 'Copy Share Link'; }, 1600);
+            }).catch(() => { prompt('Copy share link:', url); });
+          } else {
+            prompt('Copy share link:', url);
+          }
         });
       });
 
@@ -764,11 +832,18 @@
       btn.addEventListener('click', () => {
         activeRegime = btn.dataset.regime;
         document.querySelectorAll('.regime-btn').forEach(b => b.classList.toggle('active', b === btn));
+        syncUrl();
         render();
       });
     });
 
+    readUrlState();
+    syncUrl();
     render();
+    if (openId) {
+      const el = document.querySelector(`.item[data-id="${openId}"]`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   </script>
 </body>
 </html>
