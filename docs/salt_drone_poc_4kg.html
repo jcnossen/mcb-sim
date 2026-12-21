@@ -274,8 +274,8 @@
       </div>
       <div class="kpi">
         <div class="kpi-k">Est. R&amp;D Budget (NL/EU)</div>
-        <div class="kpi-v">~&euro;5,000</div>
-        <div class="kpi-s">Incl. 21% BTW, iterations, custom PCBs, metrology &amp; VTOL UAV</div>
+        <div class="kpi-v">~&euro;6,800</div>
+        <div class="kpi-s">Incl. 21% BTW, iterations, DIY IPA-CPC sizer &amp; VTOL UAV</div>
       </div>
     </div>
 
@@ -465,10 +465,10 @@
               <td class="num">&euro;1,000</td>
             </tr>
             <tr>
-              <td><strong>Ground Bench &amp; Particle-Size Metrology</strong></td>
+              <td><strong>DIY Optical Particle-Sizing Bench</strong></td>
               <td class="num">&mdash;</td>
-              <td>Dilution duct + 20 m/s blower, high-temp IR pyrometer, firebrick stand, laser/optical particle sizing or microscope impactor + lab SMPS check</td>
-              <td class="num">&euro;1,000</td>
+              <td>DIY isopropanol CPC (saturator + Peltier condenser + laser/photodiode PCB) + wire-mesh diffusion battery (20&ndash;200 nm sizing) + raw OPC (&gt;300 nm coarse alarm) + 20 m/s dilution blower, IR pyrometer &amp; electrostatic wafer sampler w/ 1&ndash;2 hrs lab SEM calibration</td>
+              <td class="num">&euro;2,800</td>
             </tr>
             <tr>
               <td><strong>Custom ~2.0 m VTOL Tailsitter Airframe</strong></td>
@@ -491,8 +491,8 @@
             <tr class="total">
               <td>Total 4 kg Custom VTOL POC (NL / EU)</td>
               <td class="num" style="color:var(--green);">4.00 kg</td>
-              <td>Realistic end-to-end R&amp;D range <strong>&euro;4,500 &ndash; &euro;6,000</strong> (incl. 21% BTW, iterations &amp; particle sizing)</td>
-              <td class="num">~&euro;5,000</td>
+              <td>Realistic end-to-end R&amp;D range <strong>&euro;6,000 &ndash; &euro;7,500</strong> (incl. 21% BTW, iterations &amp; DIY 50&ndash;80 nm CPC metrology)</td>
+              <td class="num">~&euro;6,800</td>
             </tr>
           </tbody>
         </table>
@@ -519,11 +519,11 @@
         <div class="step-card s2">
           <div class="step-tag">Test 2 &middot; Crosswind Bench</div>
           <h3>Particle Size (50&ndash;80 nm)</h3>
-          <p>Blow an 18&ndash;20 m/s leaf-blower crosswind across the SiC exit to simulate the drone&rsquo;s wing wake.</p>
+          <p>Normal lasers stop at ~300 nm (Rayleigh d<sup>6</sup> wall), so we grow dry salt crystals in isopropanol vapor to count &amp; size them optically.</p>
           <ul>
-            <li>Sample diluted plume with a CPC/SMPS, NanoScan, or laser particle counter + microscope collection slide.</li>
-            <li>Tune salt feed rate (0.1&ndash;0.25 g/s) &amp; ram-air dilution to peak in the <strong>40&ndash;90 nm dry NaCl</strong> window.</li>
-            <li>Confirm minimal coagulation into &gt;500 nm fractal clumps (which would trigger drizzle).</li>
+            <li>Blow 20 m/s crosswind across the SiC exit into a dilution duct feeding a <strong>DIY IPA-CPC + wire-mesh diffusion battery</strong> (20&ndash;200 nm curve).</li>
+            <li>Run a raw laser OPC in parallel as a <strong>&gt;300 nm coarse-clump alarm</strong> and tune feed rate (0.1&ndash;0.25 g/s) to peak at <strong>40&ndash;90 nm</strong>.</li>
+            <li>Collect dry cubes via electrostatic wafer sampler for 1&ndash;2 hrs of lab SEM imaging as ground-truth calibration.</li>
           </ul>
         </div>
         <div class="step-card s3">
