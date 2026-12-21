@@ -273,9 +273,9 @@
         <div class="kpi-s">12S LiPo (44 V &middot; ~30 A &middot; ~4 min run)</div>
       </div>
       <div class="kpi">
-        <div class="kpi-k">Vaporizer Parts Cost</div>
-        <div class="kpi-v good">&lt;$180</div>
-        <div class="kpi-s">0.2 g/s NaCl &rarr; ~10<sup>14</sup> CCN/s plume</div>
+        <div class="kpi-k">Est. POC Budget (NL/EU)</div>
+        <div class="kpi-v">~&euro;2,350</div>
+        <div class="kpi-s">Incl. 21% BTW, custom PCBs &amp; custom UAV (&euro;2.0k&ndash;&euro;2.8k)</div>
       </div>
     </div>
 
@@ -353,7 +353,7 @@
           <line x1="24" y1="184" x2="936" y2="184" stroke="#cbd5e1" stroke-width="1.2" />
 
           <!-- BOTTOM HALF: Zoomed Cutaway of 450g Direct-Heated SiC Vaporizer -->
-          <text x="24" y="206" font-size="12" font-weight="800" fill="#0f172a">B. Zoomed Cutaway: 450 g Open-Air Direct-Heated SiC Salt Vaporizer (&lt;$180, Zero Argon)</text>
+          <text x="24" y="206" font-size="12" font-weight="800" fill="#0f172a">B. Zoomed Cutaway: 450 g Open-Air Direct-Heated SiC Salt Vaporizer (Zero Argon)</text>
 
           <!-- Power Input Callout -->
           <rect x="34" y="226" width="150" height="58" rx="7" fill="#dcfce7" stroke="#15803d" stroke-width="1.4" />
@@ -396,7 +396,7 @@
           <line x1="415" y1="252" x2="415" y2="226" stroke="#475569" stroke-width="1.2" />
           <line x1="510" y1="284" x2="545" y2="226" stroke="#ea580c" stroke-width="1.2" />
           <rect x="315" y="208" width="295" height="22" rx="5" fill="#ffffff" stroke="#cbd5e1" />
-          <text x="462" y="223" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">2&times; Type-K (wool &amp; skin) + $2 Photodiode (glow telemetry)</text>
+          <text x="462" y="223" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">2&times; Type-K (wool &amp; skin) + Photodiode (glow telemetry)</text>
 
           <!-- Right Exit: Vapor Jet + Crosswind Quench -->
           <polygon points="675,289 930,256 930,334 675,301" fill="url(#smoke4)" />
@@ -419,64 +419,64 @@
       </div>
     </section>
 
-    <!-- 2. MASS BUDGET & BOM -->
+    <!-- 2. MASS BUDGET & REALISTIC EU/NL COST OVERVIEW -->
     <section class="card">
-      <h2>2. Exact 4.0 kg Mass Budget &amp; Parts List</h2>
+      <h2>2. 4.0 kg Mass Budget &amp; Realistic Cost Overview (NL / EU)</h2>
       <p class="card-sub">
-        If you already own a ~2 m RC plane, Pixhawk, and 6S LiPo packs, the only new hardware to buy is the <strong>~$180 vaporizer &amp; sensor kit</strong> (highlighted below).
+        Realistic Netherlands/EU pricing including 21% BTW, shipping, spares, custom control/driver PCBs, full flight-control &amp; telemetry hardware, and a custom ~2 m airframe build.
       </p>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Component</th>
+              <th>Subsystem</th>
               <th class="num">Mass (kg)</th>
-              <th>Specification</th>
-              <th class="num">Est. Cost</th>
+              <th>Scope (Incl. Spares, PCBs &amp; Control Hardware)</th>
+              <th class="num">Est. Cost (EU)</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="hl">
-              <td><strong>Open-Air SiC Heating Tube + Clamps</strong> <span class="pill p-orange">New Part</span></td>
-              <td class="num">0.20 kg</td>
-              <td>~1.5 &Omega; hollow SiC resistive heater tube (1,650 &deg;C air-rated) + braided copper end clamps</td>
-              <td class="num">$55</td>
-            </tr>
-            <tr class="hl">
-              <td><strong>Ceramic Wool + Thin Al Outer Shield</strong> <span class="pill p-orange">New Part</span></td>
-              <td class="num">0.25 kg</td>
-              <td>20 mm 1,400 &deg;C ceramic fiber blanket + 0.3 mm aluminum/stainless outer radiation sleeve</td>
-              <td class="num">$35</td>
-            </tr>
-            <tr class="hl">
-              <td><strong>Micro-Auger Feeder + 60 g Pure NaCl</strong> <span class="pill p-orange">New Part</span></td>
-              <td class="num">0.25 kg</td>
-              <td>3D-printed screw auger + 12 V gearmotor (0.2 g/s feed) + food-grade pure dry NaCl</td>
-              <td class="num">$30</td>
-            </tr>
-            <tr class="hl">
-              <td><strong>50 A SSR/MOSFET + Temp Telemetry</strong> <span class="pill p-orange">New Part</span></td>
-              <td class="num">0.10 kg</td>
-              <td>Pixhawk-switched 50 A DC relay + 2&times; Type-K thermocouples + $2 BPW34 photodiode</td>
-              <td class="num">$55</td>
+            <tr>
+              <td><strong>SiC Vaporizer &amp; Thermal Insulation</strong></td>
+              <td class="num">0.45 kg</td>
+              <td>2&times; hollow ~1.5 &Omega; open-air SiC heater tubes (incl. spare), copper clamps, 1,400 &deg;C ceramic wool, Al/SS outer shield &amp; mounts</td>
+              <td class="num">&euro;300</td>
             </tr>
             <tr>
-              <td><strong>12S LiPo Battery Pack (2&times; 6S 3000 mAh)</strong></td>
-              <td class="num">0.90 kg</td>
-              <td>44 V nominal (~130 Wh): powers 4 min of 1.3 kW boiling (~87 Wh) + 150 W cruise (~30 Wh)</td>
-              <td class="num">$110</td>
+              <td><strong>Salt Feeder &amp; Custom PCBs</strong></td>
+              <td class="num">0.35 kg</td>
+              <td>Custom MOSFET/SSR heater &amp; sensor PCBs (incl. respins/shipping), micro-auger + stepper driver, Type-K amps, photodiode &amp; 60 g pure NaCl</td>
+              <td class="num">&euro;300</td>
             </tr>
             <tr>
-              <td><strong>~2.0 m Fixed-Wing RC Airframe + Motor + Pixhawk</strong></td>
-              <td class="num">2.30 kg</td>
-              <td>Twin-boom tractor RC plane (e.g., Talon/Skywalker/Mugin-2m class), 600 W motor, ArduPilot</td>
-              <td class="num">$450&ndash;$800</td>
+              <td><strong>Ground Bench &amp; Measurement Gear</strong></td>
+              <td class="num">&mdash;</td>
+              <td>Handheld high-temp IR pyrometer, firebrick stand, 20 m/s blower/duct, wiring, safety gear &amp; consumables</td>
+              <td class="num">&euro;250</td>
+            </tr>
+            <tr>
+              <td><strong>Custom ~2.0 m Fixed-Wing Airframe</strong></td>
+              <td class="num">1.70 kg</td>
+              <td>Custom composite/foam-core wing &amp; twin-boom build, carbon spars, pod bay, landing gear &amp; build materials</td>
+              <td class="num">&euro;600</td>
+            </tr>
+            <tr>
+              <td><strong>Propulsion, 12S LiPo Packs &amp; Charger</strong></td>
+              <td class="num">1.15 kg</td>
+              <td>600&ndash;800 W brushless motor, ESC, props, 12S (2&times; 6S 3000 mAh) LiPo flight packs + spare set &amp; balance charger</td>
+              <td class="num">&euro;450</td>
+            </tr>
+            <tr>
+              <td><strong>Flight Control, RC Link &amp; Telemetry</strong></td>
+              <td class="num">0.35 kg</td>
+              <td>Pixhawk-class flight controller, GPS/compass, airspeed sensor, servos, long-range RC link &amp; ground telemetry radio</td>
+              <td class="num">&euro;450</td>
             </tr>
             <tr class="total">
-              <td>Total 4 kg Flying POC</td>
+              <td>Total 4 kg Custom POC (NL / EU)</td>
               <td class="num" style="color:var(--green);">4.00 kg</td>
-              <td>New vaporizer payload alone: <strong>0.80 kg &middot; ~$175</strong> <em>(+ optional $90 handheld IR pyrometer for ground)</em></td>
-              <td class="num">~$735&ndash;$1,085</td>
+              <td>Typical end-to-end range <strong>&euro;2,000 &ndash; &euro;2,800</strong> (incl. 21% BTW, shipping &amp; spares)</td>
+              <td class="num">~&euro;2,350</td>
             </tr>
           </tbody>
         </table>
