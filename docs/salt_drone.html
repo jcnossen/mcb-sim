@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCB Salt-Vaporizing Drone Ship — Concept, Energy, CO₂ &amp; Cost</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f5f7fb;
+      --border: #d5dde7;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #0284c7;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --orange: #c2410c;
+      --orange-soft: #ffedd5;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 22px 18px 54px;
+    }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-row a { color: var(--accent); text-decoration: none; }
+    .nav-row a:hover { text-decoration: underline; }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13.5px;
+      max-width: 820px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 15px;
+    }
+    .kpi-k {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .kpi-v {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 2px 0;
+      color: var(--text);
+    }
+    .kpi-v.good { color: var(--green); }
+    .kpi-s {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+    .card-sub {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .svg-frame {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f8fafc;
+      margin-bottom: 14px;
+    }
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .part {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .part-n {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .part strong {
+      display: block;
+      font-size: 13px;
+      margin: 2px 0 3px;
+    }
+    .part span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.hl td { background: #f0f9ff; }
+    tr.total td {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    th.num { text-align: right; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .p-green { background: var(--green-soft); color: var(--green); }
+    .p-amber { background: var(--amber-soft); color: var(--amber); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .checks {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .checks h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .checks ul {
+      margin: 0;
+      padding-left: 17px;
+      font-size: 12.8px;
+      color: var(--muted);
+    }
+    .checks li { margin-bottom: 8px; }
+    .checks strong { color: var(--text); }
+
+    .foot-note {
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .parts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .parts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav-row">
+      <a href="index.html">&larr; Back to Nozzle Ranking</a>
+      <a href="global_scale.html">Global Scale &amp; Fleet Power &rarr;</a>
+      <a href="conclusion.html">Conclusion &rarr;</a>
+      <a href="bench_test.html">Bench-Test Rig &rarr;</a>
+    </nav>
+
+    <h1>Ship-Launched Salt-Vaporizing Drone Concept</h1>
+    <p class="lead">
+      Instead of pumping and boiling 96.5% seawater at sea level, a cheap carrier ship heats a reusable <strong>2,200 &deg;C graphite thermal block</strong>, loads <strong>cold dry sea salt</strong> into a fixed-wing electric drone, and launches it on a 1-hour loop to vaporize 50&ndash;80 nm dry salt smoke directly beneath marine clouds.
+    </p>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-k">Electrical Efficiency (12 h model)</div>
+        <div class="kpi-v good">0.432 GW / kW<sub>el</sub></div>
+        <div class="kpi-s">5.4&times; free-exhaust Flash &middot; 13.9 kW<sub>el</sub> per 10<sup>15</sup> CCN/s</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-k">All-In Annual Cost (1 &deg;C)</div>
+        <div class="kpi-v">~$1.24B / yr</div>
+        <div class="kpi-s">~105 ships + 25% islands + 5,000 UAVs (Wood 2&ndash;3 d)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-k">Global Power &amp; CO<sub>2</sub> (1 &deg;C)</div>
+        <div class="kpi-v">0.58 GW<sub>el</sub> &middot; ~3.5 Mt/yr</div>
+        <div class="kpi-s">&sim;0.01% of global CO<sub>2</sub> on diesel (0 Mt on wind/solar)</div>
+      </div>
+    </div>
+
+    <!-- 1. SCHEMATIC -->
+    <section class="card">
+      <h2>1. How the Ship + Graphite Thermal Drone Works</h2>
+      <p class="card-sub">
+        Dry salt eliminates seawater&rsquo;s 96.5% water mass and evaporative sinking. Releasing warm 50&ndash;80 nm salt smoke directly into a fast wing wake at 800 m delivers ~85&ndash;90% of particles into cloud base.
+      </p>
+
+      <div class="svg-frame">
+        <svg viewBox="0 0 960 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic of drone carrier ship launching a fixed-wing graphite thermal salt-vaporizing drone under marine stratocumulus clouds">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dbeafe" />
+              <stop offset="72%" stop-color="#eff6ff" />
+              <stop offset="100%" stop-color="#e0f2fe" />
+            </linearGradient>
+            <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0284c7" />
+              <stop offset="100%" stop-color="#0369a1" />
+            </linearGradient>
+            <linearGradient id="plume" x1="1" y1="0.5" x2="0" y2="0.5">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+              <stop offset="65%" stop-color="#f8fafc" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.0" />
+            </linearGradient>
+            <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+            </marker>
+            <marker id="arrSun" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+            </marker>
+          </defs>
+
+          <!-- Background Sky & Ocean -->
+          <rect x="0" y="0" width="960" height="378" fill="url(#sky)" />
+          <rect x="0" y="378" width="960" height="92" fill="url(#sea)" />
+          <!-- Subtle wave line -->
+          <path d="M0 378 Q40 372 80 378 T160 378 T240 378 T320 378 T400 378 T480 378 T560 378 T640 378 T720 378 T800 378 T880 378 T960 378" fill="none" stroke="#bae6fd" stroke-width="2" />
+
+          <!-- Altitude Scale on Left -->
+          <line x1="36" y1="120" x2="36" y2="374" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4" />
+          <text x="44" y="126" font-size="11" font-weight="700" fill="#475569">~900 m Cloud Base</text>
+          <text x="44" y="218" font-size="11" font-weight="700" fill="#0369a1">~800 m Circling Loop</text>
+          <text x="44" y="368" font-size="11" font-weight="700" fill="#475569">0 m Sea Level</text>
+
+          <!-- Incoming & Reflected Sunlight -->
+          <g stroke="#f59e0b" stroke-width="2.2" fill="none">
+            <line x1="165" y1="14" x2="215" y2="54" marker-end="url(#arrSun)" />
+            <line x1="220" y1="54" x2="270" y2="14" marker-end="url(#arrSun)" />
+            <line x1="365" y1="14" x2="415" y2="54" marker-end="url(#arrSun)" />
+            <line x1="420" y1="54" x2="470" y2="14" marker-end="url(#arrSun)" />
+            <line x1="585" y1="14" x2="635" y2="54" marker-end="url(#arrSun)" />
+            <line x1="640" y1="54" x2="690" y2="14" marker-end="url(#arrSun)" />
+          </g>
+          <text x="712" y="28" font-size="11.5" font-weight="700" fill="#b45309">Reflected Sunlight (&minus;1.2 W/m&sup2; &approx; 1 &deg;C)</text>
+
+          <!-- Marine Stratocumulus Cloud Deck -->
+          <g fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5">
+            <path d="M125 112 C110 112 100 100 105 88 C108 74 126 68 142 74 C154 56 184 52 204 64 C222 48 258 48 278 62 C298 48 338 48 358 64 C378 50 416 50 436 66 C458 50 496 50 518 64 C542 48 584 48 606 66 C630 50 672 52 692 68 C714 54 756 56 774 74 C794 70 816 82 812 98 C810 108 800 112 786 112 Z" />
+          </g>
+          <text x="460" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">Brightened Marine Stratocumulus Cloud Deck (More &amp; Smaller Droplets)</text>
+
+          <!-- Salt Smoke Trail Rising into Cloud Base -->
+          <path d="M415 198 C355 194 295 162 215 118 L285 114 C350 148 390 176 420 188 Z" fill="url(#plume)" />
+          <g fill="#ffffff" stroke="#94a3b8" stroke-width="0.8">
+            <circle cx="385" cy="184" r="3" />
+            <circle cx="362" cy="175" r="3.5" />
+            <circle cx="336" cy="162" r="3" />
+            <circle cx="308" cy="150" r="4" />
+            <circle cx="280" cy="138" r="3.5" />
+            <circle cx="250" cy="126" r="4" />
+          </g>
+          <rect x="148" y="138" width="176" height="44" rx="7" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" />
+          <text x="236" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">50&ndash;80 nm Dry NaCl Smoke</text>
+          <text x="236" y="172" text-anchor="middle" font-size="10.5" fill="#475569">Quenched in wing wake &rarr; rises</text>
+
+          <!-- Flight Loop Arc (Launch & Recovery) -->
+          <path d="M625 322 C695 275 700 225 630 205" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrBlue)" />
+          <text x="705" y="266" font-size="11" font-weight="700" fill="#0369a1">1. Catapult Launch</text>
+          <text x="705" y="280" font-size="10.5" fill="#475569">Climb to 800 m (2 min)</text>
+
+          <path d="M410 215 C345 250 360 305 452 326" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 5" marker-end="url(#arrBlue)" />
+          <text x="238" y="276" font-size="11" font-weight="700" fill="#475569">3. Return After 1 hr</text>
+          <text x="238" y="290" font-size="10.5" fill="#64748b">Arrestor net + 2-min swap</text>
+
+          <!-- ENLARGED CUTAWAY FIXED-WING DRONE (Center Top-Mid) -->
+          <!-- Far wing -->
+          <polygon points="505,188 552,160 568,164 532,190" fill="#94a3b8" stroke="#334155" stroke-width="1.2" />
+          <!-- Fuselage shell -->
+          <path d="M422 194 L436 184 L575 184 C598 184 614 192 614 199 C614 206 598 214 575 214 L436 214 L422 204 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+          <!-- Tail fin -->
+          <polygon points="428,186 414,162 432,162 444,186" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.4" />
+          <!-- Near wing -->
+          <polygon points="498,207 466,238 486,240 534,210" fill="#cbd5e1" stroke="#334155" stroke-width="1.3" />
+          <!-- Nose propeller -->
+          <line x1="618" y1="181" x2="618" y2="217" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" />
+
+          <!-- Internal Drone Parts inside Fuselage -->
+          <!-- Vaporizer nozzle tail pod -->
+          <rect x="424" y="191" width="24" height="16" rx="3" fill="#ea580c" stroke="#9a3412" stroke-width="1" />
+          <!-- Graphite 2200C block -->
+          <rect x="454" y="188" width="44" height="22" rx="4" fill="#334155" stroke="#ea580c" stroke-width="1.8" />
+          <!-- Cold dry NaCl hopper -->
+          <rect x="504" y="188" width="38" height="22" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4" />
+          <!-- Small flight Li-ion battery -->
+          <rect x="548" y="190" width="28" height="18" rx="3" fill="#22c55e" stroke="#15803d" stroke-width="1.2" />
+          <!-- Electric Motor -->
+          <rect x="582" y="191" width="22" height="16" rx="3" fill="#64748b" stroke="#1e293b" stroke-width="1" />
+
+          <!-- Callout Labels for Drone Parts -->
+          <g font-size="10.5" fill="#1e293b">
+            <line x1="476" y1="188" x2="476" y2="152" stroke="#ea580c" stroke-width="1.2" />
+            <rect x="405" y="128" width="144" height="24" rx="5" fill="#ffedd5" stroke="#ea580c" />
+            <text x="477" y="144" text-anchor="middle" font-weight="700" fill="#9a3412">2,200 &deg;C Graphite Core (313 kg)</text>
+
+            <line x1="523" y1="188" x2="578" y2="152" stroke="#0284c7" stroke-width="1.2" />
+            <rect x="556" y="128" width="134" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" />
+            <text x="623" y="144" text-anchor="middle" font-weight="700" fill="#0369a1">Cold NaCl Hopper (72 kg)</text>
+
+            <line x1="562" y1="208" x2="575" y2="246" stroke="#15803d" stroke-width="1.2" />
+            <rect x="512" y="246" width="150" height="24" rx="5" fill="#dcfce7" stroke="#15803d" />
+            <text x="587" y="262" text-anchor="middle" font-weight="700" fill="#166534">Flight-Only Battery (85 kg)</text>
+          </g>
+
+          <!-- DRONE-CARRIER SHIP (Bottom Center) -->
+          <!-- Ship Hull -->
+          <polygon points="348,342 668,342 648,396 368,396" fill="#334155" stroke="#0f172a" stroke-width="2" />
+          <!-- Waterline stripe -->
+          <polygon points="362,378 654,378 648,396 368,396" fill="#991b1b" />
+          <!-- Flat Flight Deck -->
+          <rect x="342" y="334" width="332" height="10" rx="2" fill="#64748b" stroke="#0f172a" stroke-width="1.4" />
+          <!-- Bridge Superstructure (aft left) -->
+          <rect x="364" y="294" width="54" height="40" rx="3" fill="#f1f5f9" stroke="#334155" stroke-width="1.5" />
+          <rect x="372" y="302" width="38" height="11" rx="2" fill="#38bdf8" />
+          <!-- Launch Rail Catapult (bow right) -->
+          <line x1="585" y1="334" x2="646" y2="312" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+          <!-- Recovery Net (mid deck) -->
+          <line x1="452" y1="334" x2="452" y2="310" stroke="#0f172a" stroke-width="2.2" />
+          <line x1="468" y1="334" x2="468" y2="310" stroke="#0f172a" stroke-width="2.2" />
+          <line x1="452" y1="316" x2="468" y2="316" stroke="#94a3b8" stroke-width="1.5" />
+          <line x1="452" y1="324" x2="468" y2="324" stroke="#94a3b8" stroke-width="1.5" />
+
+          <!-- Below-Deck Compartments -->
+          <rect x="382" y="350" width="96" height="24" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" />
+          <text x="430" y="366" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369a1">Bulk Rock Salt Hold</text>
+
+          <rect x="486" y="350" width="90" height="24" rx="4" fill="#ffedd5" stroke="#ea580c" stroke-width="1.2" />
+          <text x="531" y="366" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9a3412">Induction Heater</text>
+
+          <rect x="584" y="350" width="66" height="24" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="1.2" />
+          <text x="617" y="366" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">5 MW Gen</text>
+
+          <!-- Ship Caption -->
+          <text x="508" y="424" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">Converted 5 MW Drone-Carrier Ship (~$6.5M used freighter)</text>
+          <text x="508" y="442" text-anchor="middle" font-size="11.5" fill="#e0f2fe">Carries 1 yr of rock salt &middot; Reheats graphite cores &amp; swaps flight batteries &middot; ~30 UAVs/ship</text>
+        </svg>
+      </div>
+
+      <!-- 4 CORE DRONE PARTS -->
+      <div class="parts-grid">
+        <div class="part">
+          <div class="part-n">Part 1 &middot; 72 kg</div>
+          <strong>Cold Dry NaCl Hopper</strong>
+          <span>Pure 99.5% sea/rock salt ($50/t, solar-evaporated on land). Pours safely at room temp in 10 seconds.</span>
+        </div>
+        <div class="part">
+          <div class="part-n">Part 2 &middot; 313 kg</div>
+          <strong>2,200 &deg;C Graphite Block</strong>
+          <span>Compact &Oslash;46&times;90 cm core heated on ship (1.48 MJ/kg). Holds 83% of sortie energy; lasts 10,000+ cycles.</span>
+        </div>
+        <div class="part">
+          <div class="part-n">Part 3 &middot; Tail Pod</div>
+          <strong>1,465 &deg;C Ceramic Vaporizer</strong>
+          <span>Feeds solid salt onto the hot SiC/graphite liner to boil pure NaCl vapor cleanly into the wing wake.</span>
+        </div>
+        <div class="part">
+          <div class="part-n">Part 4 &middot; 85 kg</div>
+          <strong>Flight-Only Li-ion + Motor</strong>
+          <span>Only 16.2 kWh needed for 1-hr fixed-wing cruise + 800 m climb ($2.7k pack vs. $20k all-battery).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ENERGY & CO2 COMPARISON -->
+    <section class="card">
+      <h2>2. Electrical Energy &amp; CO<sub>2</sub> Comparison (for 1 &deg;C = 627 TW)</h2>
+      <p class="card-sub">
+        All approaches scored on the exact same <strong>12 h cloud model (GW / kW<sub>el</sub>)</strong>, with global 1 &deg;C power and diesel CO<sub>2</sub> shown for both Wood (2021)&rsquo;s 2&ndash;3 day aerosol lifetime and our conservative 12 h model.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th class="num">Ship Waste Heat</th>
+              <th class="num">GW<sub>cool</sub> / kW<sub>el</sub><br /><span style="font-weight:500;text-transform:none;">(12 h basis)</span></th>
+              <th class="num">Global Power for 1 &deg;C<br /><span style="font-weight:500;text-transform:none;">(Wood 2&ndash;3 d / 12 h)</span></th>
+              <th class="num">CO<sub>2</sub> if Diesel-Powered<br /><span style="font-weight:500;text-transform:none;">(Wood 2&ndash;3 d / 12 h)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="hl">
+              <td><strong>Graphite Thermal Salt Drone</strong> <span class="pill p-green">Best Energy</span><br /><span style="color:var(--muted);font-size:12px;">615 kg fixed-wing UAV, 1-hr loop @ 800 m, 2 g/s NaCl</span></td>
+              <td class="num"><strong>0</strong></td>
+              <td class="num"><strong>0.432</strong></td>
+              <td class="num"><strong>0.58 GW<sub>el</sub></strong> / 1.45 GW<sub>el</sub></td>
+              <td class="num"><strong>~3.5 Mt/yr</strong> / 8.3 Mt/yr<br /><span style="color:var(--muted);font-size:11.5px;">~0.01% of global CO<sub>2</sub></span></td>
+            </tr>
+            <tr>
+              <td><em>Clean-Room Silicon MEMS (Tier 2 seawater ceiling)</em><br /><span style="color:var(--muted);font-size:12px;">85M sub-micron pores, 10:1 RO dilution (unbuildable)</span></td>
+              <td class="num"><em>0</em></td>
+              <td class="num"><em>0.094</em></td>
+              <td class="num"><em>2.67 GW<sub>el</sub> / 6.66 GW<sub>el</sub></em></td>
+              <td class="num"><em>14 / 35 Mt/yr</em></td>
+            </tr>
+            <tr>
+              <td><strong>4-Stroke 2-Stage NF Flash de Laval</strong><br /><span style="color:var(--muted);font-size:12px;">Existing ships, 220 &mu;m metal, 287 &deg;C free exhaust</span></td>
+              <td class="num">737 kW<sub>th</sub>/unit</td>
+              <td class="num"><strong>0.080</strong></td>
+              <td class="num"><strong>3.15 GW<sub>el</sub></strong> / 7.86 GW<sub>el</sub></td>
+              <td class="num"><strong>17 Mt/yr</strong> / 42 Mt/yr<br /><span style="color:var(--muted);font-size:11.5px;">~0.05% of global CO<sub>2</sub></span></td>
+            </tr>
+            <tr>
+              <td><strong>2-Stroke Air-Seeded Flash de Laval</strong><br /><span style="color:var(--muted);font-size:12px;">Existing ships, 472 &mu;m metal, 240 &deg;C free exhaust</span></td>
+              <td class="num">660 kW<sub>th</sub>/unit</td>
+              <td class="num"><strong>0.042</strong></td>
+              <td class="num"><strong>5.94 GW<sub>el</sub></strong> / 14.9 GW<sub>el</sub></td>
+              <td class="num"><strong>32 Mt/yr</strong> / 79 Mt/yr<br /><span style="color:var(--muted);font-size:11.5px;">~0.09% of global CO<sub>2</sub></span></td>
+            </tr>
+            <tr>
+              <td><strong>Electric / Wind Lorenz-HP Effervescent</strong><br /><span style="color:var(--muted);font-size:12px;">150 &mu;m metal, 99 &deg;C CO<sub>2</sub> HP, zero NF</span></td>
+              <td class="num"><strong>0</strong></td>
+              <td class="num"><strong>0.013</strong></td>
+              <td class="num"><strong>19.2 GW<sub>el</sub></strong> / 48.0 GW<sub>el</sub></td>
+              <td class="num"><strong>0 Mt/yr</strong> (wind)<br /><span style="color:var(--muted);font-size:11.5px;">102 Mt/yr if diesel</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="foot-note">
+        <strong>Why the drone wins by 5.4&times; on electricity:</strong> Vaporizing 72 kg/hr of solid salt takes ~87% of the drone&rsquo;s onboard energy (<strong>111 kWh</strong> in the graphite block) while flying the 615 kg plane takes only ~13% (<strong>16 kWh</strong> cruise + climb). Skipping 96.5% seawater uses less electricity than Flash&rsquo;s NF + high-pressure water pumps alone.
+      </p>
+    </section>
+
+    <!-- 3. COST COMPARISON & REALITY CHECKS -->
+    <section class="card">
+      <h2>3. Annual Cost Breakdown for 1 &deg;C Cooling (Wood 2&ndash;3 d)</h2>
+      <p class="card-sub">
+        25% operated from coastal/island bases (solar power @ $40/MWh, zero ships) + 75% from ~105 cheap converted 5 MW cargo ships + 5,000 mass-produced 615 kg fixed-wing UAVs (~$35k&ndash;$45k each).
+      </p>
+      <div class="two-col">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cost Line (Graphite Thermal Salt Drone)</th>
+                <th class="num">Annual Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Ship diesel for charging</strong> (435 MW<sub>el</sub>, 0.74 Mt/yr @ $600/t)</td>
+                <td class="num"><strong>$0.45B / yr</strong></td>
+              </tr>
+              <tr>
+                <td><strong>~105 converted cargo ships</strong> ($6.5M/ship + crew/O&amp;M)</td>
+                <td class="num"><strong>$0.23B / yr</strong></td>
+              </tr>
+              <tr>
+                <td><strong>5,000 fixed-wing UAVs</strong> (~$35k airframe/3 yr + O&amp;M)</td>
+                <td class="num"><strong>$0.16B / yr</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Bulk pure sea/rock salt</strong> (2.6 Mt/yr @ $50/t, solar pans)</td>
+                <td class="num"><strong>$0.13B / yr</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Ship loiter/hotel diesel</strong> (~105 slow-drifting ships)</td>
+                <td class="num"><strong>$0.11B / yr</strong></td>
+              </tr>
+              <tr>
+                <td><strong>25% island/coastal bases + solar</strong> (145 MW<sub>el</sub> @ $40/MWh)</td>
+                <td class="num"><strong>$0.10B / yr</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Flight-only Li-ion packs + graphite cores</strong> (0.34 GWh/yr)</td>
+                <td class="num"><strong>$0.06B / yr</strong></td>
+              </tr>
+              <tr class="total">
+                <td>Graphite Salt Drone Total (1 &deg;C)</td>
+                <td class="num" style="color:var(--green);">~$1.24B / yr</td>
+              </tr>
+              <tr>
+                <td style="color:var(--muted);"><em>Compare: Free-Exhaust Ship Flash (~40,000 freighters)</em></td>
+                <td class="num" style="color:var(--muted);"><em>~$6B &ndash; $8B / yr</em></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="checks">
+          <h3>Key Engineering Reality Checks</h3>
+          <ul>
+            <li><strong>Unproven 1,465 &deg;C vaporizer &amp; wake quench:</strong> Unlike Flash de Laval (testable today), boiling solid NaCl on a graphite core and quenching cleanly to 50&ndash;80 nm in a wing wake still needs bench &amp; wind-tunnel validation.</li>
+            <li><strong>2,200 &deg;C graphite must stay oxygen-free:</strong> Graphite burns in air, so the core requires a sealed inert-gas (Ar/N<sub>2</sub>) carbon-felt/SiC jacket with a gas-lock salt feeder.</li>
+            <li><strong>Rough-sea deck cadence:</strong> ~30 UAVs/ship means ~1 catapult launch &amp; arrestor-net capture every 2 minutes in ocean swell.</li>
+            <li><strong>Where solar fits:</strong> Solar on drone wings (&lt;4%) or ship decks (&lt;2%) is far too dilute under clouds &mdash; use <strong>ground solar on the 25% island/coastal bases</strong> and compact generators (or trade-wind sails) on ships.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
