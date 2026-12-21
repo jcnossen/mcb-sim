@@ -241,6 +241,20 @@
       color: var(--muted);
     }
 
+    .refs {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.8px;
+      color: var(--muted);
+    }
+    .refs li { margin-bottom: 6px; }
+    .refs a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .refs a:hover { text-decoration: underline; }
+
     @media (max-width: 820px) {
       .kpi-grid { grid-template-columns: 1fr; }
       .parts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -465,9 +479,143 @@
       </div>
     </section>
 
-    <!-- 2. ENERGY & CO2 COMPARISON -->
+    <!-- 2. GRAPHITE THERMAL POD CUTAWAY -->
     <section class="card">
-      <h2>2. Electrical Energy &amp; CO<sub>2</sub> Comparison (for 1 &deg;C = 627 TW)</h2>
+      <h2>2. Inside the 2,200 &deg;C Graphite Thermal Pod (Argon-Sealed &amp; Wireless Induction)</h2>
+      <p class="card-sub">
+        How do you hold a 2,200 &deg;C graphite core, open a path for salt &amp; air without losing Argon, and reheat it without melting anything? Use a <strong>thermos-with-a-straw geometry</strong>: a continuous Silicon Carbide (SiC) tube passes straight through a permanently sealed Argon chamber.
+      </p>
+
+      <div class="svg-frame">
+        <svg viewBox="0 0 960 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cross-section of the 2,200 C hermetically sealed argon graphite thermal pod with continuous SiC salt vaporizer tube and contactless shipboard induction coil">
+          <defs>
+            <linearGradient id="coreGlow" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#c2410c" />
+              <stop offset="50%" stop-color="#f97316" />
+              <stop offset="100%" stop-color="#ea580c" />
+            </linearGradient>
+            <linearGradient id="vaporJet" x1="0" y1="0.5" x2="1" y2="0.5">
+              <stop offset="0%" stop-color="#fed7aa" stop-opacity="0.95" />
+              <stop offset="55%" stop-color="#ffffff" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.0" />
+            </linearGradient>
+            <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369a1" />
+            </marker>
+          </defs>
+
+          <!-- Background -->
+          <rect x="0" y="0" width="960" height="330" fill="#f8fafc" />
+
+          <!-- Dashed Shipboard Induction Coil (Shown above & below pod to show contactless dock) -->
+          <g fill="none" stroke="#d97706" stroke-width="3">
+            <rect x="278" y="34" width="344" height="238" rx="14" stroke-dasharray="7 5" stroke-width="1.8" />
+          </g>
+          <!-- Copper coil turns top & bottom -->
+          <g fill="#f59e0b" stroke="#92400e" stroke-width="1.2">
+            <circle cx="315" cy="34" r="6" /><circle cx="350" cy="34" r="6" /><circle cx="385" cy="34" r="6" /><circle cx="420" cy="34" r="6" /><circle cx="455" cy="34" r="6" /><circle cx="490" cy="34" r="6" /><circle cx="525" cy="34" r="6" /><circle cx="560" cy="34" r="6" /><circle cx="595" cy="34" r="6" />
+            <circle cx="315" cy="272" r="6" /><circle cx="350" cy="272" r="6" /><circle cx="385" cy="272" r="6" /><circle cx="420" cy="272" r="6" /><circle cx="455" cy="272" r="6" /><circle cx="490" cy="272" r="6" /><circle cx="525" cy="272" r="6" /><circle cx="560" cy="272" r="6" /><circle cx="595" cy="272" r="6" />
+          </g>
+          <text x="450" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">Shipboard 2 kHz Copper Induction Coil (Stays on Ship &mdash; Wireless Reheat in ~35 min)</text>
+
+          <!-- Outer Sealed Non-Metallic Fiberglass / Composite Canister (~70 C) -->
+          <rect x="250" y="54" width="400" height="198" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2.2" />
+
+          <!-- Outer Layer: Ceramic Fiber Wool (3-4 cm, 900 -> 70 C, 0% RF heating) -->
+          <rect x="264" y="66" width="372" height="174" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1" stroke-dasharray="3 2" />
+
+          <!-- Inner Layer: Rigid Carbon Felt (9 cm, 2200 -> 900 C, <3% RF heating) -->
+          <rect x="284" y="82" width="332" height="142" rx="6" fill="#cbd5e1" stroke="#475569" stroke-width="1.2" />
+
+          <!-- Zirconia + C/C Ceramic Compression Standoffs (4 corners holding 268 kg core) -->
+          <g fill="#f8fafc" stroke="#0f172a" stroke-width="1.4">
+            <rect x="330" y="66" width="22" height="32" rx="2" />
+            <rect x="548" y="66" width="22" height="32" rx="2" />
+            <rect x="330" y="208" width="22" height="32" rx="2" />
+            <rect x="548" y="208" width="22" height="32" rx="2" />
+          </g>
+
+          <!-- Permanently Sealed Argon Space + 268 kg Solid Graphite Core (2,200 C) -->
+          <rect x="312" y="96" width="276" height="114" rx="6" fill="url(#coreGlow)" stroke="#7c2d12" stroke-width="2" />
+          <text x="450" y="122" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">268 kg Solid Graphite Core (2,200 &deg;C)</text>
+          <text x="450" y="196" text-anchor="middle" font-size="11" font-weight="700" fill="#ffedd5">Permanently Sealed Static Argon Jacket (Zero Air Contact)</text>
+
+          <!-- Continuous Silicon Carbide (SiC) Pass-Through Vaporizer Tube -->
+          <!-- Insulated cool end collars (~120 C FFKM/graphite compression seal at shell) -->
+          <rect x="218" y="138" width="36" height="30" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="1.4" />
+          <rect x="646" y="138" width="36" height="30" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="1.4" />
+
+          <!-- The continuous SiC tube itself -->
+          <rect x="190" y="143" width="522" height="20" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+          <!-- Inner hollow channel of SiC tube -->
+          <rect x="190" y="147" width="522" height="12" fill="#fff7ed" />
+          <!-- Salt boiling inside hot zone -->
+          <rect x="312" y="147" width="276" height="12" fill="#fed7aa" />
+          <text x="450" y="156.5" text-anchor="middle" font-size="10.2" font-weight="800" fill="#7c2d12">Sealed SiC Ceramic Tube (~1,650 &deg;C): NaCl Boils Inside &mdash; Isolated from Argon</text>
+
+          <!-- Left Cold Side: Salt Hopper + Cold Screw Feeder + Cold Air Damper -->
+          <polygon points="82,92 152,92 138,143 96,143" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6" />
+          <text x="117" y="114" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0369a1">Cold NaCl</text>
+          <text x="117" y="128" text-anchor="middle" font-size="10" fill="#475569">72 kg Solid</text>
+          <!-- Cold screw feeder box -->
+          <rect x="86" y="141" width="104" height="24" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.5" />
+          <text x="138" y="156.5" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">Cold Screw Feeder</text>
+          <!-- Cold air intake damper -->
+          <line x1="28" y1="153" x2="82" y2="153" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrDark)" />
+          <rect x="52" y="144" width="8" height="18" rx="1" fill="#0f172a" />
+          <text x="56" y="180" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">Cold Air</text>
+          <text x="56" y="193" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">Damper</text>
+          <text x="56" y="206" text-anchor="middle" font-size="9.5" fill="#475569">(On/Off Valve)</text>
+
+          <!-- Right Exit: Hot NaCl Vapor Plume into Wing Wake -->
+          <polygon points="712,147 935,112 935,194 712,159" fill="url(#vaporJet)" />
+          <text x="822" y="149" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9a3412">1,465 &deg;C NaCl Vapor Jet</text>
+          <text x="822" y="165" text-anchor="middle" font-size="10.5" fill="#475569">Quenches in 30 m/s wing wake</text>
+          <text x="822" y="179" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369a1">&rarr; 50&ndash;80 nm Dry Salt CCN</text>
+
+          <!-- Clean Bottom Callout Legend -->
+          <g font-size="10.5" fill="#334155">
+            <rect x="26" y="288" width="212" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+            <text x="132" y="302" text-anchor="middle" font-weight="700" fill="#0f172a">Zero 1,500 &deg;C Hot Valves</text>
+            <text x="132" y="314" text-anchor="middle" font-size="9.8" fill="#475569">Flow controlled purely on cold side</text>
+
+            <rect x="252" y="288" width="224" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+            <text x="364" y="302" text-anchor="middle" font-weight="700" fill="#0f172a">ZrO<sub>2</sub> / C-C Ceramic Standoffs</text>
+            <text x="364" y="314" text-anchor="middle" font-size="9.8" fill="#475569">Melts at 2,715 &deg;C &middot; 10G launch rated</text>
+
+            <rect x="490" y="288" width="224" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+            <text x="602" y="302" text-anchor="middle" font-weight="700" fill="#0f172a">Non-Metallic Outer Shell (~70 &deg;C)</text>
+            <text x="602" y="314" text-anchor="middle" font-size="9.8" fill="#475569">Fiberglass passes 2 kHz induction cleanly</text>
+
+            <rect x="728" y="288" width="206" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+            <text x="831" y="302" text-anchor="middle" font-weight="700" fill="#0f172a">SiC Survives Open Air at 1,650 &deg;C</text>
+            <text x="831" y="314" text-anchor="middle" font-size="9.8" fill="#475569">Forms glassy SiO<sub>2</sub> skin; resists NaCl</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="parts-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+        <div class="part">
+          <div class="part-n">Argon Never Leaks</div>
+          <strong>Sealed Tube-in-Shell Wall</strong>
+          <span>The Argon chamber around the graphite is welded/sealed permanently. Air and salt only travel <em>inside</em> the solid Silicon Carbide (SiC) tube, which handles 1,650 &deg;C in open air without burning.</span>
+        </div>
+        <div class="part">
+          <div class="part-n">No Hot Valves Needed</div>
+          <strong>Cold-Side On/Off Control</strong>
+          <span>Stop the room-temperature screw feeder and close the cold front air damper: boiling stops in ~2 seconds and zero draft cools the core during shipboard docking.</span>
+        </div>
+        <div class="part">
+          <div class="part-n">Wireless Reheating</div>
+          <strong>2 kHz Induction Through Felt</strong>
+          <span>Ceramic wool (0% RF loss) and porous carbon felt (&lt;3% loss) are transparent at 2 kHz, so &gt;95% of ship coil power dumps straight into the solid graphite core with zero electrical plugs.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ENERGY & CO2 COMPARISON -->
+    <section class="card">
+      <h2>3. Electrical Energy &amp; CO<sub>2</sub> Comparison (for 1 &deg;C = 627 TW)</h2>
       <p class="card-sub">
         All approaches scored on the exact same <strong>12 h cloud model (GW / kW<sub>el</sub>)</strong>, with global 1 &deg;C power and diesel CO<sub>2</sub> shown for both Wood (2021)&rsquo;s 2&ndash;3 day aerosol lifetime and our conservative 12 h model.
       </p>
@@ -526,9 +674,9 @@
       </p>
     </section>
 
-    <!-- 3. COST COMPARISON & REALITY CHECKS -->
+    <!-- 4. COST COMPARISON & REALITY CHECKS -->
     <section class="card">
-      <h2>3. Annual Cost Breakdown for 1 &deg;C Cooling (Wood 2&ndash;3 d)</h2>
+      <h2>4. Annual Cost Breakdown for 1 &deg;C Cooling (Wood 2&ndash;3 d)</h2>
       <p class="card-sub">
         25% operated from coastal/island bases (solar power @ $40/MWh, zero ships) + 75% from ~105 cheap converted 5 MW cargo ships + 5,000 mass-produced 615 kg fixed-wing UAVs (~$35k&ndash;$45k each).
       </p>
@@ -592,6 +740,37 @@
           </ul>
         </div>
       </div>
+    </section>
+
+    <!-- 5. SCIENTIFIC REFERENCES -->
+    <section class="card">
+      <h2>5. Scientific References</h2>
+      <ul class="refs">
+        <li>
+          <a href="https://doi.org/10.1088/2515-7620/ad2f71" target="_blank" rel="noopener">Claudel, Lockley, Hoffmann &amp; Xia (2024)</a>
+          &mdash; &ldquo;Marine-cloud brightening: an airborne concept,&rdquo; <em>Environmental Research Communications</em>. (First peer-reviewed dry-NaCl UAV concept: ~500&times; lower mass flux via pre-made nanoparticles.)
+        </li>
+        <li>
+          <a href="https://doi.org/10.1016/0021-8502(83)90035-6" target="_blank" rel="noopener">Scheibel &amp; Porstend&ouml;rfer (1983)</a>
+          &mdash; &ldquo;Generation of monodisperse Ag- and NaCl-aerosols with particle diameters between 2 and 300 nm,&rdquo; <em>J. Aerosol Sci.</em> 14(2), 113&ndash;126. (Classic tube-furnace NaCl evaporation&ndash;condensation method.)
+        </li>
+        <li>
+          <a href="https://doi.org/10.1080/02786820500484396" target="_blank" rel="noopener">Biskos et al. (2006)</a>
+          &mdash; &ldquo;The deliquescence and efflorescence relative humidity values of 6- to 60-nm NaCl particles,&rdquo; <em>Aerosol Sci. Technol.</em> 40, 97&ndash;106. (Size-dependent hygroscopicity of ultrafine NaCl nanoparticles.)
+        </li>
+        <li>
+          <a href="https://doi.org/10.5194/acp-21-14507-2021" target="_blank" rel="noopener">Wood (2021)</a>
+          &mdash; &ldquo;Assessing the potential efficacy of marine cloud brightening for cooling Earth using a simple heuristic model,&rdquo; <em>Atmos. Chem. Phys.</em> 21, 14507&ndash;14533. (2&ndash;3 day aerosol lifetime &amp; global salt flux scaling.)
+        </li>
+        <li>
+          <a href="https://doi.org/10.1016/j.jaerosci.2025.106677" target="_blank" rel="noopener">Medcraft et al. (2025/2026)</a>
+          &mdash; &ldquo;Flash atomisation of saltwater through convergent-divergent nozzles: implications for marine cloud brightening,&rdquo; <em>J. Aerosol Sci.</em> 191, 106677. (Shipboard Flash de Laval baseline.)
+        </li>
+        <li>
+          <a href="https://doi.org/10.1039/d5ea00073d" target="_blank" rel="noopener">Harrison, Medcraft &amp; Harrison (2025)</a>
+          &mdash; &ldquo;Effervescent nozzle design to enable outdoor marine cloud brightening experimentation,&rdquo; <em>Environ. Sci.: Atmos.</em> (Shipboard effervescent baseline.)
+        </li>
+      </ul>
     </section>
   </div>
 </body>
