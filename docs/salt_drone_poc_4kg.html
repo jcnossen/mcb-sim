@@ -273,17 +273,17 @@
         <div class="kpi-s">12S LiPo (44 V &middot; ~30 A &middot; ~4 min run)</div>
       </div>
       <div class="kpi">
-        <div class="kpi-k">Est. POC Budget (NL/EU)</div>
-        <div class="kpi-v">~&euro;2,350</div>
-        <div class="kpi-s">Incl. 21% BTW, custom PCBs &amp; custom UAV (&euro;2.0k&ndash;&euro;2.8k)</div>
+        <div class="kpi-k">Est. R&amp;D Budget (NL/EU)</div>
+        <div class="kpi-v">~&euro;5,000</div>
+        <div class="kpi-s">Incl. 21% BTW, iterations, custom PCBs, metrology &amp; VTOL UAV</div>
       </div>
     </div>
 
     <!-- 1. SCHEMATIC -->
     <section class="card">
-      <h2>1. 4 kg RC Plane &amp; 450 g Open-Air SiC Vaporizer Schematic</h2>
+      <h2>1. 4 kg VTOL Tailsitter Plane &amp; 450 g Open-Air SiC Vaporizer Schematic</h2>
       <p class="card-sub">
-        By skipping thermal storage for the first proof-of-concept, the entire 1,600 &deg;C salt vaporizer shrinks to a <strong>450 g bolt-on tail pod</strong> running directly off two standard 6S RC LiPo packs in series (12S = 44 V).
+        A <strong>twin-motor fixed-wing VTOL tailsitter</strong> (no landing gear &mdash; lifts off and lands vertically on twin tail skids, then pitches horizontal for efficient wing cruise) keeps both propellers on the wings so the 1,600 &deg;C SiC salt vapor plume exits cleanly down the center tail.
       </p>
 
       <div class="svg-frame">
@@ -306,28 +306,44 @@
 
           <rect x="0" y="0" width="960" height="410" fill="#f8fafc" />
 
-          <!-- TOP HALF: 4 kg RC Plane -->
-          <text x="24" y="24" font-size="12" font-weight="800" fill="#0f172a">A. 4.0 kg Fixed-Wing RC Test Plane (~2.0 m Wingspan &middot; Tractor Nose Motor &middot; Twin-Boom High Tail)</text>
+          <!-- TOP HALF: 4 kg VTOL Tailsitter Plane -->
+          <text x="24" y="24" font-size="12" font-weight="800" fill="#0f172a">A. 4.0 kg Fixed-Wing VTOL Tailsitter (~2.0 m Span &middot; Twin 1.1 kW Wing Motors &middot; Vertical Takeoff &amp; Landing)</text>
 
-          <!-- High Tail & Boom -->
-          <line x1="465" y1="100" x2="700" y2="86" stroke="#475569" stroke-width="4" stroke-linecap="round" />
-          <polygon points="670,88 696,46 712,46 702,88" fill="#cbd5e1" stroke="#334155" stroke-width="1.4" />
-          <rect x="688" y="42" width="38" height="8" rx="2" fill="#94a3b8" stroke="#1e293b" stroke-width="1.2" />
+          <!-- Vertical Takeoff Icon Hint (Far Left) -->
+          <rect x="24" y="42" width="78" height="118" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+          <text x="63" y="58" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0369a1">VTOL Mode</text>
+          <!-- Upright tailsitter icon -->
+          <line x1="63" y1="74" x2="63" y2="122" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+          <line x1="42" y1="98" x2="84" y2="98" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
+          <line x1="46" y1="86" x2="54" y2="86" stroke="#0f172a" stroke-width="2" />
+          <line x1="72" y1="86" x2="80" y2="86" stroke="#0f172a" stroke-width="2" />
+          <!-- Tail skids touching ground line -->
+          <line x1="55" y1="120" x2="55" y2="132" stroke="#475569" stroke-width="2" />
+          <line x1="71" y1="120" x2="71" y2="132" stroke="#475569" stroke-width="2" />
+          <line x1="36" y1="132" x2="90" y2="132" stroke="#94a3b8" stroke-width="1.4" />
+          <text x="63" y="146" text-anchor="middle" font-size="8.8" fill="#475569">No landing gear;</text>
+          <text x="63" y="156" text-anchor="middle" font-size="8.8" fill="#475569">skids clear nozzle</text>
 
-          <!-- Wing Airfoil -->
+          <!-- Twin Tail Booms & Vertical Skids (aft right, clear of center plume) -->
+          <line x1="465" y1="98" x2="682" y2="88" stroke="#475569" stroke-width="4" stroke-linecap="round" />
+          <polygon points="656,88 680,48 696,48 686,88" fill="#cbd5e1" stroke="#334155" stroke-width="1.4" />
+          <line x1="682" y1="88" x2="682" y2="156" stroke="#475569" stroke-width="3" stroke-dasharray="4 3" />
+          <text x="682" y="42" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">Twin Tail Skids</text>
+
+          <!-- Wing Airfoil + Wing-Mounted Twin 1.1 kW Tractor Motor -->
           <path d="M315 76 Q385 60 465 76 Q390 83 315 76 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.6" />
+          <rect x="296" y="67" width="24" height="15" rx="3" fill="#64748b" stroke="#1e293b" stroke-width="1.2" />
+          <line x1="290" y1="42" x2="290" y2="106" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+          <text x="235" y="54" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">2&times; 1.1 kW Wing Props</text>
+          <text x="235" y="66" text-anchor="middle" font-size="8.8" fill="#475569">(2.2 kW VTOL hover peak)</text>
 
-          <!-- Fuselage -->
-          <path d="M130 120 C130 98 164 84 210 84 L480 84 L512 102 L512 142 L480 158 L210 158 C164 158 130 142 130 120 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" />
-
-          <!-- Nose Prop & Motor -->
-          <line x1="118" y1="76" x2="118" y2="164" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
-          <rect x="136" y="106" width="28" height="28" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="1.2" />
+          <!-- Clean Center Fuselage Pod (No nose prop!) -->
+          <path d="M138 120 C138 98 170 84 214 84 L480 84 L512 102 L512 142 L480 158 L214 158 C170 158 138 142 138 120 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" />
 
           <!-- 12S LiPo Pack (2x 6S 3000mAh = 0.90 kg) -->
-          <rect x="176" y="96" width="84" height="48" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.6" />
-          <text x="218" y="116" text-anchor="middle" font-size="10.2" font-weight="800" fill="#15803d">12S LiPo (44 V)</text>
-          <text x="218" y="131" text-anchor="middle" font-size="9.5" fill="#166534">0.90 kg &middot; 130 Wh</text>
+          <rect x="166" y="96" width="90" height="48" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.6" />
+          <text x="211" y="116" text-anchor="middle" font-size="10.2" font-weight="800" fill="#15803d">12S LiPo (44 V)</text>
+          <text x="211" y="131" text-anchor="middle" font-size="9.5" fill="#166534">0.90 kg &middot; 130 Wh</text>
 
           <!-- Pixhawk + Relay MOSFET -->
           <rect x="270" y="98" width="54" height="26" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.2" />
@@ -410,9 +426,9 @@
       </div>
 
       <div class="spec-strip">
+        <span class="spec-pill">VTOL Tailsitter (No Landing Gear)</span>
+        <span class="spec-pill">~2.2 kW Hover Peak / ~160 W Cruise</span>
         <span class="spec-pill">Zero Argon Required</span>
-        <span class="spec-pill">Zero Induction Coil</span>
-        <span class="spec-pill">~150 W Cruise Power</span>
         <span class="spec-pill">1.3 kW Direct SiC Heater</span>
         <span class="spec-pill">0.2 g/s NaCl (~10&sup1;&sup4; CCN/s)</span>
         <span class="spec-pill">4-Min Active Sky Burn</span>
@@ -421,9 +437,9 @@
 
     <!-- 2. MASS BUDGET & REALISTIC EU/NL COST OVERVIEW -->
     <section class="card">
-      <h2>2. 4.0 kg Mass Budget &amp; Realistic Cost Overview (NL / EU)</h2>
+      <h2>2. 4.0 kg Mass Budget &amp; Realistic R&amp;D Cost Overview (NL / EU)</h2>
       <p class="card-sub">
-        Realistic Netherlands/EU pricing including 21% BTW, shipping, spares, custom control/driver PCBs, full flight-control &amp; telemetry hardware, and a custom ~2 m airframe build.
+        Realistic Netherlands/EU R&amp;D pricing including 21% BTW, shipping, multiple design iterations, custom PCBs, particle-size metrology hardware, and a custom ~2 m VTOL tailsitter airframe.
       </p>
       <div class="table-wrap">
         <table>
@@ -431,52 +447,52 @@
             <tr>
               <th>Subsystem</th>
               <th class="num">Mass (kg)</th>
-              <th>Scope (Incl. Spares, PCBs &amp; Control Hardware)</th>
+              <th>Scope (Incl. Iterations, Spares, Custom PCBs &amp; Control Hardware)</th>
               <th class="num">Est. Cost (EU)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>SiC Vaporizer &amp; Thermal Insulation</strong></td>
+              <td><strong>SiC Vaporizer &amp; Thermal System</strong></td>
               <td class="num">0.45 kg</td>
-              <td>2&times; hollow ~1.5 &Omega; open-air SiC heater tubes (incl. spare), copper clamps, 1,400 &deg;C ceramic wool, Al/SS outer shield &amp; mounts</td>
-              <td class="num">&euro;300</td>
+              <td>Multiple iterations of hollow ~1.5 &Omega; open-air SiC heater tubes, copper terminals, 1,400 &deg;C ceramic wool, radiation shields &amp; high-temp mounts</td>
+              <td class="num">&euro;1,000</td>
             </tr>
             <tr>
               <td><strong>Salt Feeder &amp; Custom PCBs</strong></td>
               <td class="num">0.35 kg</td>
-              <td>Custom MOSFET/SSR heater &amp; sensor PCBs (incl. respins/shipping), micro-auger + stepper driver, Type-K amps, photodiode &amp; 60 g pure NaCl</td>
-              <td class="num">&euro;300</td>
+              <td>Custom MOSFET/SSR heater &amp; sensor PCBs (multiple respins), auger/hopper iterations, stepper driver, Type-K amps, photodiode &amp; pure NaCl</td>
+              <td class="num">&euro;1,000</td>
             </tr>
             <tr>
-              <td><strong>Ground Bench &amp; Measurement Gear</strong></td>
+              <td><strong>Ground Bench &amp; Particle-Size Metrology</strong></td>
               <td class="num">&mdash;</td>
-              <td>Handheld high-temp IR pyrometer, firebrick stand, 20 m/s blower/duct, wiring, safety gear &amp; consumables</td>
-              <td class="num">&euro;250</td>
+              <td>Dilution duct + 20 m/s blower, high-temp IR pyrometer, firebrick stand, laser/optical particle sizing or microscope impactor + lab SMPS check</td>
+              <td class="num">&euro;1,000</td>
             </tr>
             <tr>
-              <td><strong>Custom ~2.0 m Fixed-Wing Airframe</strong></td>
-              <td class="num">1.70 kg</td>
-              <td>Custom composite/foam-core wing &amp; twin-boom build, carbon spars, pod bay, landing gear &amp; build materials</td>
+              <td><strong>Custom ~2.0 m VTOL Tailsitter Airframe</strong></td>
+              <td class="num">1.55 kg</td>
+              <td>Custom composite/foam-core wing, twin tail skids (keeping hot nozzle off ground), quick-release pod bay, adhesives &amp; build materials</td>
               <td class="num">&euro;600</td>
             </tr>
             <tr>
-              <td><strong>Propulsion, 12S LiPo Packs &amp; Charger</strong></td>
-              <td class="num">1.15 kg</td>
-              <td>600&ndash;800 W brushless motor, ESC, props, 12S (2&times; 6S 3000 mAh) LiPo flight packs + spare set &amp; balance charger</td>
-              <td class="num">&euro;450</td>
+              <td><strong>Twin-Motor VTOL Propulsion &amp; 12S LiPo</strong></td>
+              <td class="num">1.30 kg</td>
+              <td>2&times; 1.1 kW wing-mounted brushless motors + dual ESCs (~2.2 kW peak hover thrust for 4 kg VTOL; ~160 W cruise), 12S LiPo packs &amp; charger</td>
+              <td class="num">&euro;600</td>
             </tr>
             <tr>
-              <td><strong>Flight Control, RC Link &amp; Telemetry</strong></td>
+              <td><strong>Flight Control, VTOL Avionics &amp; Telemetry</strong></td>
               <td class="num">0.35 kg</td>
-              <td>Pixhawk-class flight controller, GPS/compass, airspeed sensor, servos, long-range RC link &amp; ground telemetry radio</td>
-              <td class="num">&euro;450</td>
+              <td>Pixhawk-class FC (ArduPilot VTOL tailsitter), GPS/compass, airspeed pitot, digital elevon servos, long-range RC link &amp; telemetry radio</td>
+              <td class="num">&euro;800</td>
             </tr>
             <tr class="total">
-              <td>Total 4 kg Custom POC (NL / EU)</td>
+              <td>Total 4 kg Custom VTOL POC (NL / EU)</td>
               <td class="num" style="color:var(--green);">4.00 kg</td>
-              <td>Typical end-to-end range <strong>&euro;2,000 &ndash; &euro;2,800</strong> (incl. 21% BTW, shipping &amp; spares)</td>
-              <td class="num">~&euro;2,350</td>
+              <td>Realistic end-to-end R&amp;D range <strong>&euro;4,500 &ndash; &euro;6,000</strong> (incl. 21% BTW, iterations &amp; particle sizing)</td>
+              <td class="num">~&euro;5,000</td>
             </tr>
           </tbody>
         </table>
