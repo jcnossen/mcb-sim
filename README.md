@@ -22,6 +22,8 @@ Couples a **1D Delayed Equilibrium Model (DEM) flashing de Laval solver**, **ful
 
 ## Deliverables & Live Interactive Pages
 
+- [R718 compressor simulation and SolidCraft CAD](docs/steam_compressor.html) — inputs and outputs, 396 operating points and downloadable [skid](docs/cad/Booster.sc) and [compressor](docs/cad/R718.sc) models. Valve losses and mechanical efficiency bring the modeled one-bank package to 26.0 kW. The layouts are conceptual.
+- [Two-stroke steam heat pump design](docs/steam_booster.html) — a two-stage R718 loop for the 259-nozzle A2 bank, plus an alternative for a full 55 K water rise. The compressor is a custom equipment proposal. Supplier validation is pending.
 - **Build-Ready Engineering Blueprint & Bench-Test Protocol:** [`docs/BENCH_BLUEPRINT.md`](docs/BENCH_BLUEPRINT.md) — CAD-ready nozzle dimensions, alloys, full shipboard BoP P&IDs, COTS BOM, FMEA scaling/corrosion matrix, and step-by-step single-nozzle bench validation protocol.
 - **Live GitHub Pages Workbench:** https://jcnossen.github.io/mcb-sim/ (`docs/index.html`) — Critic-verified winner dashboard + live 7-lever interactive plume, Köhler activation, Pareto trade-off map, and in-browser 6D optimizers.
 - **Interactive 3D Cutaway Nozzle Gallery:** https://jcnossen.github.io/mcb-sim/nozzles.html (`docs/nozzles.html`) — Animated 3D cross-sections of all Tier 1 shop-buildable winners and Tier 2 benchmarks.
@@ -34,8 +36,15 @@ Couples a **1D Delayed Equilibrium Model (DEM) flashing de Laval solver**, **ful
 Requires Python 3.10+ (zero mandatory third-party Python dependencies; optional C++17 OpenMP + NVIDIA CUDA NVRTC acceleration).
 
 ```bash
-# Run full unit test suite (32 physics, conservation, kernel parity & regression tests)
+# Run the unit test suite (steam state tests require the optional extra below)
 PYTHONPATH=src python3 -m unittest discover -s tests -v
+
+# Optional steam sizing study, from the repository root
+python3 -m pip install -e ".[steam]"
+python3 -m mcb_sim.steam_booster
+python3 -m mcb_sim.steam_booster --feed-rise-k 55 --evap-c 230
+python3 -m mcb_sim.steam_compressor --engine-mw 60 --banks 5 --evap-c 231
+python3 -m mcb_sim.steam_compressor --map docs/steam_map.js
 
 # Run full global mixed-integer DE optimization + 10,000-sample GPU Monte Carlo
 PYTHONPATH=src python3 -m mcb_sim.global_opt --mc-samples 10000 --save-json docs/benchmark_results.json

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-stroke steam booster · MCB-Sim</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; color:#152e43; background:#edf2f6; font:15px/1.53 "Segoe UI",sans-serif }
+  main { max-width:1030px; margin:auto; padding:24px 20px 52px }
+  nav, .head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+  nav { font-size:14px; margin-bottom:22px }
+  a { color:#006498; text-underline-offset:3px }
+  h1,h2,h3,p { margin:0 0 10px }
+  h1 { font-size:clamp(26px,4vw,36px); letter-spacing:-.035em; line-height:1.15 }
+  h2 { font-size:20px; letter-spacing:-.02em }
+  h3 { font-size:16px }
+  p:last-child { margin-bottom:0 }
+  .tag, .eyebrow { font-size:12px; font-weight:700; letter-spacing:.09em; text-transform:uppercase }
+  .tag { color:#92440b; background:#ffedd4; border-radius:4px; padding:4px 9px }
+  .eyebrow { color:#0a7068; margin-bottom:6px }
+  .intro { font-size:17px; max-width:900px }
+  section { background:white; padding:22px 24px; margin-top:16px; border:1px solid #d5dfe6; border-radius:12px }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); margin:22px 0 8px; border-radius:10px; background:#12364a; color:white }
+  .stats div { padding:16px 20px }
+  .stats small { display:block; font-size:13px; color:#c2dce7 }
+  .stats strong { font-size:26px; letter-spacing:-.025em; font-weight:600 }
+  .stats div:last-child strong { color:#78edce }
+  .muted, figcaption, footer { font-size:14px; color:#4c6272 }
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:24px }
+  figure { margin:0 }
+  .scroll { overflow-x:auto }
+  .scroll-hint { display:none }
+  @media(max-width:810px) { .scroll-hint { display:block; font-size:13px; color:#4c6272 } }
+  svg { width:100%; min-width:720px; display:block; font-size:15px; fill:#18374b; text-anchor:middle }
+  .unit { font-weight:700; font-size:16px }
+  .steam,.return { fill:none; stroke-width:3; stroke-linejoin:round }
+  .steam { stroke:#087a73; marker-end:url(#green) }
+  .return { stroke:#52687f; marker-end:url(#gray) }
+  .flow { font-size:14px; fill:#4c6272 }
+  .warn { border-left:4px solid #ca6716; background:#fff6e9; margin:16px 0 0; padding:12px 15px; color:#75360b }
+  .bar { height:13px; border-radius:3px; margin:6px 0 12px; background:#d9e3eb }
+  .bar i { height:100%; display:block; background:#087a73; border-radius:3px }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; margin:8px 0 12px; font-size:14px }
+  th,td { text-align:right; padding:8px 11px; border-bottom:1px solid #dce5eb; vertical-align:top }
+  th:first-child,td:first-child { text-align:left }
+  thead { background:#e9f0f5 }
+  tbody td:nth-child(2) { background:#effaf7; color:#075950 }
+  ol { padding-left:20px; margin-bottom:0 }
+  li+li { margin-top:8px }
+  code { font-size:13px; overflow-wrap:anywhere }
+  footer { margin-top:18px }
+  @media(max-width:700px) {
+    main { padding:16px 12px 32px } section { padding:16px }
+    .stats { grid-template-columns:1fr 1fr } .stats div { padding:12px }
+    .stats strong { font-size:22px } .split { grid-template-columns:1fr; gap:14px }
+    th,td { padding:7px 4px } table { font-size:13px }
+  }
+  @media print {
+    body { background:white; font-size:11pt } main { padding:0 } nav { display:none }
+    section,figure,tr,.stats { break-inside:avoid } .stats { color:#12364a; background:white }
+    .stats small,.stats div:last-child strong { color:#12364a } svg { min-width:0 }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="index.html?ship=2stroke&amp;method=flash_delaval_mvr">← Two-stroke rankings</a><span class="tag">Concept design · supplier review required</span></nav>
+  <div class="eyebrow">MCB-Sim &nbsp; / &nbsp; 15 MW two-stroke diesel &nbsp; / &nbsp; Design A2</div>
+  <h1>Steam heat pump for the flash nozzle bank</h1>
+  <p><a href="steam_compressor.html">Open the input/output diagram, compressor simulation and SolidCraft models →</a></p>
+  <p class="muted">This page shows the preliminary thermal cycle. The detailed model adds valve and mechanical losses, raising one-bank electricity from 23.8 to 26.0 kW.</p>
+  <p class="intro">Heat the pressurized seawater after the exhaust economizer. A closed loop of clean steam delivers the last 36.8 °C. Keep the existing 150 kW electric heater downstream for startup, control and backup.</p>
+  <div class="stats">
+    <div><small>Water entering booster</small><strong>245.2 °C</strong></div>
+    <div><small>Nozzle inlet target</small><strong>282.0 °C</strong></div>
+    <div><small>Heat delivered</small><strong>110.5 kW</strong></div>
+    <div><small>Booster electricity</small><strong>23.8 kW</strong></div>
+  </div>
+  <section>
+    <h2>Where the temperature lift happens</h2>
+    <p>The exhaust enters at 270 °C. A 15 K minimum approach puts a 255 °C ceiling on direct heating. The project’s finite heat exchanger model selects 245.2 °C at 0.6317 kg/s. The steam saturation lift is 57 K, close to the estimated 55 degrees.</p>
+    <figure>
+      <span class="scroll-hint">Scroll across the circuit to see both stages →</span>
+      <div class="scroll" tabindex="0" aria-label="Steam circuit, scroll horizontally on small screens">
+      <svg viewBox="0 0 920 319" role="img" aria-labelledby="circuit">
+        <title id="circuit">Exhaust heats clean steam. Two compression stages with condensate injection raise its pressure. Steam heats seawater in a separate condenser and returns through two valves.</title>
+        <defs>
+          <marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path fill="#087a73" d="M0 0 10 5 0 10Z"/></marker>
+          <marker id="gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path fill="#52687f" d="M0 0 10 5 0 10Z"/></marker>
+        </defs>
+        <g fill="#e8f7f4" stroke="#77bbb0">
+          <rect x="176" y="12" width="166" height="74" rx="8"/>
+          <rect x="378" y="12" width="164" height="74" rx="8"/>
+          <rect x="578" y="12" width="166" height="74" rx="8"/>
+        </g>
+        <path class="steam" d="M108 121V49H174"/>
+        <path class="steam" d="M342 49H376"/>
+        <path class="steam" d="M542 49H576"/>
+        <path class="steam" d="M744 49H812V119"/>
+        <text x="259" y="35" class="unit">Stage 1</text>
+        <text x="259" y="56">30.6 → 48.4 bar</text>
+        <text x="259" y="75" class="flow">240 → 310 °C</text>
+        <text x="460" y="35" class="unit">Intercooler</text>
+        <text x="460" y="56">Inject 21.0 kg/h</text>
+        <text x="460" y="75" class="flow">Dry steam at 267 °C</text>
+        <text x="661" y="35" class="unit">Stage 2</text>
+        <text x="661" y="56">48.4 → 76.6 bar</text>
+        <text x="661" y="75" class="flow">267 → 337 °C</text>
+        <rect x="4" y="121" width="208" height="116" rx="9" fill="#fff3e7" stroke="#eca96b"/>
+        <text class="unit" x="108" y="147">Exhaust evaporator</text>
+        <text x="108" y="170">Boil at 235 °C</text>
+        <text x="108" y="193" class="flow">Gas 261.6 → 258.2 °C</text>
+        <text x="108" y="219" font-weight="700" fill="#a24b0a">92.7 kW absorbed</text>
+        <rect x="708" y="121" width="208" height="116" rx="9" fill="#eaf5ff" stroke="#78b8df"/>
+        <text class="unit" x="812" y="147">Feed condenser</text>
+        <text x="812" y="170">Condense at 292 °C</text>
+        <text x="812" y="193" class="flow">Feed 245.2 → 282.0 °C</text>
+        <text x="812" y="219" font-weight="700" fill="#006699">110.5 kW delivered</text>
+        <path class="return" d="M812 237V276H461"/>
+        <path class="return" d="M460 276H108V239"/>
+        <path class="return" d="M460 276V88"/>
+        <circle cx="460" cy="276" r="5" fill="#52687f"/>
+        <path d="M447 168L473 168 447 190 473 190Z M276 264L276 288 302 264 302 288Z" fill="#e0e9f1" stroke="#52687f" stroke-width="2"/>
+        <text x="335" y="166" class="unit">Injection valve</text>
+        <text x="335" y="189" class="flow">Meter to 5 K superheat</text>
+        <text x="577" y="166" class="unit">Clean water only</text>
+        <text x="577" y="189" class="flow">No seawater in cylinders</text>
+        <text x="287" y="255" class="flow">Main expansion valve</text>
+        <text x="287" y="307" class="flow">219.6 kg/h to evaporator</text>
+        <text x="641" y="302" class="flow">240.5 kg/h liquid return</text>
+      </svg>
+      </div>
+      <figcaption>All pressures are absolute. The exhaust passes through the feed economizer first, then the steam evaporator. The feed passes through the economizer, condenser, electric heater and guard filters before the 259 nozzles.</figcaption>
+    </figure>
+  </section>
+  <section>
+    <div class="split">
+      <div>
+        <h2>Electrical load of the spray system</h2>
+        <div class="head"><span>Existing resistance heater</span><strong>164.6 kW</strong></div>
+        <div class="bar" aria-hidden="true"></div>
+        <div class="head"><span>Two-stage steam booster</span><strong>77.9 kW</strong></div>
+        <div class="bar" aria-hidden="true"><i style="width:47.31%"></i></div>
+        <p>Estimated saving of 86.7 kW at the same nozzle conditions. The 54.0 kW shared load includes pretreatment, pumps, auxiliaries and the original heat exchangers.</p>
+      </div>
+      <div>
+        <h2>Heat and power balance</h2>
+        <p>92.68 kW from exhaust plus 17.86 kW of shaft work supplies 110.55 kW to the water. Motor and drive losses account for another 1.34 kW of electricity.</p>
+        <p>The compressors draw 19.21 kW. Allow 4.63 kW for added heat exchange using the project’s 5% convention. The resulting heating COP is 4.64 including those auxiliaries.</p>
+      </div>
+    </div>
+    <p class="warn">The high-temperature exhaust margin is only 5.1 kW in the conservative model. At 12 MW with the same exhaust inlet temperature, holding 235 °C evaporation requires 71.5 kW of electric trim. Lowering evaporation to 230 °C could restore full output at 25.5 kW package input if the compressor map permits.</p>
+  </section>
+  <section>
+    <h2>What if the water itself must rise by 55 °C?</h2>
+    <p>For occasional operation at 300 °C the smaller machine can supply the first 110.5 kW and the heater can add 59.8 kW. For continuous duty at a full 55 K rise, the second column of figures shows a larger, separate heat pump. Both use the same flow and economizer outlet.</p>
+    <table>
+      <thead><tr><th>Design condition</th><th>A2 nozzle bank</th><th>55 K water rise</th></tr></thead>
+      <tbody>
+        <tr><td>Feed outlet / rise</td><td>282.03 °C / 36.82 K</td><td>300.21 °C / 55 K</td></tr>
+        <tr><td>Condenser heat</td><td>110.55 kW</td><td>171.12 kW</td></tr>
+        <tr><td>Evaporation → condensation</td><td>235 → 292.03 °C</td><td>230 → 310.21 °C</td></tr>
+        <tr><td>Low / intermediate / high pressure, bar</td><td>30.63 / 48.45 / 76.64</td><td>27.97 / 52.60 / 98.93</td></tr>
+        <tr><td>Stage 1 / 2 discharge temperature</td><td>310 / 337 °C</td><td>333 / 372 °C</td></tr>
+        <tr><td>Stage 1 / 2 steam flow, kg/h</td><td>219.6 / 240.5</td><td>335.5 / 383.9</td></tr>
+        <tr><td>Stage 1 / 2 inlet volume, m³/h</td><td>14.6 / 10.0</td><td>24.4 / 14.7</td></tr>
+        <tr><td>Evaporator heat / available, kW</td><td>92.68 / 97.78</td><td>132.01 / 206.16</td></tr>
+        <tr><td>Motor input / package input</td><td>19.21 / 23.84 kW</td><td>42.05 / 48.65 kW</td></tr>
+        <tr><td>Package COP</td><td>4.64</td><td>3.52</td></tr>
+        <tr><td>Minimum header before losses</td><td>7.61 MPa</td><td>9.91 MPa</td></tr>
+      </tbody>
+    </table>
+    <p>The 10.254 MPa header has little margin at 300.21 °C. Verify hot-side pressure loss, transients, scaling and nozzle performance before changing the setpoint. At this flow the 150 kW heater alone cannot cover the full 171.12 kW.</p>
+    <p class="warn">Do not set the existing bank to 310 °C. A literal 255 → 310 °C rise would take 183.1 kW even if the feed reached 255 °C. The modeled 245.2 °C inlet would require 211.8 kW. Both need about 11.345 MPa before losses under the project’s liquid stability rules, above the A2 header pressure.</p>
+  </section>
+  <section>
+    <h2>Equipment and operating limits</h2>
+    <div class="split">
+      <div>
+        <h3>Compression and condensate return</h3>
+        <p>Request a variable-speed, oil-free reciprocating compressor with two stages, each at a pressure ratio of 1.58. Stage shaft loads are 8.57 and 9.30 kW. Screen a 30 kW drive for part-load and efficiency margin. One dry stage would discharge at about 389 °C.</p>
+        <p>Split high-pressure liquid between the main expansion valve and an interstage spray valve. Provide a suction separator, level control and demister before each cylinder. Verify evaporation time and trip on liquid carryover or lost superheat.</p>
+      </div>
+      <div>
+        <h3>Heat exchangers</h3>
+        <p>Use a bypassable, cleanable exhaust coil and a counterflow condenser with softened seawater in inspectable high-pressure tubes. Include a desuperheating section, leak detection and condensate conductivity monitoring.</p>
+        <p>Screen for 4.67 kW/K on the exhaust side and 4.63 kW/K on the feed side before fouling margin. These use Q divided by log-mean temperature difference, bounding the steam at 240 and 292 °C respectively. Confirm area, backpressure and alloy compatibility with vendors.</p>
+      </div>
+    </div>
+    <ol>
+      <li>Establish feed flow, pressure and clean-loop levels before admitting heat. Modulate compressor speed to hold 282.03 ± 1.5 °C. Use trim for the residual load. Bypass the gas coil and unload on low source temperature or excessive exhaust backpressure.</li>
+      <li>Interlock both heat sources on low water flow, insufficient subcooling, high pressure or temperature, and leakage. Require independent pressure relief, trapped-liquid protection, a safe discharge route and marine class review. Evaluate a tube rupture from the higher-pressure saline side.</li>
+      <li>Obtain a guaranteed steam map at the listed flows, pressures and temperatures. <a href="https://www.spilling.de/products/steam-compressors.html">Spilling’s compressor data</a> list roughly 1–20 t/h and up to 60 bar gauge. Even its <a href="https://www.spilling.de/applications-steam/steam-compression.html">70 bar gauge application range</a> falls short here. Neither design has a confirmed commercial compressor.</li>
+      <li>Before ship integration, verify exhaust temperatures and flow versus engine load, test pressure drop and salt deposition, and meter net electricity and heat on a controlled loop. Require stable dry suction, the nozzle pressure margin and continuous 110.5 kW delivery. Retain the electric baseline until those checks pass.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>Calculation basis and limits</h2>
+    <p>The <a href="benchmark_results.json">archived A2 case</a> uses 2.65% salt after two-stage nanofiltration. Feed duty equals mass flow times the project seawater enthalpy difference. Pure steam uses <a href="https://coolprop.org/fluid_properties/fluids/Water.html">CoolProp’s IAPWS-95 water model</a>, 70% isentropic efficiency, 93% drive efficiency, 5 K suction superheat, equal pressure ratios, saturated liquid return and isenthalpic valves. At 55–80% isentropic efficiency the A2 package draws 28.1–21.8 kW.</p>
+    <p>The engine model assigns 4,200 kW to exhaust over 270–115 °C. The feed economizer already takes 227.38 kW. For a conservative source check, derate heat above 240 + 15 °C by 20% and deduct that prior use. This leaves 97.78 kW at the required temperature. Only 3,879.93 kW of total exhaust heat remains after both coils.</p>
+    <p>The ranking’s 84.1 kW estimate uses 284 nozzles at 9.59 MPa and a simplified COP correlation. This equipment study holds the 259-nozzle baseline fixed at 10.254 MPa. It excludes line losses, heat leakage, minimum turndown and additional marine services. It does not establish a new optimized ranking, deck layout or approved pressure design.</p>
+    <p class="muted">Reproduce from the repository root with the optional steam dependencies installed. Run <code>python -m mcb_sim.steam_booster</code> for A2. Add <code>--feed-rise-k 55 --evap-c 230</code> for the larger machine.</p>
+  </section>
+  <footer>MCB-Sim &nbsp; / &nbsp; Shipboard thermal systems &nbsp; · &nbsp; <a href="index.html?ship=2stroke&amp;method=flash_delaval_mvr">Return to comparison</a></footer>
+</main>
+</body>
+</html>

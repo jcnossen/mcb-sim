@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steam heat pump · Input and output simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#17394c;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+main{max-width:1080px;padding:24px 18px 56px;margin:auto}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav,small,figcaption,.note{font-size:14px;color:#496374}a{color:#036791;text-underline-offset:3px}
+h1,h2,h3,p,figure{margin:0 0 10px}h1{font-size:clamp(26px,4vw,36px);line-height:1.15;letter-spacing:-.03em;margin-top:20px}
+h2{font-size:21px;letter-spacing:-.02em}h3{font-size:16px}p:last-child{margin-bottom:0}
+section{padding:21px 23px;background:#fff;margin-top:16px;border:1px solid #d5dfe6;border-radius:12px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:14px;align-items:end;margin:18px 0}
+label{font-size:14px;font-weight:600}select,button{background:white;color:inherit;font:inherit;border:1px solid #aebfc9;border-radius:7px;padding:9px 12px;cursor:pointer}
+select{display:block;width:100%;margin-top:5px;font-size:16px}button:hover,button[aria-pressed=true],#auto{background:#12394b;color:white}
+.scroll{overflow:auto}#balance{width:100%;min-width:735px;display:block}
+#status{background:#e2f6f1;color:#075e53;padding:11px 14px;border-radius:5px;margin:12px 0}
+#status.warn{background:#fff1df;color:#87410c}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:25px}table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 4px;text-align:right;border-bottom:1px solid #dce5eb}td:first-child,th:first-child{text-align:left}
+.links,.views{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;font-size:14px}
+#model{display:block;width:100%;height:430px;object-fit:contain;background:#edf2f7;border-radius:8px;margin-bottom:10px}
+summary{font-weight:600;cursor:pointer}details{margin-top:16px}code{overflow-wrap:anywhere;font-size:13px}
+#scrollnote{display:none}.eyebrow{letter-spacing:.08em;text-transform:uppercase;font-size:12px;font-weight:700;color:#09675e}
+@media(max-width:800px){main{padding:15px 10px}section{padding:15px}.controls{grid-template-columns:1fr 1fr;gap:10px}.split{grid-template-columns:1fr;gap:16px}#model{height:310px}#scrollnote{display:block}button{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="steam_booster.html">← Thermal design</a><a href="#cad">SolidCraft models ↓</a><span class="eyebrow">A2 · concept simulation</span></nav>
+<h1>What goes into the heat pump?</h1>
+<p>The refrigerant is <a href="https://www.ashrae.org/technical-resources/standards-and-guidelines/ashrae-refrigerant-designations">R718, water</a>. Exhaust boils clean water in a sealed loop. The compressors raise its pressure so the steam can condense at 292 °C, heating the seawater without mixing with it.</p>
+<div class="controls">
+<label>Engine shaft power<select id="mw"><option>12</option><option selected>15</option><option>30</option><option>45</option><option>60</option><option>75</option></select></label>
+<label>Nozzle banks<select id="banks"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label>Steam evaporation<select id="evap"></select></label>
+<button id="auto">Find lowest power</button>
+</div>
+<section style="margin-top:0">
+<div class="row"><h2>Inputs and outputs</h2><a href="cad/heat_balance.svg" download>Save nominal diagram</a></div>
+<small id="scrollnote">Scroll horizontally to see the outlets →</small>
+<div class="scroll" tabindex="0">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 358" role="img" aria-labelledby="balanceTitle" id="balance">
+<title id="balanceTitle">Heat pump inputs and outputs, before electric backup</title>
+<style>
+#balance text{font-family:Segoe UI,Arial,sans-serif;fill:#18384c;font-size:17px}
+#balance .label{font-size:13px;font-weight:700;letter-spacing:1.6px}
+#balance .primary{font-size:23px;font-weight:650}
+#balance .note{fill:#4b6170;font-size:15px}
+#balance .light{fill:white}
+#balance .aqua{fill:#78e3ce}
+#balance .big{font-size:32px;font-weight:650}
+</style>
+<rect width="1000" height="358" fill="white" rx="14"/>
+<g class="label"><text class="label" x="24" y="27">INPUTS</text><text x="705" y="27" class="label">OUTPUTS</text></g>
+<rect x="352" y="46" width="296" height="292" rx="17" fill="#12394b"/>
+<g text-anchor="middle">
+ <text class="aqua label" x="500" y="82">R718 · WATER / STEAM</text>
+ <text class="light primary" x="500" y="117">Heat pump</text>
+ <path d="M449 161a51 51 0 0 1 98 -4m4 23a51 51 0 0 1 -98 4" transform="translate(0 6)" fill="none" stroke="#61c9b5" stroke-width="3"/>
+ <path d="M538 160l11 9 3-14m-90 38-11-9-3 14" fill="#61c9b5"/>
+ <text x="500" y="184" class="light primary" id="cop">4.25</text>
+ <text x="500" y="203" class="aqua label">COP</text>
+ <text x="500" y="273" class="light big" id="heat">110.5 kW</text>
+ <text x="500" y="302" class="aqua" style="font-size:16px">heat delivered to feedwater</text>
+</g>
+<g fill="#c56c24"><path d="M283 86h51v-7l18 11-18 11v-7h-51z"/><path d="M648 86h24v-7l18 11-18 11v-7h-24z"/></g>
+<g fill="#7552aa"><path d="M283 186h51v-7l18 11-18 11v-7h-51z"/><path d="M648 186h24v-7l18 11-18 11v-7h-24z"/></g>
+<g fill="#087eaa"><path d="M283 286h51v-7l18 11-18 11v-7h-51z"/><path d="M648 286h24v-7l18 11-18 11v-7h-24z"/></g>
+<g transform="translate(24 0)">
+ <text y="65">Exhaust after economizer</text><text class="primary" y="93" id="gasIn">261.6 °C</text>
+ <text class="note" y="117" id="source">91.6 kW recovered</text>
+ <text y="165">Electrical supply</text><text class="primary" y="193" id="package">26.0 kW</text>
+ <text class="note" y="217" id="electric">21.4 drive + 4.6 auxiliary</text>
+ <text y="265">Softened seawater</text><text class="primary" y="293" id="feedIn">245.2 °C</text>
+ <text class="note" y="317" id="mass">0.632 kg/s · 10.25 MPa</text>
+</g>
+<g transform="translate(705 0)">
+ <text y="65">Exhaust to stack</text><text class="primary" y="93" id="gasOut">258.2 °C</text>
+ <text class="note" y="117" id="gasDrop">3.4 °C cooler</text>
+ <text y="165">Other energy leaving</text><text class="primary" y="193" id="loss">7.1 kW</text>
+ <text class="note" y="217">Drive losses and auxiliary use</text>
+ <text y="265">Water to trim heater</text><text class="primary" y="293" id="feedOut">282.0 °C</text>
+ <text class="note" y="317" id="massOut">0.632 kg/s · 36.8 °C rise</text>
+</g>
+</svg>
+</div>
+<div id="status" aria-live="polite"></div>
+<p class="note">The balance ends before the backup heater. The exhaust numbers are temperatures at the steam coil. Heat recovered from the gas plus electrical input equals feed heating plus other energy leaving. Values are rounded.</p>
+</section>
+<section>
+<div class="split">
+<div>
+<h2>How much steam moves?</h2>
+<p id="flows"></p>
+<p>The steam carries a large amount of energy as it condenses. Each kilogram gives up about 1.66 MJ at the nominal operating point, so one bank needs only about 0.067 kg/s at the second stage. The first stage sees even less because the intercooler adds liquid that evaporates between stages.</p>
+<p>Ship size determines the heat available. The number of nozzles determines the heat required. Try 60 MW with five banks and choose the lowest-power setting.</p>
+</div>
+<div>
+<h2>Whole spray system</h2>
+<table><tbody id="power"></tbody></table>
+<p class="note" style="margin-top:9px">Totals include the original pumps, pretreatment, fans and heat exchangers. The resistance comparison assumes enough heater capacity to meet demand.</p>
+</div>
+</div>
+</section>
+<section>
+<h2>Inside the two cylinders</h2>
+<p>The piston draws in dry steam, shuts the inlet valve and compresses the trapped vapor. Once the cylinder exceeds the delivery pressure, the outlet valve opens. Compression raises the temperature at which steam can condense. That lets it heat water already hotter than the exhaust coil’s steam.</p>
+<div class="scroll"><table style="min-width:460px">
+<thead><tr><th>Per operating module</th><th>First stage</th><th>Second stage</th></tr></thead>
+<tbody id="stages"></tbody>
+</table></div>
+<p class="note" id="running" style="margin-top:10px"></p>
+<p>High-pressure steam is dense. A modest inlet volume favors pistons over a large fan. <a href="https://www.gea.com/en/products/evaporators-crystallizers/gea-mevap/gea-mevap-evaporation/">GEA describes conventional evaporation fans</a> for large vapor flows and pressure ratios around 1.2–2. Here each ratio is ordinary, but the second stage must deliver steam at 76.6 bar absolute, about 75.6 bar gauge, through hot valves and seals.</p>
+<p><a href="https://www.spilling.de/products/steam-compressors.html">Spilling’s piston range</a> lists roughly 1–20 t/h and 60 bar gauge. Its <a href="https://www.spilling.de/applications-steam/steam-compression.html">application page</a> lists up to 70 bar gauge. Five banks can clear the quoted flow threshold in aggregate. A common machine would still need a higher discharge rating. The parallel machines modeled here each retain the small flow.</p>
+</section>
+<section id="cad">
+<div class="row"><h2>SolidCraft design</h2><span class="eyebrow">Cold layout · mm</span></div>
+<div class="views"><button data-view="skid" aria-pressed="true">Skid</button><button data-view="compressor" aria-pressed="false">Compressor</button><button data-view="section" aria-pressed="false">Cylinder section</button></div>
+<figure><img id="model" src="cad/skid.png" alt="SolidCraft steam booster layout"><figcaption id="caption"></figcaption></figure>
+<div class="links"><a download href="cad/Booster.sc">Skid · SolidCraft</a><a download href="cad/Booster.step">Skid · STEP</a><a download href="cad/R718.sc">Compressor · SolidCraft</a><a download href="cad/R718.step">Compressor · STEP</a></div>
+<details><summary>Dimensions, clearances and limits of the CAD</summary>
+<p>The 2,100 × 1,230 × 1,315 mm arrangement reserves 2.58 m² before access, insulation and the remote exhaust coil. Four 30 mm outside-diameter route envelopes have 6 mm minimum clearance at adjacent ports. Vessel tops are at 960 mm and the drive axis is at 197 mm. Changing frame depth from 110 to 130 mm and back rebuilt the rails. All 157 bodies passed the overlap check.</p>
+<p>The 710 × 420 × 779 mm compressor has four Ø18 anchor holes at X ±323, Y ±178. Cylinder centers are at X ±120. The 170 mm diameter barrels are 150 mm long. Each head has 20 and 16 mm ports 36 mm apart, and six Ø13.5 holes on a Ø134 circle with Ø12 ties. Net radial ligaments at the bores are 20.25 and 27.1 mm, with 11.25 mm to the outside. The Ø22 rods have Ø25 packing seats.</p>
+<p>In R718.sc, set Travel to 0–90 mm for opposite piston positions. Both ends and the saved 26 mm pose rebuilt without overlaps across 75 bodies. Cold radial piston clearance is 0.2 mm. Axial clearances are 5.4 mm at the head and 16.6 mm at the lower end. These are geometric checks, with no crank linkage or dynamic joints. Piston rings, valve pockets, packing, tie anchorage, vessel internals, liquid returns, insulation and pressure-rated joints remain to be designed. The case and vessels are solid space reservations. Do not infer mass, strength or pressure rating from these models.</p>
+</details>
+</section>
+<section>
+<h2>Model assumptions and verification</h2>
+<p>Each bank has 259 nozzles, one single-acting pair of cylinders on one shaft and a 150 kW backup heater. Parallel modules share the feed header and the available exhaust. The model tries all modules first and takes machines offline when speed would fall below 300 rpm. The lowest-power button compares the tabulated evaporation temperatures for the chosen engine and bank count.</p>
+<p>Steam states use <a href="https://coolprop.org/fluid_properties/fluids/Water.html">CoolProp water properties</a>. The nominal 26.0 kW package input refines the earlier 23.8 kW calculation by allowing 1.5% pressure loss at each valve and 95% mechanical efficiency. Both use 70% isentropic efficiency, 93% drive efficiency, 5 K suction superheat, a 10 K condenser approach and 5% of recovered heat as auxiliary electrical load.</p>
+<details><summary>How the operating points are calculated</summary>
+<p>Interstage pressure is solved until both cylinders require the same rpm. For one working end the swept volume is π × bore² × stroke / 4. Inlet capacity equals swept volume times rpm times 60 times volumetric efficiency. The latter is 0.95 × [1 − 0.06 × (pressure ratio raised to 1/1.28 − 1)]. Port dead volume is excluded. Clearance, leakage and pressure losses require indicator measurements.</p>
+<p>Screening limits are 300–800 rpm, 30 kW shaft power, 350 °C cylinder discharge and 5.6 kW/K per exchanger per module. The assumed fixed 270 °C exhaust inlet and constant heat capacity per MW describe scenarios, not measured engine maps. The source check deducts upstream exhaust use from the derated hot fraction. The evaporator uses an effectiveness calculation and the condenser a log-mean temperature difference. The 350 °C limit is a study assumption. Supplier approval, hot clearances, lubrication isolation, fatigue, pulsation, relief sizing, gas backpressure and class review are outstanding.</p>
+<p>Rebuild the 396 operating points with <code>python -m mcb_sim.steam_compressor --map docs/steam_map.js</code> after installing the steam extra. The original nozzle performance, fluid properties and pressure target are held fixed. This is a steady-state heat and displacement calculation with no transient or structural simulation.</p></details>
+</section>
+</main>
+<script src="steam_map.js"></script>
+<script>
+const $=id=>document.getElementById(id), set=(id,v)=>$(id).textContent=v;
+const temps=Object.keys(steamMap.points);
+for(const t of temps) $('evap').add(new Option(t+' °C',t,false,t==='235'));
+for(const o of $('mw').options){ o.value=o.text; o.text+=' MW' }
+const read=t=>steamMap.cases[[$('mw').value,$('banks').value,t].join('-')];
+const f=(v,d=1)=>v.toFixed(d), kw=v=>f(v)+' kW', deg=v=>f(v)+' °C';
+const rows=list=>list.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+function render(){
+ const t=$('evap').value, r=read(t), c=steamMap.points[t], a=r.active;
+ set('cop',a?f(r.heat_kw/r.package_kw,2):'Off'); set('heat',kw(r.heat_kw));
+ set('gasIn',deg(r.exhaust_in_c)); set('gasOut',deg(r.exhaust_out_c)); set('source',kw(r.source_kw)+' recovered');
+ set('gasDrop',deg(r.exhaust_in_c-r.exhaust_out_c)+' cooler');
+ set('package',kw(r.package_kw)); set('electric',f(r.motor_kw)+' drive + '+f(r.package_kw-r.motor_kw)+' auxiliary');
+ set('loss',kw(Math.max(0,r.package_kw+r.source_kw-r.heat_kw)));
+ set('feedIn',deg(r.preheat_c)); set('feedOut',deg(r.feed_out_c)); set('mass',f(r.feed_kg_s,3)+' kg/s · 10.25 MPa');
+ set('massOut',f(r.feed_kg_s,3)+' kg/s · '+deg(r.feed_out_c-r.preheat_c)+' rise');
+ $('status').className=r.backup_kw||r.unmet_kw?'warn':'';
+ set('status',r.limit+' · '+a+' of '+r.banks+' modules running · '+kw(r.backup_kw)+' electric trim · '+(r.unmet_kw?kw(r.unmet_kw)+' heat shortfall':'282.0 °C at nozzles'));
+ set('flows',r.nozzles+' nozzles take '+f(r.feed_kg_s*3.6,2)+' t/h of seawater. '+(a?'Across all active modules, '+f(r.lp_kg_h)+' kg/h of steam enters stage one. Injecting '+f(r.injection_kg_h)+' kg/h of condensate brings stage two to '+f(r.hp_kg_h)+' kg/h.':'The steam loop is bypassed at this setting.'));
+ $('power').innerHTML=rows([['Heat required',kw(r.duty_kw)],['Heat pump electricity',kw(r.package_kw)],['Electric trim',kw(r.backup_kw)],['Other loads',kw(r.spray_kw-r.backup_kw-r.package_kw)],['Total electricity',kw(r.spray_kw)],['Resistance only',kw(r.resistance_required_kw)],['Electricity saved',r.unmet_kw?'Target missed':kw(r.resistance_required_kw-r.spray_kw)]]);
+ const pair=(x,y,u)=>a?[f(x)+u,f(y)+u]:['—','—'];
+ $('stages').innerHTML=rows([['Bore × stroke','80 × 90 mm','66.3 × 90 mm'],['Swept volume','452.4 cm³','310.7 cm³'],['Inlet → outlet, bar absolute',f(c.low_mpa*10)+' → '+f(c.mid_mpa*10),f(c.mid_mpa*10)+' → '+f(c.high_mpa*10)],['Predicted discharge',deg(c.lp_out_c),deg(c.hp_out_c)],['Actual inlet volume',...pair(r.lp_m3_h/a,r.hp_m3_h/a,' m³/h')],['Peak gas load',...pair(r.lp_force_kn,r.hp_force_kn,' kN')]]);
+ set('running',a?'Common shaft at '+f(r.rpm,0)+' rpm. Mean piston speed is '+f(r.piston_speed_ms,2)+' m/s. Gas loads exclude inertia and assume a vented distance piece.':'Pressures and temperatures describe the candidate cycle. The machine is stopped.');
+}
+$('auto').onclick=()=>{const ranked=temps.map(read).sort((a,b)=>a.unmet_kw-b.unmet_kw||a.spray_kw-b.spray_kw||Math.abs(a.evap_c-235)-Math.abs(b.evap_c-235));$('evap').value=ranked[0].evap_c;render()};
+for(const id of ['mw','banks','evap']) $(id).onchange=render;
+const captions={skid:'The teal vessels separate droplets before each stage. The orange vessel is the feed condenser. The rear blue vessel reserves space for electric trim. The exhaust evaporator sits in the gas duct, off the skid.',compressor:'The teal first stage and orange second stage share a drive. The larger first bore accommodates the greater suction volume.',section:'Section through both bores. Gold pistons sit at opposite positions. The drive housing is a solid envelope for the future crank train.'};
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{for(const other of document.querySelectorAll('[data-view]'))other.setAttribute('aria-pressed',String(b===other));$('model').src='cad/'+b.dataset.view+'.png';$('model').alt=captions[b.dataset.view];set('caption',captions[b.dataset.view])};
+set('caption',captions.skid);render();
+</script>
+</body>
+</html>

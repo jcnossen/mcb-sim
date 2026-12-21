@@ -196,6 +196,23 @@ def engine_heat_availability(engine_type: str, temp_c: float) -> Dict[str, float
     return out
 
 
+def exhaust_booster_capacity_kw(
+    engine_mw: float, remaining_kw: float, evap_c: float, pinch_shift_k: float = 0.0
+) -> float:
+    """Conservative source budget for a two-stroke booster downstream of the EGE.
+
+    Charge all prior exhaust use against the hottest band first. Require even
+    the cold end of the gas coil to clear the 5 K superheated steam outlet
+    plus the gas approach. This deliberately understates counterflow capacity.
+    """
+    profile = ENGINE_PROFILES["2stroke"]
+    shaft_kw = max(0.0, engine_mw * 1000.0)
+    total = shaft_kw * engine_heat_availability("2stroke", 20.0)["exhaust"]
+    used = max(0.0, total - remaining_kw)
+    hot = engine_heat_availability("2stroke", evap_c + 5.0 + pinch_shift_k)["exhaust"]
+    return max(0.0, min(remaining_kw, shaft_kw * hot * float(profile["hx_eff"]) - used))
+
+
 _CASCADED_GRID_CACHE: Dict[str, List[float]] = {}
 
 

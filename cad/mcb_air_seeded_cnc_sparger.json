@@ -1,0 +1,420 @@
+{
+  "commands": [
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "body_od",
+        "expression": "32 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "chamber_id",
+        "expression": "13.5 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "sparger_od",
+        "expression": "9.525 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "throat_d",
+        "expression": "0.472 mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
+        "name": "exit_d",
+        "expression": "1.540 mm"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "YZ",
+        "name": "NozzleBodyProfile"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [7.25, 0.0],
+          [15.2, 0.0],
+          [16.0, 0.8],
+          [16.0, 46.0],
+          [9.0, 53.0],
+          [0.97, 53.0],
+          [0.77, 52.8],
+          [0.236, 49.772],
+          [0.236, 49.422],
+          [2.0, 46.903],
+          [2.0, 44.75],
+          [6.75, 40.0],
+          [6.75, 13.5],
+          [7.25, 13.0]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": "NozzleBodyProfile",
+        "axis": "Z",
+        "angle": "360 deg",
+        "operation": "new",
+        "name": "RevolveNozzleBody",
+        "body_name": "NozzleBody"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "name": "WrenchFlatsSketch"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [-18.0, 13.5],
+          [18.0, 13.5],
+          [18.0, 18.0],
+          [-18.0, 18.0]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [-18.0, -18.0],
+          [18.0, -18.0],
+          [18.0, -13.5],
+          [-18.0, -13.5]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "WrenchFlatsSketch",
+        "distance": 14.0,
+        "operation": "cut",
+        "targets": ["NozzleBody"],
+        "name": "CutWrenchFlats"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "YZ",
+        "offset": 14.5,
+        "name": "WaterPortFlatSketch"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [0.0, 19.5],
+        "radius": 7.0
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "WaterPortFlatSketch",
+        "distance": 4.0,
+        "operation": "cut",
+        "targets": ["NozzleBody"],
+        "name": "CutWaterSpotface"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "YZ",
+        "offset": 14.5,
+        "name": "WaterTapSketch"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [0.0, 19.5],
+        "radius": 4.25
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "WaterTapSketch",
+        "distance": 7.0,
+        "direction": "negative",
+        "operation": "cut",
+        "targets": ["NozzleBody"],
+        "name": "CutWaterNPT18Tap"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "YZ",
+        "offset": 8.0,
+        "name": "WaterFeedOrificeSketch"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [0.0, 19.5],
+        "radius": 2.0
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "WaterFeedOrificeSketch",
+        "distance": 3.0,
+        "direction": "negative",
+        "operation": "cut",
+        "targets": ["NozzleBody"],
+        "name": "CutWaterFeedOrifice"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "YZ",
+        "offset": -14.5,
+        "name": "SensorPortFlatSketch"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [0.0, 38.5],
+        "radius": 6.5
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "SensorPortFlatSketch",
+        "distance": 4.0,
+        "direction": "negative",
+        "operation": "cut",
+        "targets": ["NozzleBody"],
+        "name": "CutSensorSpotface"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "YZ",
+        "offset": -14.5,
+        "name": "SensorTapSketch"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [0.0, 38.5],
+        "radius": 4.25
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "SensorTapSketch",
+        "distance": 7.0,
+        "direction": "positive",
+        "operation": "cut",
+        "targets": ["NozzleBody"],
+        "name": "CutSensorNPT18Tap"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "YZ",
+        "offset": -8.0,
+        "name": "SensorThroughSketch"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [0.0, 38.5],
+        "radius": 1.25
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "SensorThroughSketch",
+        "distance": 4.5,
+        "direction": "positive",
+        "operation": "cut",
+        "targets": ["NozzleBody"],
+        "name": "CutSensorPort"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "YZ",
+        "name": "SpargerProfile"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [4.25, -12.0],
+          [9.5, -12.0],
+          [9.5, 0.0],
+          [7.2, 0.0],
+          [7.2, 13.0],
+          [4.7625, 13.0],
+          [4.7625, 37.5],
+          [4.2625, 38.0],
+          [0.01, 38.0],
+          [0.01, 35.5],
+          [2.5, 35.5],
+          [2.5, -2.0],
+          [4.25, -2.0]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": "SpargerProfile",
+        "axis": "Z",
+        "angle": "360 deg",
+        "operation": "new",
+        "name": "RevolveSparger",
+        "body_name": "OrderedSparger_3_8_NPT"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "offset": -12.0,
+        "name": "SpargerHexSketch"
+      }
+    },
+    {
+      "command": "sketch.polygon.circumscribed",
+      "params": {
+        "center": [0.0, 0.0],
+        "sides": 6,
+        "radius": 9.5
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [0.0, 0.0],
+        "radius": 4.25
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "SpargerHexSketch",
+        "distance": 12.0,
+        "operation": "join",
+        "targets": ["OrderedSparger_3_8_NPT"],
+        "name": "JoinSpargerHex"
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": ["NozzleBody"],
+        "color": "#a8b4c0",
+        "opacity": 1,
+        "pbr": {
+          "metallic": 0.85,
+          "roughness": 0.28,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": ["OrderedSparger_3_8_NPT"],
+        "color": "#c9975b",
+        "opacity": 1,
+        "pbr": {
+          "metallic": 0.65,
+          "roughness": 0.68,
+          "dielectric_ior": 1.5
+        }
+      }
+    },
+    {
+      "command": "body.print_face",
+      "params": {
+        "body": "NozzleBody",
+        "point": [11.0, 0.0, 0.0]
+      }
+    }
+  ]
+}

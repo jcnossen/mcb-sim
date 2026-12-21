@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCB Conclusion — Membranes vs. Metal Nozzles &amp; Two-Track Roadmap</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f5f7fb;
+      --border: #d5dde7;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #0284c7;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 22px 18px 54px;
+    }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-row a { color: var(--accent); text-decoration: none; }
+    .nav-row a:hover { text-decoration: underline; }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+      max-width: 820px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+    .card-sub {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.hl td { background: #f0f9ff; }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    th.num { text-align: right; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .p-green { background: var(--green-soft); color: var(--green); }
+    .p-amber { background: var(--amber-soft); color: var(--amber); }
+    .p-red { background: var(--red-soft); color: var(--red); }
+    .p-teal { background: var(--teal-soft); color: var(--teal); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .track {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .track.now { border-top: 3px solid var(--green); }
+    .track.rd { border-top: 3px solid var(--accent); }
+    .track h3 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .track p {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .track ol, .track ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.8px;
+      color: var(--text);
+    }
+    .track li { margin-bottom: 5px; }
+
+    .verdict {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .verdict li { margin-bottom: 8px; }
+    .verdict span { color: var(--muted); }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .cta.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .cta:hover { opacity: 0.9; border-color: var(--accent); }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 16px 12px 42px; }
+      .card { padding: 14px; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav-row">
+      <a href="index.html">&larr; Back to Nozzle Ranking</a>
+      <a href="global_scale.html">Global Scale &amp; Fleet Power &rarr;</a>
+      <a href="air_seeded_system.html">System Energy &amp; Flow Design &rarr;</a>
+      <a href="bench_test.html">Bench-Test Rig &amp; CAD &rarr;</a>
+    </nav>
+
+    <h1>Engineering Conclusion &amp; Two-Track Roadmap</h1>
+    <p class="lead">
+      Why nanofiltration (NF) membranes run reliably for years while sub-micron droplet-spraying membranes clog, why dedicated Flash/wind ships easily reach ~1 &deg;C even without free cargo waste heat, and what to build first versus research next.
+    </p>
+
+    <!-- 1. WHY NF WORKS WHILE DROPLET MEMBRANES CLOG -->
+    <section class="card">
+      <h2>1. Why Nanofiltration (NF) Works While Droplet Membranes Clog</h2>
+      <p class="card-sub">
+        Both use tiny pores, but their boundary conditions are physically opposite &mdash; which is why Salter &amp; Cooper fought silicon micro-nozzles for over a decade while Harrison &amp; Medcraft moved to rugged 150&ndash;470 &mu;m metal nozzles for sea trials.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Physical Factor</th>
+              <th>Nanofiltration (NF) Membrane <span class="pill p-green">3&ndash;5 yr at sea</span></th>
+              <th>Droplet-Spraying Membrane / MEMS (0.85 &mu;m) <span class="pill p-red">Clogs &amp; weeps</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Air Interface (Salt Crusting)</strong></td>
+              <td><strong>100% submerged liquid-to-liquid</strong> on both sides. Salt never dries or crystallizes at the pore exit.</td>
+              <td><strong>Liquid-to-air interface right at every pore tip.</strong> Any wetting, pressure blip, or stop/start evaporates water and welds solid NaCl crystals straight across the 0.85 &mu;m hole.</td>
+            </tr>
+            <tr>
+              <td><strong>Flow Geometry</strong></td>
+              <td><strong>High-speed crossflow</strong> continuously sweeps the membrane surface (30&ndash;50% brine reject washes debris away).</td>
+              <td><strong>100% dead-end flow.</strong> Every stray micro-rust speck, colloid, or biofilm fragment downstream of the prefilter gets rammed directly into a pore.</td>
+            </tr>
+            <tr>
+              <td><strong>Velocity &amp; Wetting</strong></td>
+              <td>Huge spiral-wound area (~40 m&sup2; per vessel) at tiny flux (&mu;m/s). Partial fouling barely shifts output and cleans with routine CIP acid/alkali washes.</td>
+              <td><strong>50&ndash;100 m/s micro-jets.</strong> If even a small patch of the exit face wets, clean Rayleigh jetting collapses into a weeping puddle that merges jets into giant drizzle drops.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. DEDICATED FLEETS FOR 1 C COOLING -->
+    <section class="card">
+      <h2>2. Reaching 1 &deg;C Without Relying Only on Free Cargo Exhaust</h2>
+      <p class="card-sub">
+        Free waste heat from existing cargo ships hits a ceiling near ~0.6&ndash;1.0 &deg;C because high-temperature exhaust (&gt;180 &deg;C) runs out first and only ~30&ndash;50% of freighter ship-hours sit inside prime stratocumulus decks. Dedicated sprayer ships parked directly in Eastern Pacific / SE Atlantic cloud decks remove that constraint:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dedicated 1 &deg;C Deployment Path (627 TW)</th>
+              <th>Hardware</th>
+              <th class="num">Power / Fuel Needed (Wood 2&ndash;3 d / 12 h)</th>
+              <th>Practical Reality</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="hl">
+              <td><strong>Dedicated Boiler-Heated Flash Ships</strong> <span class="pill p-green">Build Today</span></td>
+              <td>Rugged 220 &mu;m metal Flash de Laval + 2-stage NF + marine boiler</td>
+              <td class="num"><strong>~45 GW<sub>fuel</sub></strong> (~35 Mt/yr)<br /><span style="color:var(--muted);font-size:11.5px;">(~112 GW<sub>fuel</sub> at 12 h)</span></td>
+              <td>Only <strong>~150&ndash;300 mid-sized ships</strong> parked in prime cloud zones; burns ~0.3% of global CO<sub>2</sub> equivalent while offsetting 1 &deg;C (&gt;10,000&times; climate leverage).</td>
+            </tr>
+            <tr>
+              <td><strong>Wind / Electric Effervescent Ships</strong> <span class="pill p-green">Zero Fossil</span></td>
+              <td>150 &mu;m metal Lorenz-HP Warm Effervescent (99 &deg;C CO<sub>2</sub> HP, zero NF)</td>
+              <td class="num"><strong>~14&ndash;36 GW<sub>el</sub></strong><br /><span style="color:var(--muted);font-size:11.5px;">wind / Flettner / electric</span></td>
+              <td>100% fossil-free, rugged shop-buildable metal nozzles, zero NF membranes; comparable to a fraction of existing global offshore wind (&gt;80 GW).</td>
+            </tr>
+            <tr>
+              <td><strong>Anti-Wetting Membrane / MEMS Wind Ships</strong> <span class="pill p-teal">Future R&amp;D</span></td>
+              <td>0.8 &mu;m COTS track-etched sheets or MEMS + 10:1 RO dilution</td>
+              <td class="num"><strong>~2&ndash;5 GW<sub>el</sub></strong><br /><span style="color:var(--muted);font-size:11.5px;">6.8&times; zero-heat leap</span></td>
+              <td>Smallest possible wind-powered fleet &mdash; <em>if</em> exit-face salt crusting and wetting can be solved for multi-week marine operation.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. TWO-TRACK ROADMAP -->
+    <section class="card">
+      <h2>3. The Two-Track Hardware Roadmap</h2>
+      <div class="two-col">
+        <div class="track now">
+          <h3>Track 1: Rugged Metal Flash &amp; Effervescent <span class="pill p-green">Build &amp; Test Now</span></h3>
+          <p>Already captures ~70% of the clean-room MEMS ceiling on heat-powered ships using 300&times; larger, uncloggable CNC/3D-printed metal throats.</p>
+          <ul>
+            <li><strong>Heat-powered ships (4-stroke, 2-stroke+aux, or dedicated boiler):</strong> 2-Stage NF Pure Flash de Laval (220 &mu;m, 287 &deg;C, <strong>0.080 GW/kW<sub>el</sub></strong>) or Air-Seeded Flash (472 &mu;m, 240 &deg;C, <strong>0.042 GW/kW<sub>el</sub></strong>).</li>
+            <li><strong>Zero-heat / electric ships:</strong> Lorenz-HP Warm Effervescent (150 &mu;m, 99 &deg;C, <strong>0.013 GW/kW<sub>el</sub></strong>, zero NF).</li>
+            <li><strong>Immediate next step:</strong> Run the 1-nozzle bench rig to measure true droplet spectrum (collapse &plusmn;22% uncertainty to &plusmn;5%) and confirm scaling/corrosion margins.</li>
+          </ul>
+        </div>
+        <div class="track rd">
+          <h3>Track 2: Anti-Fouling Membrane Sprayers <span class="pill p-teal">Zero-Heat R&amp;D Bet</span></h3>
+          <p>Highest-leverage long-term payoff (6.8&times; power cut on wind/electric vessels). To survive salt air, combine four mitigations:</p>
+          <ol>
+            <li><strong>10:1 RO dilution</strong> to cut salt load 10&times; and slow pore-exit crystallization.</li>
+            <li><strong>Superhydrophobic exit coating + coaxial dry-air sheath</strong> to prevent face wetting and weeping.</li>
+            <li><strong>Automatic 30 s pure-RO flush</strong> before every stop/start so salt never dries inside pores.</li>
+            <li><strong>Cheap swappable COTS track-etched sheets</strong> (0.8 &mu;m) treated like disposable oil filters instead of silicon wafers.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. BOTTOM LINE -->
+    <section class="card">
+      <h2>4. Bottom Line</h2>
+      <ul class="verdict">
+        <li><strong>Best hardware today:</strong> Rugged metal <strong>2-Stage NF Flash de Laval</strong> (on waste-heat or boiler ships) and <strong>Lorenz-HP Warm Effervescent</strong> (on electric/wind ships) &mdash; zero clean-room fabrication, verified across 10,000-sample GPU Monte Carlo weather &amp; uncertainty sweeps.</li>
+        <li><strong>Realistic climate scope:</strong> <span>MCB can plausibly deliver a <strong>~1 &deg;C partial cooling brake (&minus;1.0 to &minus;1.5 W/m&sup2;)</strong> via ~150&ndash;300 dedicated Flash ships (or major 2-stroke+aux fleet retrofits), but cloud-deck saturation prevents it from fully replacing emissions cuts (&minus;2.72 W/m&sup2;).</span></li>
+        <li><strong>Only remaining step before sea trials:</strong> <span>Physical single-nozzle bench testing (CNC/3D-printed metal nozzle + ordered sintered sparger) to lock down real droplet size distribution and coarse-tail fraction.</span></li>
+      </ul>
+      <div class="cta-row">
+        <a class="cta primary" href="bench_test.html">Inspect Bench-Test Rig &amp; CAD &rarr;</a>
+        <a class="cta" href="global_scale.html">Review Global Scale &amp; Paper Links &rarr;</a>
+        <a class="cta" href="index.html">Back to Nozzle Ranking &rarr;</a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

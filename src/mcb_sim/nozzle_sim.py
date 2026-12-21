@@ -39,6 +39,7 @@ from .physics import (
     SIGMA_20_N_M as SIGMA_20,
     TARGET_CCN_PER_SEC,
     compute_waste_heat_coverage,
+    exhaust_booster_capacity_kw,
     multistage_compressor_work_kj_kg,
     saturation_pressure_mpa,
     seawater_enthalpy_kj_kg,
@@ -246,7 +247,7 @@ def _steam_mvr_topping_heat_pump(
     q_trim_kw: float,
     temp_c: float,
     t_evap_c: float,
-    exh_rem_kw: float,
+    source_limit_kw: float,
     eta_mech_mult: float = 1.0,
 ) -> Tuple[float, float, float, float, float]:
     """Closed-loop Steam Mechanical Vapor Recompression (MVR) topping heat pump.
@@ -257,7 +258,7 @@ def _steam_mvr_topping_heat_pump(
     compressor complexity/footprint penalties.
     Returns (p_elec_kw, q_exh_extra_kw, comp_add, foot_add_m2, cop_mvr).
     """
-    if q_trim_kw <= 5.0 or temp_c <= t_evap_c + 5.0 or temp_c > 305.0 or exh_rem_kw <= 20.0:
+    if q_trim_kw <= 5.0 or temp_c <= t_evap_c + 5.0 or temp_c > 305.0 or source_limit_kw <= 0.0:
         return q_trim_kw, 0.0, 0.0, 0.0, 1.0
     t_cond_c = min(315.0, temp_c + 10.0)
     p_evap = saturation_pressure_mpa(t_evap_c)
@@ -268,7 +269,7 @@ def _steam_mvr_topping_heat_pump(
     cop_mvr = max(1.6, min(4.8, 0.45 * eta_mech_mult * cop_carnot / (1.0 + 0.08 * max(0.0, pr - 3.0))))
 
     q_evap_need = q_trim_kw * (1.0 - 1.0 / cop_mvr)
-    cov_frac = min(1.0, max(0.0, exh_rem_kw / max(1e-6, q_evap_need)))
+    cov_frac = min(1.0, source_limit_kw / max(1e-6, q_evap_need))
     q_cov = q_trim_kw * cov_frac
     q_rem_res = q_trim_kw - q_cov
     q_exh_extra = q_cov * (1.0 - 1.0 / cop_mvr)
@@ -926,8 +927,11 @@ def _eval_flash_delaval(
             q_trim_raw = max(0.0, p_th_dem - wh_free)
             hx_par_base = max(0.0, wh_paid - q_trim_raw)
             t_evap = max(195.0, 235.0 - 0.5 * hx_pinch_shift_k)
+            source_limit = exhaust_booster_capacity_kw(
+                ship.engine_power_mw, exh_rem, t_evap, hx_pinch_shift_k
+            )
             p_mvr_e, q_exh_extra, hp_comp, hp_foot, _ = _steam_mvr_topping_heat_pump(
-                q_trim_raw, temp_c, t_evap, exh_rem, eta_mech_mult=eta_mech_mult
+                q_trim_raw, temp_c, t_evap, source_limit, eta_mech_mult=eta_mech_mult
             )
             wh_paid = hx_par_base + p_mvr_e
             wh_free = wh_free + q_exh_extra

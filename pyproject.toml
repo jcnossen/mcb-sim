@@ -10,6 +10,9 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+steam = ["CoolProp>=7"]
+
 [project.scripts]
 mcb-sim = "mcb_sim.cli:main"
 

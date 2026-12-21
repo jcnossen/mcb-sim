@@ -198,6 +198,8 @@ For ship operators who already carry excess **Seawater Reverse Osmosis (SWRO)** 
 
 ### 4.1 P&ID — System 1: Marine Diesel 2-Stage NF Flash de Laval Skid
 
+For the A2 heat-pump alternative, see the [two-stage steam booster design](steam_booster.html). The 255 °C value below is the direct-heating ceiling. The modeled economizer delivers 245.2 °C. Put the steam condenser upstream of the retained electric heater and the steam evaporator downstream of the economizer on the gas side. The tables here retain the resistance-heated baseline.
+
 ```mermaid
 flowchart LR
     SW["Seawater Intake (20 C, 3.5% S, 74.4 L/min)"] --> UF["UF Hollow-Fiber Module (0.02 um, Backwashable)"]

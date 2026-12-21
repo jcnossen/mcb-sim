@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 358" role="img" aria-labelledby="balanceTitle" id="balance">
+<title id="balanceTitle">Heat pump inputs and outputs, before electric backup</title>
+<style>
+#balance text{font-family:Segoe UI,Arial,sans-serif;fill:#18384c;font-size:17px}
+#balance .label{font-size:13px;font-weight:700;letter-spacing:1.6px}
+#balance .primary{font-size:23px;font-weight:650}
+#balance .note{fill:#4b6170;font-size:15px}
+#balance .light{fill:white}
+#balance .aqua{fill:#78e3ce}
+#balance .big{font-size:32px;font-weight:650}
+</style>
+<rect width="1000" height="358" fill="white" rx="14"/>
+<g class="label"><text class="label" x="24" y="27">INPUTS</text><text x="705" y="27" class="label">OUTPUTS</text></g>
+<rect x="352" y="46" width="296" height="292" rx="17" fill="#12394b"/>
+<g text-anchor="middle">
+ <text class="aqua label" x="500" y="82">R718 · WATER / STEAM</text>
+ <text class="light primary" x="500" y="117">Heat pump</text>
+ <path d="M449 161a51 51 0 0 1 98 -4m4 23a51 51 0 0 1 -98 4" transform="translate(0 6)" fill="none" stroke="#61c9b5" stroke-width="3"/>
+ <path d="M538 160l11 9 3-14m-90 38-11-9-3 14" fill="#61c9b5"/>
+ <text x="500" y="184" class="light primary" id="cop">4.25</text>
+ <text x="500" y="203" class="aqua label">COP</text>
+ <text x="500" y="273" class="light big" id="heat">110.5 kW</text>
+ <text x="500" y="302" class="aqua" style="font-size:16px">heat delivered to feedwater</text>
+</g>
+<g fill="#c56c24"><path d="M283 86h51v-7l18 11-18 11v-7h-51z"/><path d="M648 86h24v-7l18 11-18 11v-7h-24z"/></g>
+<g fill="#7552aa"><path d="M283 186h51v-7l18 11-18 11v-7h-51z"/><path d="M648 186h24v-7l18 11-18 11v-7h-24z"/></g>
+<g fill="#087eaa"><path d="M283 286h51v-7l18 11-18 11v-7h-51z"/><path d="M648 286h24v-7l18 11-18 11v-7h-24z"/></g>
+<g transform="translate(24 0)">
+ <text y="65">Exhaust after economizer</text><text class="primary" y="93" id="gasIn">261.6 °C</text>
+ <text class="note" y="117" id="source">91.6 kW recovered</text>
+ <text y="165">Electrical supply</text><text class="primary" y="193" id="package">26.0 kW</text>
+ <text class="note" y="217" id="electric">21.4 drive + 4.6 auxiliary</text>
+ <text y="265">Softened seawater</text><text class="primary" y="293" id="feedIn">245.2 °C</text>
+ <text class="note" y="317" id="mass">0.632 kg/s · 10.25 MPa</text>
+</g>
+<g transform="translate(705 0)">
+ <text y="65">Exhaust to stack</text><text class="primary" y="93" id="gasOut">258.2 °C</text>
+ <text class="note" y="117" id="gasDrop">3.4 °C cooler</text>
+ <text y="165">Other energy leaving</text><text class="primary" y="193" id="loss">7.1 kW</text>
+ <text class="note" y="217">Drive losses and auxiliary use</text>
+ <text y="265">Water to trim heater</text><text class="primary" y="293" id="feedOut">282.0 °C</text>
+ <text class="note" y="317" id="massOut">0.632 kg/s · 36.8 °C rise</text>
+</g>
+</svg>

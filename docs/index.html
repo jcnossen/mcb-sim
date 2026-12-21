@@ -323,12 +323,17 @@
       </div>
       <div id="rankList"></div>
     </div>
+
+    <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:18px; flex-wrap:wrap; font-size:12.5px;">
+      <a href="global_scale.html" style="color:var(--accent); text-decoration:none; font-weight:600;">Global Cooling Scale &amp; Ocean Fleet Power &rarr;</a>
+      <a href="conclusion.html" style="color:var(--accent); text-decoration:none; font-weight:600;">Conclusion &amp; Roadmap &rarr;</a>
+    </div>
   </div>
 
   <script>
     const DETAILS = {
       flash_delaval_mvr: {
-        desc: 'Replaces the 111 kW resistive electric top-up heater on a 2-stroke ship with a closed-loop Steam MVR (Mechanical Vapor Recompression) heat pump: 2-stroke exhaust boils pure water at 235 °C (3.1 MPa) and a single-stage steam compressor lifts it 2.5:1 to 292 °C (7.7 MPa, real COP ≈ 4.3), heating 2-stage NF softened seawater to 282 °C with zero air injection and zero hot-O₂ corrosion. Beats every other metal nozzle on 2-stroke ships (0.0544 GW/kW_el, 84.1 kW total), flagged COMPLEX (6.36/6.0) because a small 77-bar reciprocating steam compressor is specialized high-pressure machinery best suited to large multi-unit ships.',
+        desc: 'A closed steam loop recovers additional exhaust heat to raise softened seawater from 245 to 282 °C. This ranking uses a simplified 284-nozzle case at 84.1 kW total. The linked equipment study sizes two intercooled stages for the 259-nozzle A2 benchmark. The compressor needs supplier verification and the concept exceeds the project complexity limit.',
         refs: [
           { cite: 'Medcraft et al. (2025/2026), "Flash atomisation of saltwater through convergent-divergent nozzles: implications for marine cloud brightening", J. Aerosol Sci. 191, 106677', url: 'https://doi.org/10.1016/j.jaerosci.2025.106677' },
           { cite: 'Arpagaus et al. (2018), "High temperature heat pumps: Market overview, state of the art, research status, refrigerants, and application potentials", Energy 152, 985–1010', url: 'https://doi.org/10.1016/j.energy.2018.03.166' },
@@ -767,7 +772,9 @@
         const refsHtml = det.refs.map(ref => `<li><a href="${ref.url}" target="_blank" rel="noopener">${ref.cite}</a></li>`).join('');
         const specsHtml = r.specs.map(s => `<span class="spec-pill">${s}</span>`).join('');
         const isFlashSys = (r.id === 'hybrid_flash_effervescent' || r.id === 'flash_delaval' || r.id === 'flash_delaval_mvr');
-        const actionsHtml = isFlashSys
+        const actionsHtml = r.id === 'flash_delaval_mvr'
+          ? '<div class="btn-row"><a class="sys-link" href="steam_compressor.html">Heat Pump Simulation &amp; CAD &rarr;</a><a class="sys-link secondary" href="steam_booster.html">Thermal Design &rarr;</a></div>'
+          : isFlashSys
           ? `<div class="btn-row">
               <a class="sys-link" href="air_seeded_system.html">System Energy &amp; Flow Design &rarr;</a>
               <a class="sys-link secondary" href="bench_test.html">Bench-Test Rig &amp; CAD &rarr;</a>

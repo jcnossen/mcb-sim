@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCB Global Cooling Scale &amp; Ocean Diesel Fleet Power</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f5f7fb;
+      --border: #d5dde7;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #0284c7;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 22px 18px 54px;
+    }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-row a { color: var(--accent); text-decoration: none; }
+    .nav-row a:hover { text-decoration: underline; }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+      max-width: 820px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+    .card-sub {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.hl td { background: #f0f9ff; }
+    tr.total td {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    th.num { text-align: right; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .p-green { background: var(--green-soft); color: var(--green); }
+    .p-amber { background: var(--amber-soft); color: var(--amber); }
+    .p-teal { background: var(--teal-soft); color: var(--teal); }
+
+    .notes {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .notes li { margin-bottom: 6px; }
+    .notes strong { color: var(--text); }
+
+    .cascade-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .cascade-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+    .cascade-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .ref-group {
+      margin: 12px 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .ref-group:first-of-type { margin-top: 4px; }
+    .refs {
+      margin: 0 0 10px;
+      padding-left: 18px;
+      font-size: 12.8px;
+      color: var(--muted);
+    }
+    .refs li { margin-bottom: 6px; }
+    .refs a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .refs a:hover { text-decoration: underline; }
+    .ref-note {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    @media (max-width: 720px) {
+      .wrap { padding: 16px 12px 42px; }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav-row">
+      <a href="index.html">&larr; Back to Nozzle Ranking</a>
+      <a href="air_seeded_system.html">System Energy &amp; Flow Design &rarr;</a>
+      <a href="bench_test.html">Bench-Test Rig &amp; CAD &rarr;</a>
+      <a href="conclusion.html">Conclusion &amp; Roadmap &rarr;</a>
+    </nav>
+
+    <h1>MCB Global Cooling Scale &amp; Ocean Diesel Fleet Power</h1>
+    <p class="lead">
+      How our single-nozzle efficiencies (<strong>GW cooling / kW<sub>el</sub></strong>) compare against published Marine Cloud Brightening (MCB) papers, how much global cooling is needed to offset warming, and how much 4-stroke and 2-stroke diesel waste heat already exists at sea.
+    </p>
+
+    <!-- SECTION 1: GLOBAL COOLING TARGETS -->
+    <section class="card">
+      <h2>1. How Much Global Cooling Is Needed to Compensate Warming?</h2>
+      <p class="card-sub">
+        Earth&rsquo;s surface area is 5.10 &times; 10<sup>14</sup> m<sup>2</sup>, so <strong>&minus;1.0 W/m<sup>2</sup></strong> of global-average cooling equals <strong>510 TW</strong> (510,000 GW) of reflected solar power.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Climate Compensation Target</th>
+              <th class="num">Global Forcing</th>
+              <th class="num">Reflected Power Needed</th>
+              <th>Literature Context</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>IMO-2020 shipping sulfur cut</strong></td>
+              <td class="num">&sim;&minus;0.1 W/m<sup>2</sup></td>
+              <td class="num"><strong>&sim;51 TW</strong> (51,000 GW)</td>
+              <td>Extra warming from abrupt 80% drop in ship SO<sub>2</sub> emissions (Yuan et al., 2024).</td>
+            </tr>
+            <tr class="hl">
+              <td><strong>~1 &deg;C warming / Earth energy imbalance</strong> <span class="pill p-green">Realistic MCB Target</span></td>
+              <td class="num"><strong>&minus;1.0 to &minus;1.5 W/m<sup>2</sup></strong></td>
+              <td class="num"><strong>510&ndash;765 TW</strong></td>
+              <td>Widely viewed as the practical ceiling for MCB alone across marine stratocumulus decks (Wood, 2021; Rasch et al., 2024).</td>
+            </tr>
+            <tr>
+              <td><strong>Current total anthropogenic forcing</strong></td>
+              <td class="num">&minus;2.72 W/m<sup>2</sup></td>
+              <td class="num"><strong>1,387 TW</strong></td>
+              <td>IPCC AR6 WGI Chapter 7 net ERF (1750&ndash;2019; likely range 1.96&ndash;3.48 W/m<sup>2</sup>).</td>
+            </tr>
+            <tr>
+              <td><strong>2&times;CO<sub>2</sub> doubling (classic benchmark)</strong></td>
+              <td class="num">&minus;3.7 W/m<sup>2</sup></td>
+              <td class="num"><strong>1,887 TW</strong></td>
+              <td>Original Salter (2008) / Latham (2012) benchmark; hard for MCB alone due to cloud saturation &amp; entrainment drying (Diamond et al., 2022).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 2: LITERATURE VS SIMULATOR GW/kW_el -->
+    <section class="card">
+      <h2>2. Published Papers vs. Our Simulator (GW Cooling / kW<sub>el</sub>)</h2>
+      <p class="card-sub">
+        Papers split the problem into <strong>hardware power per 10<sup>15</sup> CCN/s</strong> (Cooper, Harrison, Medcraft) and <strong>global cooling per particle flux</strong> (Salter, Latham, Wood). Multiplying the two gives <strong>GW / kW<sub>el</sub></strong>.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Source / Design</th>
+              <th class="num">Cooling per 10<sup>15</sup> CCN/s</th>
+              <th class="num">Power per 10<sup>15</sup> CCN/s</th>
+              <th class="num">GW<sub>cool</sub> / kW<sub>el</sub></th>
+              <th class="num">Fleet Power for &minus;1.0 W/m<sup>2</sup> (510 TW)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Salter, Sortino &amp; Latham (2008)</strong><br /><span style="color:var(--muted);font-size:12px;">1,500 Flettner ships, idealized silicon MEMS</span></td>
+              <td class="num">~12.6 GW</td>
+              <td class="num">1.5 kW</td>
+              <td class="num"><strong>~8.4</strong></td>
+              <td class="num"><strong>~61 MW<sub>el</sub></strong> <span class="pill p-amber">Idealized MEMS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Wood (2021) heuristic climate model</strong><br /><span style="color:var(--muted);font-size:12px;">50&ndash;70 Tg/yr salt, ~10<sup>4</sup> sprayers &rarr; &minus;3.7 W/m<sup>2</sup></span></td>
+              <td class="num"><strong>6&ndash;19 GW</strong></td>
+              <td class="num"><em>Atmosphere only</em></td>
+              <td class="num"><em>Depends on nozzle</em></td>
+              <td class="num">&mdash;</td>
+            </tr>
+            <tr>
+              <td><strong>Harrison et al. (2025) ambient effervescent</strong><br /><span style="color:var(--muted);font-size:12px;">Measured field nozzle + our 12 h cloud model</span></td>
+              <td class="num">~3.6 GW</td>
+              <td class="num">417 kW</td>
+              <td class="num"><strong>0.0086</strong></td>
+              <td class="num"><strong>~59 GW<sub>el</sub></strong> <span style="color:var(--muted);font-size:11.5px;">(~20&ndash;30 GW<sub>el</sub> at 2&ndash;3 d)</span></td>
+            </tr>
+            <tr class="hl">
+              <td><strong>Our 2-Stroke Air-Seeded Flash (472 &mu;m)</strong><br /><span style="color:var(--muted);font-size:12px;">240 &deg;C exhaust heat + 41 bar air, 12 h model</span></td>
+              <td class="num">5.18 GW</td>
+              <td class="num">122.8 kW</td>
+              <td class="num"><strong>0.0422</strong></td>
+              <td class="num"><strong>~12.1 GW<sub>el</sub></strong> <span style="color:var(--muted);font-size:11.5px;">(~4&ndash;6 GW<sub>el</sub> at 2&ndash;3 d)</span></td>
+            </tr>
+            <tr class="hl">
+              <td><strong>Our 4-Stroke 2-Stage NF Flash (220 &mu;m)</strong><br /><span style="color:var(--muted);font-size:12px;">287 &deg;C exhaust heat, 0 air comp, 12 h model</span></td>
+              <td class="num">4.61 GW</td>
+              <td class="num">57.8 kW</td>
+              <td class="num"><strong>0.0798</strong></td>
+              <td class="num"><strong>~6.4 GW<sub>el</sub></strong> <span style="color:var(--muted);font-size:11.5px;">(~2&ndash;3 GW<sub>el</sub> at 2&ndash;3 d)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="notes">
+        <li><strong>Why our simulator is conservative:</strong> Our cloud yield (<strong>4.6&ndash;5.2 GW per 10<sup>15</sup> CCN/s</strong>) uses a 12-hour plume residence time, sitting at the cautious low end of Wood (2021)&rsquo;s <strong>6&ndash;19 GW per 10<sup>15</sup> CCN/s</strong> (2&ndash;3 day marine boundary-layer lifetime).</li>
+        <li><strong>Why Salter (2008) was ~100&times; higher:</strong> They assumed <strong>1.5 kW per 10<sup>15</sup> CCN/s</strong> from idealized clean-room MEMS arrays and minimal coagulation/cloud loss, whereas real field-tested effervescent sprayers (Cooper 2014; Harrison 2025) take <strong>~417 kW</strong> (~280&times; more power).</li>
+        <li><strong>Bottom line:</strong> Even at conservative 12 h lifetimes, offsetting &minus;1.0 W/m<sup>2</sup> with waste-heat Flash nozzles takes <strong>~2&ndash;12 GW<sub>el</sub></strong> across a few thousand ships &mdash; a few percent of global shipping&rsquo;s existing power.</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 3: OCEAN DIESEL FLEET POWER -->
+    <section class="card">
+      <h2>3. How Much Ocean-Based 4-Stroke Diesel Power Exists?</h2>
+      <p class="card-sub">
+        Derived from the <strong>Fourth IMO GHG Study (2020)</strong> global marine fuel burn (~280&ndash;300 Mt/yr &approx; 370 GW<sub>fuel</sub> &rarr; <strong>~170&ndash;180 GW continuous active shaft/electrical power</strong> out of ~500&ndash;650 GW installed nameplate capacity).
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Marine Diesel Category</th>
+              <th class="num">Share of Fleet Fuel</th>
+              <th class="num">Installed Capacity</th>
+              <th class="num">Active Power at Sea</th>
+              <th>Where It Operates</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>2-Stroke Slow-Speed Main</strong> (&le;300 RPM, &le;255 &deg;C WH)</td>
+              <td class="num">~65&ndash;70%</td>
+              <td class="num">~320&ndash;400 GW</td>
+              <td class="num"><strong>~115&ndash;125 GW</strong></td>
+              <td>Deep-ocean bulk carriers, oil tankers, container ships.</td>
+            </tr>
+            <tr class="hl">
+              <td><strong>4-Stroke Auxiliary Gensets</strong> <em>(on 2-stroke ships!)</em></td>
+              <td class="num">~15&ndash;20%</td>
+              <td class="num">~90&ndash;130 GW</td>
+              <td class="num"><strong>~25&ndash;35 GW</strong></td>
+              <td><strong>Deep ocean</strong> &mdash; nearly every large 2-stroke ship runs 1&ndash;3 medium-speed 4-stroke gensets (0.5&ndash;10 MW, ~380 &deg;C exhaust) continuously for hotel/reefer electricity.</td>
+            </tr>
+            <tr>
+              <td><strong>4-Stroke Main Propulsion</strong> (300&ndash;900+ RPM)</td>
+              <td class="num">~12&ndash;18%</td>
+              <td class="num">~90&ndash;120 GW</td>
+              <td class="num"><strong>~20&ndash;30 GW</strong></td>
+              <td>Cruise ships (20&ndash;60 MW), ferries, Ro-Ro, offshore support, fishing, coastal cargo.</td>
+            </tr>
+            <tr class="total">
+              <td>Total Ocean 4-Stroke Diesel</td>
+              <td class="num">~30&ndash;35%</td>
+              <td class="num">~180&ndash;250 GW</td>
+              <td class="num">~45&ndash;65 GW</td>
+              <td>Enough standalone heat for ~0.4&ndash;0.8 W/m<sup>2</sup> (12 h model) or &sim;1&ndash;2 W/m<sup>2</sup> (Wood 2&ndash;3 d).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- HYBRID CASCADE TRICK -->
+      <div class="cascade-box">
+        <p class="cascade-title">The Deep-Ocean Shortcut: Hybrid 2-Stroke Preheat + 4-Stroke Aux Genset Topping</p>
+        <svg class="cascade-svg" viewBox="0 0 920 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hybrid 2-stroke main engine preheat plus 4-stroke auxiliary generator topping exhaust cascade">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+            </marker>
+            <marker id="arrWarm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
+            </marker>
+          </defs>
+
+          <!-- Box 1: Softened Seawater -->
+          <rect x="8" y="34" width="142" height="78" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="79" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">2-Stage NF Water</text>
+          <text x="79" y="76" text-anchor="middle" font-size="11.5" fill="#4b5563">20 &deg;C &middot; 8.1 MPa</text>
+          <text x="79" y="94" text-anchor="middle" font-size="11" fill="#0284c7" font-weight="600">36.4 L/min (0.62 kg/s)</text>
+
+          <line x1="150" y1="73" x2="188" y2="73" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr)" />
+
+          <!-- Box 2: Main 2-Stroke -->
+          <rect x="192" y="20" width="232" height="106" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.8" />
+          <text x="308" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0284c7">1. Main 2-Stroke Engine</text>
+          <text x="308" y="61" text-anchor="middle" font-size="11.5" fill="#111827" font-weight="600">Preheats 20 &deg;C &rarr; 255 &deg;C</text>
+          <text x="308" y="80" text-anchor="middle" font-size="11.5" fill="#4b5563">636 kWth (86% of total heat)</text>
+          <rect x="234" y="92" width="148" height="22" rx="11" fill="#e0f2fe" />
+          <text x="308" y="107" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">Free jacket + 255 &deg;C exhaust</text>
+
+          <line x1="424" y1="73" x2="462" y2="73" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arrWarm)" />
+
+          <!-- Box 3: 4-Stroke Aux Genset -->
+          <rect x="466" y="20" width="232" height="106" rx="9" fill="#ffffff" stroke="#ea580c" stroke-width="1.8" />
+          <text x="582" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">2. Ship&rsquo;s 4-Stroke Aux Genset</text>
+          <text x="582" y="61" text-anchor="middle" font-size="11.5" fill="#111827" font-weight="600">Topping 255 &deg;C &rarr; 287 &deg;C</text>
+          <text x="582" y="80" text-anchor="middle" font-size="11.5" fill="#4b5563">Only 100 kWth (14% of total heat)</text>
+          <rect x="492" y="92" width="180" height="22" rx="11" fill="#ffedd5" />
+          <text x="582" y="107" text-anchor="middle" font-size="11" font-weight="700" fill="#9a3412">1.5 MW genset has ~340 kWth free</text>
+
+          <line x1="698" y1="73" x2="736" y2="73" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arrWarm)" />
+
+          <!-- Box 4: Pure Flash Result -->
+          <rect x="740" y="20" width="172" height="106" rx="9" fill="#dcfce7" stroke="#15803d" stroke-width="1.8" />
+          <text x="826" y="44" text-anchor="middle" font-size="12.5" font-weight="800" fill="#15803d">Pure Flash de Laval</text>
+          <text x="826" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">0.0798 GW / kWel</text>
+          <text x="826" y="83" text-anchor="middle" font-size="11" fill="#166534">57.8 kWel &middot; 220 &mu;m throat</text>
+          <text x="826" y="100" text-anchor="middle" font-size="11" fill="#166534">0 air comp &middot; 0 elec heater</text>
+          <text x="826" y="116" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">Works on 2-stroke ships</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 4: FLEET SHARE REQUIRED -->
+    <section class="card">
+      <h2>4. How Much of the Existing Fleet Is Needed? (Free Waste-Heat Limit)</h2>
+      <p class="card-sub">
+        Using exact engine exhaust-pinch limits (water heating above 180 &deg;C is the binding bottleneck, not electricity): each 10<sup>15</sup> CCN/s Pure Flash unit requires <strong>1.39 MW</strong> of standalone 4-stroke engine, or <strong>1.97 MW 2-stroke + 0.74 MW 4-stroke aux</strong> in the hybrid cascade (with remaining 2-stroke engines running Air-Seeded Flash at 1.85 MW/unit).
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ocean Fleet Segment <em>(Active Power at Sea)</em></th>
+              <th class="num">Max Cooling at 100% Fleet<br /><span style="font-weight:500;text-transform:none;">(12 h / Wood 2&ndash;3 d)</span></th>
+              <th class="num">Fleet Share for 1 &deg;C<br /><span style="font-weight:500;text-transform:none;">(&minus;1.23 W/m&sup2; = 627 TW)</span></th>
+              <th class="num">Fleet Share for 100% Human<br /><span style="font-weight:500;text-transform:none;">(&minus;2.72 W/m&sup2; = 1,387 TW)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>4-Stroke Main Propulsion</strong><br /><span style="color:var(--muted);font-size:12px;">~25 GW active</span></td>
+              <td class="num"><strong>83 TW / 208 TW</strong></td>
+              <td class="num">760% / 300%<br /><span style="color:var(--muted);font-size:11.5px;">100% covers 13&ndash;33%</span></td>
+              <td class="num">1,670% / 670%<br /><span style="color:var(--muted);font-size:11.5px;">100% covers 6&ndash;15%</span></td>
+            </tr>
+            <tr class="hl">
+              <td><strong>2-Stroke Main + 4-Stroke Aux</strong><br /><span style="color:var(--muted);font-size:12px;">~120 GW main + ~30 GW aux active</span></td>
+              <td class="num"><strong>299 TW / 747 TW</strong></td>
+              <td class="num"><strong>210% / ~84%</strong> <span class="pill p-green">Reaches 1 &deg;C (2&ndash;3 d)</span></td>
+              <td class="num">460% / 186%<br /><span style="color:var(--muted);font-size:11.5px;">100% covers 22&ndash;54%</span></td>
+            </tr>
+            <tr class="total">
+              <td>Both Combined (All Ocean Diesel)<br /><span style="color:var(--muted);font-size:12px;font-weight:400;">~175 GW total active</span></td>
+              <td class="num">382 TW / 955 TW</td>
+              <td class="num">164% / ~66%</td>
+              <td class="num">363% / 145%<br /><span style="color:var(--muted);font-size:11.5px;font-weight:400;">100% covers 28&ndash;69%</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="notes">
+        <li><strong>4-stroke main ships alone cannot reach 1 &deg;C:</strong> Even 100% of the global active 4-stroke propulsion fleet (~25 GW) supplies only <strong>13&ndash;33%</strong> of 1 &deg;C cooling, and much of it operates near coasts rather than in deep-ocean stratocumulus decks.</li>
+        <li><strong>2-stroke + 4-stroke aux is the only existing fleet big enough for ~1 &deg;C</strong> &mdash; under Wood (2021)&rsquo;s 2&ndash;3 day aerosol lifetime (~84% of the fleet, or ~66% combined with 4-stroke main). Under our conservative 12 h model, 100% of global shipping waste heat covers ~61% of 1 &deg;C, and only ~30&ndash;50% of merchant ship-hours naturally pass through prime marine stratocumulus zones without rerouting.</li>
+        <li><strong>Compensating 100% of human forcing (1,387 TW) exceeds both free ship heat and cloud limits:</strong> Free waste heat from every diesel ship on Earth tops out at ~28&ndash;69% of full human forcing, and climate models (Wood, 2021; Diamond et al., 2022; Rasch et al., 2024) warn stratocumulus decks saturate around <strong>&minus;1.0 to &minus;2.0 W/m<sup>2</sup></strong> &mdash; making MCB a ~1 &deg;C partial brake rather than a full replacement for cutting emissions.</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 5: REFERENCES -->
+    <section class="card">
+      <h2>5. Scientific Papers &amp; Official Fleet Data</h2>
+
+      <div class="ref-group">MCB Global Scale, Climate Models &amp; Radiative Forcing</div>
+      <ul class="refs">
+        <li>
+          <a href="https://doi.org/10.5194/acp-21-14507-2021" target="_blank" rel="noopener">Wood (2021)</a>
+          <span class="ref-note">&mdash; &ldquo;Assessing the potential efficacy of marine cloud brightening for cooling Earth using a simple heuristic model,&rdquo; <em>Atmos. Chem. Phys.</em> 21, 14507&ndash;14533. (50&ndash;70 Tg/yr salt, ~10<sup>4</sup> sprayers, 30&ndash;60 nm optimal dry CCN.)</span>
+        </li>
+        <li>
+          <a href="https://doi.org/10.1098/rsta.2008.0136" target="_blank" rel="noopener">Salter, Sortino &amp; Latham (2008)</a>
+          <span class="ref-note">&mdash; &ldquo;Sea-going hardware for the cloud albedo method of reversing global warming,&rdquo; <em>Phil. Trans. R. Soc. A</em> 366, 3989&ndash;4006. (1,500 Flettner ships &times; 150 kW &rarr; &minus;3.7 W/m<sup>2</sup> benchmark.)</span>
+        </li>
+        <li>
+          <a href="https://doi.org/10.1098/rsta.2012.0086" target="_blank" rel="noopener">Latham et al. (2012)</a>
+          <span class="ref-note">&mdash; &ldquo;Marine cloud brightening,&rdquo; <em>Phil. Trans. R. Soc. A</em> 370, 4217&ndash;4262. (Foundational 10<sup>15</sup>&ndash;10<sup>16</sup> CCN/s regional/global seeding review.)</span>
+        </li>
+        <li>
+          <a href="https://doi.org/10.1073/pnas.2118379119" target="_blank" rel="noopener">Diamond et al. (2022)</a>
+          <span class="ref-note">&mdash; &ldquo;Opinion: To assess marine cloud brightening&rsquo;s technical feasibility, we need to know what to study&mdash;and when to stop,&rdquo; <em>PNAS</em> 119(4), e2118379119. (Cloud-adjustment &amp; entrainment checkpoints.)</span>
+        </li>
+        <li>
+          <a href="https://doi.org/10.5194/gmd-17-7963-2024" target="_blank" rel="noopener">Rasch et al. (2024)</a>
+          <span class="ref-note">&mdash; &ldquo;A protocol for model intercomparison of impacts of marine cloud brightening climate intervention,&rdquo; <em>Geosci. Model Dev.</em> 17, 7963&ndash;7994. (Multi-GCM global forcing targets.)</span>
+        </li>
+        <li>
+          <a href="https://doi.org/10.1038/s43247-024-01442-3" target="_blank" rel="noopener">Yuan et al. (2024)</a>
+          <span class="ref-note">&mdash; &ldquo;Abrupt reduction in shipping emission as an inadvertent geoengineering termination shock produces substantial radiative warming,&rdquo; <em>Commun. Earth Environ.</em> 5, 281. (IMO-2020 forcing constraint.)</span>
+        </li>
+        <li>
+          <a href="https://doi.org/10.1017/9781009157896" target="_blank" rel="noopener">IPCC AR6 WGI (2021), Chapter 7</a>
+          <span class="ref-note">&mdash; &ldquo;The Earth&rsquo;s Energy Budget, Climate Feedbacks, and Climate Sensitivity,&rdquo; Section 7.3.2. (+2.72 W/m<sup>2</sup> net anthropogenic ERF, 1750&ndash;2019.)</span>
+        </li>
+      </ul>
+
+      <div class="ref-group">MCB Nozzle &amp; Sprayer Hardware Benchmarks</div>
+      <ul class="refs">
+        <li>
+          <a href="https://doi.org/10.1039/d5ea00073d" target="_blank" rel="noopener">Harrison, Medcraft &amp; Harrison (2025)</a>
+          <span class="ref-note">&mdash; &ldquo;Effervescent nozzle design to enable outdoor marine cloud brightening experimentation,&rdquo; <em>Environ. Sci.: Atmos.</em> (417 kW per 10<sup>15</sup> CCN/s ambient effervescent benchmark.)</span>
+        </li>
+        <li>
+          <a href="https://doi.org/10.1016/j.jaerosci.2025.106677" target="_blank" rel="noopener">Medcraft et al. (2025/2026)</a>
+          <span class="ref-note">&mdash; &ldquo;Flash atomisation of saltwater through convergent-divergent nozzles: implications for marine cloud brightening,&rdquo; <em>J. Aerosol Sci.</em> 191, 106677.</span>
+        </li>
+        <li>
+          <a href="https://doi.org/10.1098/rsta.2014.0055" target="_blank" rel="noopener">Cooper et al. (2014)</a>
+          <span class="ref-note">&mdash; &ldquo;Preliminary results for salt aerosol production intended for marine cloud brightening, using effervescent spray atomization,&rdquo; <em>Phil. Trans. R. Soc. A</em> 372, 20140055.</span>
+        </li>
+      </ul>
+
+      <div class="ref-group">Global Ocean Diesel Fleet &amp; Engine Power</div>
+      <ul class="refs">
+        <li>
+          <a href="https://www.imo.org/en/OurWork/Environment/Pages/Fourth-IMO-Greenhouse-Gas-Study-2020.aspx" target="_blank" rel="noopener">IMO (2020) &mdash; Fourth IMO Greenhouse Gas Study 2020</a>
+          <span class="ref-note">&mdash; Global marine fuel consumption (~280&ndash;300 Mt/yr), slow-speed (SSD 2-stroke) vs. medium/high-speed (MSD/HSD 4-stroke) main &amp; auxiliary engine inventory.</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
